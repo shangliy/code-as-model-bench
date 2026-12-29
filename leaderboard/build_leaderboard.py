@@ -74,6 +74,11 @@ def collect_entries() -> dict[str, Any]:
                 row["source_file"] = sf.replace("extra_benchmarks/", "benchmarks/tabular_nlp_timeseries/", 1)
             entries.append(row)
 
+    # 2b. Harder CV & RecSys 4 benchmarks (COCO-Pose 2D Keypoints, Penn-Fudan Segmentation, Amazon Sequential, Last.fm-2K Social+Tag)
+    hard_path = BENCH_DIR / "hard_cv_recsys/hard_entries.json"
+    if hard_path.is_file():
+        entries.extend(_load_json(hard_path))
+
     # 3. CV — MNIST
     mnist_base = _load_json(BENCH_DIR / "cv_mnist/out/baselines.json")
     entries.extend([
@@ -244,9 +249,13 @@ def collect_entries() -> dict[str, Any]:
     benchmarks = [
         {"id": "mnist", "name": "MNIST (28×28)", "domain": "cv", "domain_group": "cv", "domain_label": "Computer Vision", "primary_label": "Test Accuracy", "metric_format": "pct", "split_protocol": "50k Train / 10k Val / 10k Official Held-Out Test (seed=42)", "dataset_desc": "10-class handwritten digits; ground zero for sub-KB Code-as-Model breakthroughs.", "latency_unit": "ms / 1k"},
         {"id": "fmnist", "name": "Fashion-MNIST", "domain": "cv", "domain_group": "cv", "domain_label": "Computer Vision", "primary_label": "Test Accuracy", "metric_format": "pct", "split_protocol": "50k Train / 10k Val / 10k Official Held-Out Test (seed=42)", "dataset_desc": "10-class garment textures & vertical silhouettes; punishes naive digit-deskew heuristics.", "latency_unit": "ms / 1k"},
-        {"id": "cifar10", "name": "CIFAR-10 (RGB)", "domain": "cv", "domain_group": "cv", "domain_label": "Computer Vision", "primary_label": "Test Accuracy", "metric_format": "pct", "split_protocol": "45k Train / 5k Val / 10k Official Held-Out Test (seed=42)", "dataset_desc": "32×32×3 natural RGB scenes; brutal stress test for zero-SGD pure-NumPy vision programs.", "latency_unit": "ms / 1k"},
-        {"id": "ml-100k", "name": "MovieLens-100K", "domain": "recsys", "domain_group": "recsys", "domain_label": "Recommender Systems", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 1,682 Items", "dataset_desc": "100K timestamped ratings (943 users × 1,682 movies + genres/years); zero future leakage.", "latency_unit": "ms (fit+score)"},
-        {"id": "ml-1m", "name": "MovieLens-1M", "domain": "recsys", "domain_group": "recsys", "domain_label": "Recommender Systems", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 3,706 Items", "dataset_desc": "1,000,209 timestamped ratings (6,040 users × 3,706 movies); sparse scaling & horizon shift.", "latency_unit": "ms (fit)"},
+        {"id": "cifar10", "name": "CIFAR-10 (RGB)", "domain": "cv", "domain_group": "cv", "domain_label": "CV · Classification", "primary_label": "Test Accuracy", "metric_format": "pct", "split_protocol": "45k Train / 5k Val / 10k Official Held-Out Test (seed=42)", "dataset_desc": "32×32×3 natural RGB scenes; brutal stress test for zero-SGD pure-NumPy vision programs.", "latency_unit": "ms / 1k"},
+        {"id": "coco_pose", "name": "COCO-Pose (17-KP)", "domain": "cv_pose", "domain_group": "cv", "domain_label": "CV · 2D Pose Detection", "primary_label": "Test PCK@0.15", "metric_format": "pct", "split_protocol": "Image-Disjoint 70/10/20 (773 Train / 105 Val / 253 Held-Out Test Crops, 3,585 Visible Joints)", "dataset_desc": "Real MS COCO 2017 top-down 17-joint articulated human pose localization (48×48 RGB crops).", "latency_unit": "ms / 100"},
+        {"id": "pennfudan_seg", "name": "Penn-Fudan Seg", "domain": "cv_seg", "domain_group": "cv", "domain_label": "CV · Semantic Segmentation", "primary_label": "Test mIoU", "metric_format": "dec4", "split_protocol": "Image-Disjoint 119 Train / 17 Val / 34 Held-Out Test (139,264 Dense Test Pixels @ 64×64)", "dataset_desc": "Dense pixel-level pedestrian foreground/background segmentation on real UPenn/Fudan street scenes.", "latency_unit": "ms / img"},
+        {"id": "ml-100k", "name": "MovieLens-100K", "domain": "recsys", "domain_group": "recsys", "domain_label": "RecSys · Chronological CF", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 1,682 Items", "dataset_desc": "100K timestamped ratings (943 users × 1,682 movies + genres/years); zero future leakage.", "latency_unit": "ms (fit+score)"},
+        {"id": "ml-1m", "name": "MovieLens-1M", "domain": "recsys", "domain_group": "recsys", "domain_label": "RecSys · Chronological CF", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 3,706 Items", "dataset_desc": "1,000,209 timestamped ratings (6,040 users × 3,706 movies); sparse scaling & horizon shift.", "latency_unit": "ms (fit)"},
+        {"id": "amazon_seq", "name": "Amazon Music Seq", "domain": "recsys_seq", "domain_group": "recsys", "domain_label": "RecSys · Sequential Next-Item", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological Leave-One-Out Next-Item · Full-Catalog 797 Items (98.85% Sparsity)", "dataset_desc": "Amazon Digital Music 5-Core sequential purchase histories testing multi-lag transition graphs vs. Markov/CF.", "latency_unit": "ms (fit)"},
+        {"id": "lastfm_social", "name": "Last.fm-2K Social", "domain": "recsys_graph", "domain_group": "recsys", "domain_label": "RecSys · Social + Tag Graph", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Per-User 70/10/20 + Zero-Leakage Tag Filter · Full-Catalog 4,614 Artists", "dataset_desc": "HetRec 2011 Last.fm tri-modal implicit play counts + 24,870 social friend edges + 1,623 artist folksonomy tags.", "latency_unit": "ms (fit)"},
         {"id": "adult", "name": "UCI Adult Census", "domain": "tabular_cls", "domain_group": "tabular", "domain_label": "Tabular Classification", "primary_label": "Test ROC-AUC", "metric_format": "dec4", "split_protocol": "Official adult.data (27.6k Train / 5k Val) + adult.test (16,281 Held-Out Test)", "dataset_desc": "48,842 mixed numeric & categorical census records (>50K income); classic GBDT stronghold.", "latency_unit": "ms / 1k"},
         {"id": "cal_housing", "name": "California Housing", "domain": "tabular_reg", "domain_group": "tabular", "domain_label": "Tabular Regression", "primary_label": "Test R²", "metric_format": "dec4", "split_protocol": "70% Train / 10% Val / 20% Held-Out Test (20,640 districts, seed=42)", "dataset_desc": "Spatial lat/lon + socioeconomic median house value regression ($100K units).", "latency_unit": "ms / 1k"},
         {"id": "ag_news", "name": "AG News (127K NLP)", "domain": "nlp", "domain_group": "nlp", "domain_label": "NLP Text Classification", "primary_label": "Test Accuracy", "metric_format": "pct", "split_protocol": "Official 110k Train / 10k Val / 7,600 Held-Out Test (4 news topics)", "dataset_desc": "127,600 news articles testing zero-vocabulary feature hashing vs. 60k-vocab TF-IDF pipelines.", "latency_unit": "ms / 1k"},
@@ -399,7 +408,7 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CodeAsModel-Bench — 9-Benchmark Traditional ML vs. Pure-Code Leaderboard</title>{head_extra}
+  <title>CodeAsModel-Bench — 13-Benchmark Traditional ML vs. Pure-Code Leaderboard</title>{head_extra}
 </head>
 <body>
   <div class="wrap" style="display:flex; flex-direction:column; gap:18px;">
@@ -407,13 +416,13 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
       <div style="display:flex; flex-direction:column; gap:4px; min-width:0;">
         <div class="row">
           <span class="badge-pareto">CodeAsModel-Bench</span>
-          <span class="muted" style="font-size:12px;">9 Benchmarks · 5 ML Domains · Zero-Leakage Verified · Powered by persona-org v0.3.0</span>
+          <span class="muted" style="font-size:12px;">13 Benchmarks · 5 ML Domains (incl. Pose, Segmentation, Sequential &amp; Social Graph RecSys) · Zero-Leakage Verified</span>
         </div>
         <h1 style="margin:2px 0 0; font-size:22px; font-weight:800; letter-spacing:-0.02em;">
           Traditional ML vs. Code-as-Model Benchmark Leaderboard
         </h1>
         <p class="muted" style="margin:0; font-size:13px;">
-          同零泄漏切分严格对比传统机器学习（scikit-learn / 经典协同过滤）与纯代码合成新范式（Code-as-Model：零 PyTorch / 零 SGD / 自包含纯 NumPy）在 CV、RecSys、Tabular、NLP、Time-Series 上的 Pareto 前沿。
+          同零泄漏切分严格对比传统机器学习（scikit-learn / 经典协同过滤 / 马尔可夫链）与纯代码合成新范式（Code-as-Model：零 PyTorch / 零 SGD / 自包含纯 NumPy）在图像分类、2D 姿态检测、语义分割、序列/社交推荐、表格、NLP 与时序上的 Pareto 前沿。
         </p>
       </div>
       <div class="row">
@@ -553,13 +562,14 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
     }}
 
     function renderOverview(container) {{
+      const cnt = g => g === "all" ? DATA.benchmarks.length : DATA.benchmarks.filter(b => b.domain_group === g).length;
       const domains = [
-        {{ id: "all", label: "All Domains (9)" }},
-        {{ id: "cv", label: "Computer Vision (3)" }},
-        {{ id: "recsys", label: "RecSys (2)" }},
-        {{ id: "tabular", label: "Tabular (2)" }},
-        {{ id: "nlp", label: "NLP Text (1)" }},
-        {{ id: "timeseries", label: "Time-Series (1)" }},
+        {{ id: "all", label: `All Domains (${{cnt("all")}})` }},
+        {{ id: "cv", label: `CV: Cls / Pose / Seg (${{cnt("cv")}})` }},
+        {{ id: "recsys", label: `RecSys: CF / Seq / Graph (${{cnt("recsys")}})` }},
+        {{ id: "tabular", label: `Tabular (${{cnt("tabular")}})` }},
+        {{ id: "nlp", label: `NLP Text (${{cnt("nlp")}})` }},
+        {{ id: "timeseries", label: `Time-Series (${{cnt("timeseries")}})` }},
       ];
       const shownBenches = state.domainFilter === "all" ? DATA.benchmarks : DATA.benchmarks.filter(b => b.domain_group === state.domainFilter);
 
@@ -714,7 +724,10 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
     }}
 
     function secHeaderFor(bench) {{
-      if (bench.domain === "recsys") return "<th>Recall@10</th><th>TailRecall@10</th><th>Coverage@10</th>";
+      if (bench.domain === "recsys" || bench.domain === "recsys_graph") return "<th>Recall@10</th><th>TailRecall@10</th><th>Coverage@10</th>";
+      if (bench.domain === "recsys_seq") return "<th>HitRate@10</th><th>MRR@10</th><th>Coverage@10</th>";
+      if (bench.domain === "cv_pose") return "<th>NME ↓</th><th>PCK@0.10</th>";
+      if (bench.domain === "cv_seg") return "<th>Fg IoU</th><th>Fg Dice</th><th>Pixel Acc</th>";
       if (bench.domain === "tabular_cls") return "<th>Accuracy</th><th>F1 Score</th>";
       if (bench.domain === "tabular_reg") return "<th>Test RMSE ($100k)</th>";
       if (bench.domain === "nlp") return "<th>Macro-F1</th>";
@@ -723,7 +736,10 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
 
     function secCellsFor(bench, r) {{
       const s = r.secondary_metrics || {{}};
-      if (bench.domain === "recsys") return `<td class="font-mono">${{s["recall@10"] !== undefined ? s["recall@10"].toFixed(4) : "—"}}</td><td class="font-mono">${{s["tail_recall@10"] !== undefined ? s["tail_recall@10"].toFixed(4) : "—"}}</td><td class="font-mono">${{s["catalog_coverage@10"] !== undefined ? (s["catalog_coverage@10"]*100).toFixed(1)+"%" : "—"}}</td>`;
+      if (bench.domain === "recsys" || bench.domain === "recsys_graph") return `<td class="font-mono">${{s["recall@10"] !== undefined ? s["recall@10"].toFixed(4) : "—"}}</td><td class="font-mono">${{s["tail_recall@10"] !== undefined ? s["tail_recall@10"].toFixed(4) : "—"}}</td><td class="font-mono">${{s["catalog_coverage@10"] !== undefined ? (s["catalog_coverage@10"]*100).toFixed(1)+"%" : "—"}}</td>`;
+      if (bench.domain === "recsys_seq") return `<td class="font-mono">${{s["hit_rate@10"] !== undefined ? (s["hit_rate@10"]*100).toFixed(2)+"%" : "—"}}</td><td class="font-mono">${{s["mrr@10"] !== undefined ? s["mrr@10"].toFixed(4) : "—"}}</td><td class="font-mono">${{s["catalog_coverage@10"] !== undefined ? (s["catalog_coverage@10"]*100).toFixed(1)+"%" : "—"}}</td>`;
+      if (bench.domain === "cv_pose") return `<td class="font-mono">${{s.nme !== undefined ? s.nme.toFixed(4) : "—"}}</td><td class="font-mono">${{s.pck10 !== undefined ? (s.pck10*100).toFixed(2)+"%" : "—"}}</td>`;
+      if (bench.domain === "cv_seg") return `<td class="font-mono">${{s.fg_iou !== undefined ? s.fg_iou.toFixed(4) : "—"}}</td><td class="font-mono">${{s.fg_dice !== undefined ? s.fg_dice.toFixed(4) : "—"}}</td><td class="font-mono">${{s.pixel_acc !== undefined ? (s.pixel_acc*100).toFixed(2)+"%" : "—"}}</td>`;
       if (bench.domain === "tabular_cls") return `<td class="font-mono">${{s.accuracy !== undefined ? (s.accuracy*100).toFixed(2)+"%" : "—"}}</td><td class="font-mono">${{s.f1 !== undefined ? s.f1.toFixed(4) : "—"}}</td>`;
       if (bench.domain === "tabular_reg") return `<td class="font-mono">${{s.rmse_100k !== undefined ? s.rmse_100k.toFixed(4) : "—"}}</td>`;
       if (bench.domain === "nlp") return `<td class="font-mono">${{s.macro_f1 !== undefined ? s.macro_f1.toFixed(4) : "—"}}</td>`;

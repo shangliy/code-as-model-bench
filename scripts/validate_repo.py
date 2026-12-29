@@ -37,6 +37,14 @@ STANDALONE_CODE_MODELS = [
     "benchmarks/tabular_nlp_timeseries/agnews_final_hybrid.py",
     "benchmarks/tabular_nlp_timeseries/har_track_a_top64_nibble.py",
     "benchmarks/tabular_nlp_timeseries/har_final_hybrid.py",
+    "benchmarks/hard_cv_recsys/pennfudan_track_a_compact.py",
+    "benchmarks/hard_cv_recsys/pennfudan_final_hybrid.py",
+    "benchmarks/hard_cv_recsys/cocopose_track_a_compact.py",
+    "benchmarks/hard_cv_recsys/cocopose_final_hybrid.py",
+    "benchmarks/hard_cv_recsys/amazon_seq_track_a_ease.py",
+    "benchmarks/hard_cv_recsys/amazon_seq_final_hybrid.py",
+    "benchmarks/hard_cv_recsys/lastfm_track_a_rp3beta.py",
+    "benchmarks/hard_cv_recsys/lastfm_final_hybrid.py",
 ]
 
 
@@ -70,10 +78,10 @@ def check_entries_and_sources() -> list[str]:
     data = json.loads(entries_path.read_text(encoding="utf-8"))
     benchmarks = data.get("benchmarks", [])
     entries = data.get("entries", [])
-    if len(benchmarks) < 9:
-        errors.append(f"Expected >= 9 benchmarks, found {len(benchmarks)}")
-    if len(entries) < 60:
-        errors.append(f"Expected >= 60 entries, found {len(entries)}")
+    if len(benchmarks) < 13:
+        errors.append(f"Expected >= 13 benchmarks, found {len(benchmarks)}")
+    if len(entries) < 90:
+        errors.append(f"Expected >= 90 entries, found {len(entries)}")
 
     seen_ids: set[str] = set()
     bench_ids = {b["id"] for b in benchmarks}
