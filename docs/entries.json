@@ -1,29 +1,59 @@
 {
   "generated_at": "2026-12-29",
+  "repo_url": "https://github.com/shangliy/code-as-model-bench",
+  "gh_blob_base": "https://github.com/shangliy/code-as-model-bench/blob/main",
+  "verification_summary": {
+    "verified_at": "2026-12-29",
+    "total_standalone_models": 28,
+    "passed": 28,
+    "failed": 0,
+    "max_abs_delta": 5e-06,
+    "elapsed_seconds": 122.07
+  },
   "benchmarks": [
     {
       "id": "mnist",
       "name": "MNIST (28×28)",
       "domain": "cv",
       "domain_group": "cv",
-      "domain_label": "Computer Vision",
+      "domain_label": "CV · Classification",
       "primary_label": "Test Accuracy",
       "metric_format": "pct",
       "split_protocol": "50k Train / 10k Val / 10k Official Held-Out Test (seed=42)",
       "dataset_desc": "10-class handwritten digits; ground zero for sub-KB Code-as-Model breakthroughs.",
-      "latency_unit": "ms / 1k"
+      "latency_unit": "ms / 1k",
+      "lit_links": [
+        {
+          "label": "Miles Cranmer 154B (Dec 2026)",
+          "url": "https://eu.36kr.com/en/p/4131369041077760"
+        },
+        {
+          "label": "OpenAI Weng Jiayi Pure-Code Essay",
+          "url": "https://finance.biggo.com/news/36bb2837-985b-446d-a425-5b62fa8bc644"
+        },
+        {
+          "label": "LeNet-5 (LeCun 1998)",
+          "url": "https://com-cog-book.github.io/com-cog-book/features/cov-net.html"
+        }
+      ]
     },
     {
       "id": "fmnist",
       "name": "Fashion-MNIST",
       "domain": "cv",
       "domain_group": "cv",
-      "domain_label": "Computer Vision",
+      "domain_label": "CV · Classification",
       "primary_label": "Test Accuracy",
       "metric_format": "pct",
       "split_protocol": "50k Train / 10k Val / 10k Official Held-Out Test (seed=42)",
       "dataset_desc": "10-class garment textures & vertical silhouettes; punishes naive digit-deskew heuristics.",
-      "latency_unit": "ms / 1k"
+      "latency_unit": "ms / 1k",
+      "lit_links": [
+        {
+          "label": "Zalando Official Benchmark",
+          "url": "https://github.com/zalandoresearch/fashion-mnist"
+        }
+      ]
     },
     {
       "id": "cifar10",
@@ -35,7 +65,17 @@
       "metric_format": "pct",
       "split_protocol": "45k Train / 5k Val / 10k Official Held-Out Test (seed=42)",
       "dataset_desc": "32×32×3 natural RGB scenes; brutal stress test for zero-SGD pure-NumPy vision programs.",
-      "latency_unit": "ms / 1k"
+      "latency_unit": "ms / 1k",
+      "lit_links": [
+        {
+          "label": "ResNet-20 (He et al. 2016)",
+          "url": "https://arxiv.org/abs/1512.03385"
+        },
+        {
+          "label": "cifar10-airbench94 (3.29s GPU)",
+          "url": "https://github.com/KellerJordan/cifar10-airbench"
+        }
+      ]
     },
     {
       "id": "coco_pose",
@@ -47,7 +87,17 @@
       "metric_format": "pct",
       "split_protocol": "Image-Disjoint 70/10/20 (773 Train / 105 Val / 253 Held-Out Test Crops, 3,585 Visible Joints)",
       "dataset_desc": "Real MS COCO 2017 top-down 17-joint articulated human pose localization (48×48 RGB crops).",
-      "latency_unit": "ms / 100"
+      "latency_unit": "ms / 100",
+      "lit_links": [
+        {
+          "label": "COCO Keypoints Dataset (HF)",
+          "url": "https://huggingface.co/datasets/rom1x38/COCO_keypoints"
+        },
+        {
+          "label": "HRNet (Sun et al., CVPR 2019)",
+          "url": "https://arxiv.org/abs/1902.09212"
+        }
+      ]
     },
     {
       "id": "pennfudan_seg",
@@ -59,7 +109,17 @@
       "metric_format": "dec4",
       "split_protocol": "Image-Disjoint 119 Train / 17 Val / 34 Held-Out Test (139,264 Dense Test Pixels @ 64×64)",
       "dataset_desc": "Dense pixel-level pedestrian foreground/background segmentation on real UPenn/Fudan street scenes.",
-      "latency_unit": "ms / img"
+      "latency_unit": "ms / img",
+      "lit_links": [
+        {
+          "label": "Penn-Fudan Official Dataset",
+          "url": "https://www.cis.upenn.edu/~jshi/ped_html/"
+        },
+        {
+          "label": "SegFormer on Penn-Fudan Ref",
+          "url": "https://debuggercafe.com/training-segformer-for-person-segmentation/"
+        }
+      ]
     },
     {
       "id": "ml-100k",
@@ -71,7 +131,17 @@
       "metric_format": "dec4",
       "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 1,682 Items",
       "dataset_desc": "100K timestamped ratings (943 users × 1,682 movies + genres/years); zero future leakage.",
-      "latency_unit": "ms (fit+score)"
+      "latency_unit": "ms (fit+score)",
+      "lit_links": [
+        {
+          "label": "EASE^R (Steck, WWW 2019)",
+          "url": "https://arxiv.org/abs/1905.03375"
+        },
+        {
+          "label": "Dacrema et al. RecSys Reproducibility",
+          "url": "https://arxiv.org/abs/1911.07698"
+        }
+      ]
     },
     {
       "id": "ml-1m",
@@ -83,7 +153,17 @@
       "metric_format": "dec4",
       "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 3,706 Items",
       "dataset_desc": "1,000,209 timestamped ratings (6,040 users × 3,706 movies); sparse scaling & horizon shift.",
-      "latency_unit": "ms (fit)"
+      "latency_unit": "ms (fit)",
+      "lit_links": [
+        {
+          "label": "EASE^R (Steck, WWW 2019)",
+          "url": "https://arxiv.org/abs/1905.03375"
+        },
+        {
+          "label": "GroupLens MovieLens-1M",
+          "url": "https://grouplens.org/datasets/movielens/1m/"
+        }
+      ]
     },
     {
       "id": "amazon_seq",
@@ -95,7 +175,17 @@
       "metric_format": "dec4",
       "split_protocol": "Strict Chronological Leave-One-Out Next-Item · Full-Catalog 797 Items (98.85% Sparsity)",
       "dataset_desc": "Amazon Digital Music 5-Core sequential purchase histories testing multi-lag transition graphs vs. Markov/CF.",
-      "latency_unit": "ms (fit)"
+      "latency_unit": "ms (fit)",
+      "lit_links": [
+        {
+          "label": "UCSD Amazon Reviews v2",
+          "url": "https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/"
+        },
+        {
+          "label": "SASRec (Kang & McAuley, ICDM 2018)",
+          "url": "https://arxiv.org/abs/1808.09781"
+        }
+      ]
     },
     {
       "id": "lastfm_social",
@@ -107,7 +197,17 @@
       "metric_format": "dec4",
       "split_protocol": "Per-User 70/10/20 + Zero-Leakage Tag Filter · Full-Catalog 4,614 Artists",
       "dataset_desc": "HetRec 2011 Last.fm tri-modal implicit play counts + 24,870 social friend edges + 1,623 artist folksonomy tags.",
-      "latency_unit": "ms (fit)"
+      "latency_unit": "ms (fit)",
+      "lit_links": [
+        {
+          "label": "GroupLens HetRec 2011 Last.fm-2K",
+          "url": "https://grouplens.org/datasets/hetrec-2011/"
+        },
+        {
+          "label": "RP3beta & Graph CF Study",
+          "url": "https://arxiv.org/abs/1911.07698"
+        }
+      ]
     },
     {
       "id": "adult",
@@ -119,7 +219,17 @@
       "metric_format": "dec4",
       "split_protocol": "Official adult.data (27.6k Train / 5k Val) + adult.test (16,281 Held-Out Test)",
       "dataset_desc": "48,842 mixed numeric & categorical census records (>50K income); classic GBDT stronghold.",
-      "latency_unit": "ms / 1k"
+      "latency_unit": "ms / 1k",
+      "lit_links": [
+        {
+          "label": "UCI Adult Census Dataset",
+          "url": "https://archive.ics.uci.edu/dataset/2/adult"
+        },
+        {
+          "label": "TabPFN-2.5 (2025)",
+          "url": "https://arxiv.org/abs/2407.04491"
+        }
+      ]
     },
     {
       "id": "cal_housing",
@@ -131,7 +241,13 @@
       "metric_format": "dec4",
       "split_protocol": "70% Train / 10% Val / 20% Held-Out Test (20,640 districts, seed=42)",
       "dataset_desc": "Spatial lat/lon + socioeconomic median house value regression ($100K units).",
-      "latency_unit": "ms / 1k"
+      "latency_unit": "ms / 1k",
+      "lit_links": [
+        {
+          "label": "Pace & Barry (1997) Dataset",
+          "url": "https://github.com/ageron/handson-ml2"
+        }
+      ]
     },
     {
       "id": "ag_news",
@@ -143,7 +259,17 @@
       "metric_format": "pct",
       "split_protocol": "Official 110k Train / 10k Val / 7,600 Held-Out Test (4 news topics)",
       "dataset_desc": "127,600 news articles testing zero-vocabulary feature hashing vs. 60k-vocab TF-IDF pipelines.",
-      "latency_unit": "ms / 1k"
+      "latency_unit": "ms / 1k",
+      "lit_links": [
+        {
+          "label": "fastText (Joulin et al., EACL 2017)",
+          "url": "https://arxiv.org/abs/1607.01759"
+        },
+        {
+          "label": "StarSpace (Wu et al., AAAI 2018)",
+          "url": "https://arxiv.org/pdf/1709.03856"
+        }
+      ]
     },
     {
       "id": "uci_har",
@@ -155,7 +281,17 @@
       "metric_format": "pct",
       "split_protocol": "Official Subject-Disjoint Split (17 Train / 4 Val / 9 Unseen Test Subjects)",
       "dataset_desc": "10,299 smartphone accelerometer & gyroscope windows (561 features, 6 activities).",
-      "latency_unit": "ms / 1k"
+      "latency_unit": "ms / 1k",
+      "lit_links": [
+        {
+          "label": "Anguita et al. (ESANN 2013)",
+          "url": "https://arxiv.org/html/2006.00367"
+        },
+        {
+          "label": "Separable CNN-GRU HAR (PMC 2022)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9712670/"
+        }
+      ]
     }
   ],
   "entries": [
@@ -647,6 +783,10 @@
       "framework": "pure-numpy",
       "code_snippet": "Z = (build_te_logskew_ratios(X) - _MU) / _SD\np = sigmoid(2.0 * (Z @ _W_int8 + _BIAS))",
       "source_file": "benchmarks/tabular_nlp_timeseries/adult_track_a_compact.py",
+      "verified_sha256": "9794dfe5549b7495",
+      "verified_delta": 5e-06,
+      "file_bytes": 3028,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -670,6 +810,10 @@
       "framework": "pure-numpy",
       "code_snippet": "H = cos(((build_te_logskew_ratios(X) - _MU)/_SD) @ _R_seed2029 + _B)\np = sigmoid(2.5 * (H @ _W_int8 + _BIAS))",
       "source_file": "benchmarks/tabular_nlp_timeseries/adult_final_hybrid.py",
+      "verified_sha256": "88d04eb2b49f7030",
+      "verified_delta": 1e-06,
+      "file_bytes": 4758,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -776,6 +920,10 @@
       "framework": "pure-numpy",
       "code_snippet": "dists = geo_dist(lon, lat, CA_HUBS)\ny_hat = clip(((build_geo_ratios(X) - _MU)/_SD) @ _W_int8 + _BIAS, 0.15, 5.05)",
       "source_file": "benchmarks/tabular_nlp_timeseries/cal_track_a_geo_compact.py",
+      "verified_sha256": "47966a432c3ad76b",
+      "verified_delta": 3e-06,
+      "file_bytes": 1588,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -798,6 +946,10 @@
       "framework": "pure-numpy",
       "code_snippet": "H = cos(((build_geo_ratios(X) - _MU)/_SD) @ _R_seed2030 + _B)\ny_hat = clip(H @ _W_int8 + _BIAS, 0.15, 5.05)",
       "source_file": "benchmarks/tabular_nlp_timeseries/cal_final_hybrid.py",
+      "verified_sha256": "a056d8e9dcc61ddd",
+      "verified_delta": 0.0,
+      "file_bytes": 3913,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -895,6 +1047,10 @@
       "framework": "pure-numpy",
       "code_snippet": "for w in tok(text): s += _W_q4[blake2b(w) & 2047]\ny_hat = argmax(s)",
       "source_file": "benchmarks/tabular_nlp_timeseries/agnews_track_a_hash_cnb.py",
+      "verified_sha256": "280272385515cf56",
+      "verified_delta": 0.0,
+      "file_bytes": 4626,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -920,6 +1076,10 @@
       "framework": "pure-numpy",
       "code_snippet": "for tok in words_and_bigrams(text):\n  h = blake2b(tok); s += (1 if h>>31==0 else -1) * _W_q4[h & 16383]",
       "source_file": "benchmarks/tabular_nlp_timeseries/agnews_final_hybrid.py",
+      "verified_sha256": "0789b6369824b4d2",
+      "verified_delta": 1e-06,
+      "file_bytes": 23309,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1041,6 +1201,10 @@
       "framework": "pure-numpy",
       "code_snippet": "y_hat = np.argmax(X[:, _TOP64_IDX] @ _W_q4, axis=1)",
       "source_file": "benchmarks/tabular_nlp_timeseries/har_track_a_top64_nibble.py",
+      "verified_sha256": "f8274b7fee62f875",
+      "verified_delta": 5e-06,
+      "file_bytes": 1024,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1066,6 +1230,10 @@
       "framework": "pure-numpy",
       "code_snippet": "Z = X / norm(X); H = hstack([cos(Z @ _R_seed2031 + _B), Z])\ny_hat = np.argmax(H @ _W_q4, axis=1)",
       "source_file": "benchmarks/tabular_nlp_timeseries/har_final_hybrid.py",
+      "verified_sha256": "d2509451c1703fbb",
+      "verified_delta": 3e-06,
+      "file_bytes": 5920,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1177,6 +1345,10 @@
       "framework": "pure-numpy",
       "code_snippet": "F = [Opp, box5, box15, box27, contrast, edge_v, edge_h, pos]\nmask = box5(((F - MU)/SD) @ W + B) >= TH",
       "source_file": "benchmarks/hard_cv_recsys/pennfudan_track_a_compact.py",
+      "verified_sha256": "01ef1c52610d9e3c",
+      "verified_delta": 0.0,
+      "file_bytes": 2103,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1200,6 +1372,10 @@
       "framework": "pure-numpy",
       "code_snippet": "P1 = sigmoid(RFF700([Opp, bg_saliency, conv5x5(seed=2027)]) @ W1_q4)\nP2 = box3(RFF240([P1, box(P1), col/row_ctx, shift4(P1)]) @ W2_q4); mask = TTA(P2) >= TH",
       "source_file": "benchmarks/hard_cv_recsys/pennfudan_final_hybrid.py",
+      "verified_sha256": "0bd695a0c0afbde3",
+      "verified_delta": 0.0,
+      "file_bytes": 6154,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1333,6 +1509,10 @@
       "framework": "pure-numpy",
       "code_snippet": "P1 = clip(((HOG6x6 + Opp6x6) - MU)/SD @ W_q4 + B)\nP = 0.5 * (P1(X) + swap_LR_flipx(P1(hflip(X))))",
       "source_file": "benchmarks/hard_cv_recsys/cocopose_track_a_compact.py",
+      "verified_sha256": "9ccc1f0622dcb898",
+      "verified_delta": 0.0,
+      "file_bytes": 6348,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1356,6 +1536,10 @@
       "framework": "pure-numpy",
       "code_snippet": "P1 = clip(RFF1000([Opp, HOG6+4, FFT, conv6x6x3(seed=4242)]) @ W1_q4 + B1)\nP2 = clip(P1 + RFF360([P1, rel_torso, patch7x7(X, P1)]) @ W2_q4 + B2); P = TTA_LR(P2)",
       "source_file": "benchmarks/hard_cv_recsys/cocopose_final_hybrid.py",
+      "verified_sha256": "d99bf1efdb6eb106",
+      "verified_delta": 0.0,
+      "file_bytes": 29315,
+      "byte_mode": "exact_file",
       "is_pareto": false
     },
     {
@@ -1495,6 +1679,10 @@
       "framework": "numpy+scipy.sparse",
       "code_snippet": "P = inv((W.T @ W) + 80*I); B = -P / diag(P); fill_diagonal(B, 0)\nscore = (Q_recency_decay @ B)",
       "source_file": "benchmarks/hard_cv_recsys/amazon_seq_track_a_ease.py",
+      "verified_sha256": "4f91adb923e8109c",
+      "verified_delta": 0.0,
+      "file_bytes": 1028,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1519,6 +1707,10 @@
       "framework": "numpy+scipy.sparse",
       "code_snippet": "S = 0.50*rz(Q_last4 @ T_lags1..3) + 0.35*rz(Q_rec @ B_ease) + 0.15*rz(Q_rec @ Sim_iuf)",
       "source_file": "benchmarks/hard_cv_recsys/amazon_seq_final_hybrid.py",
+      "verified_sha256": "bf57429f214f40f6",
+      "verified_delta": 0.0,
+      "file_bytes": 2624,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1658,6 +1850,10 @@
       "framework": "numpy+scipy.sparse",
       "code_snippet": "W_rp3 = (X * di^-(1-a)).T @ (du^-a * X) * di^-b; W_rp3.setdiag(0)\nscore = X_log @ W_rp3",
       "source_file": "benchmarks/hard_cv_recsys/lastfm_track_a_rp3beta.py",
+      "verified_sha256": "10e17a4ee934e78f",
+      "verified_delta": 0.0,
+      "file_bytes": 722,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1682,6 +1878,10 @@
       "framework": "numpy+scipy.sparse",
       "code_snippet": "S = 0.45*rz(Xu@B_ease) + 0.35*rz(X@W_rp3) + 0.12*rz((F1+0.35*F1^2)@Xu) + 0.08*rz(Xu@Tag@Tag.T)",
       "source_file": "benchmarks/hard_cv_recsys/lastfm_final_hybrid.py",
+      "verified_sha256": "25c9ea198a30868c",
+      "verified_delta": 0.0,
+      "file_bytes": 1775,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1731,7 +1931,7 @@
       "name": "Track A: Curvature-Spectral 4-bit Nibble",
       "paradigm": "code_as_model",
       "verification": "porg_gate_pass",
-      "description": "Cranmer-inspired 57-dim X*d(d(X)) -> irfftn features with 4-bit nibble-packed weights + zlib/b85 (654B core).",
+      "description": "Cranmer-inspired 57-dim X*d(d(X)) -> irfftn features with 4-bit nibble-packed weights + zlib/b85 (654B executable core; 2,090B annotated file).",
       "primary_metric": 0.9136,
       "primary_ci95": [
         0.907933,
@@ -1744,10 +1944,14 @@
         "file_bytes": 2090
       },
       "size_bytes": 654,
+      "file_bytes": 2090,
       "latency_ms": 163.93,
       "framework": "pure-numpy",
       "code_snippet": "W = (stack([u>>4, u&15], 1).reshape(10,57) - 7.) * s\np = lambda X: argmax(W @ fft.irfftn(X * d(d(X))).T[:,:3].flat[:57])",
       "source_file": "benchmarks/cv_mnist/candidate_a_spectral.py",
+      "verified_sha256": "55d3f2039dfaba2b",
+      "verified_delta": 0.0,
+      "byte_mode": "core_slice",
       "is_pareto": true
     },
     {
@@ -1770,10 +1974,14 @@
         "file_bytes": 11261
       },
       "size_bytes": 11261,
+      "file_bytes": 11261,
       "latency_ms": 168.96,
       "framework": "pure-numpy",
       "code_snippet": "Z = (_extract_deskew_hog_fft(X) - _MU) / _SD\nH = np.cos(Z @ _R_from_seed + _B); y_hat = np.argmax(H @ _W_q5, axis=1)",
       "source_file": "benchmarks/cv_mnist/candidate_b_compact_ml.py",
+      "verified_sha256": "abce8621c77d29fd",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1796,72 +2004,15 @@
         "file_bytes": 14611
       },
       "size_bytes": 14611,
+      "file_bytes": 14611,
       "latency_ms": 584.41,
       "framework": "pure-numpy",
       "code_snippet": "F = concat([pool7, hog4, hog2, fft2d, irfftn(X*d(d(X)))[:57]])\nH = np.cos(((F - _MU)/_SD) @ _R_multiscale_seed + _B); y_hat = np.argmax(H @ _W_q4_nibble, axis=1)",
       "source_file": "benchmarks/cv_mnist/final_solution.py",
+      "verified_sha256": "391dd7f388d7dec5",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
       "is_pareto": true
-    },
-    {
-      "id": "mnist_ext_cranmer_154b",
-      "benchmark": "mnist",
-      "domain": "cv",
-      "name": "Miles Cranmer 154B Spectral-ASCII (Ref)",
-      "paradigm": "external_ref",
-      "verification": "external_ref",
-      "description": "Reported X/Twitter breakthrough (Dec 27, 2026): 3-line NumPy curvature-spectral classifier with 57-byte ASCII int64-overflow weights via PySR/LaSR.",
-      "primary_metric": 0.95,
-      "primary_ci95": null,
-      "val_metric": null,
-      "secondary_metrics": {
-        "source": "X/Twitter Dec 2026 (Reported)"
-      },
-      "size_bytes": 154,
-      "latency_ms": null,
-      "framework": "pure-numpy (external)",
-      "code_snippet": "from numpy import*; d=gradient\np=argmin([*b\"+0GZe1hI-...\"]**c_[11:21]@fft.irfftn(X*d(d(X))).T[:,:3].flat[:57])",
-      "source_file": "external://miles-cranmer-dec2026",
-      "is_pareto": false
-    },
-    {
-      "id": "mnist_ext_philleo_993b",
-      "benchmark": "mnist",
-      "domain": "cv",
-      "name": "Joe Philleo Codex mnist-golf-1000 (Ref)",
-      "paradigm": "external_ref",
-      "verification": "external_ref",
-      "description": "Reported Codex-assisted sub-kilobyte MNIST classifier (Nov 2026, 993 bytes total).",
-      "primary_metric": 0.9925,
-      "primary_ci95": null,
-      "val_metric": null,
-      "secondary_metrics": {
-        "source": "X/Twitter Nov 2026 (Reported)"
-      },
-      "size_bytes": 993,
-      "latency_ms": null,
-      "framework": "code-golf (external)",
-      "source_file": "external://joe-philleo-nov2026",
-      "is_pareto": false
-    },
-    {
-      "id": "mnist_ext_msr_ucb_1957b",
-      "benchmark": "mnist",
-      "domain": "cv",
-      "name": "MSR + UC Berkeley 4-Agent Search (Ref)",
-      "paradigm": "external_ref",
-      "verification": "external_ref",
-      "description": "Reported 4 collaborating AI agents over 96h exploration (Sep 2026, 1,957 bytes, 99.41% test accuracy).",
-      "primary_metric": 0.9941,
-      "primary_ci95": null,
-      "val_metric": null,
-      "secondary_metrics": {
-        "source": "MSR/UCB Sep 2026 (Reported)"
-      },
-      "size_bytes": 1957,
-      "latency_ms": null,
-      "framework": "multi-agent-code (external)",
-      "source_file": "external://msr-ucb-sep2026",
-      "is_pareto": false
     },
     {
       "id": "fmnist_trad_nc",
@@ -1955,10 +2106,14 @@
         "file_bytes": 2016
       },
       "size_bytes": 2016,
+      "file_bytes": 2016,
       "latency_ms": 19.97,
       "framework": "pure-numpy",
       "code_snippet": "F = concat([X.reshape(n,7,4,7,4).mean((2,4)), abs(rfft2(X)[:,:6,:6])])\ny_hat = argmax(((F - _MU)/_SD) @ _W_q4, axis=1)",
       "source_file": "benchmarks/cv_hard/fmnist_track_a_compact.py",
+      "verified_sha256": "682ef78e1e33a9c2",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -1981,10 +2136,14 @@
         "file_bytes": 15667
       },
       "size_bytes": 15667,
+      "file_bytes": 15667,
       "latency_ms": 271.81,
       "framework": "pure-numpy",
       "code_snippet": "F = concat([pool7_mean, pool7_std, hog4, hog2, fft2d, split_relu_conv5x5(seed=1337)])\nH = cos(((F - _MU)/_SD) @ _R_seed2028 + _B); y_hat = argmax(H @ _W_q4, 1)",
       "source_file": "benchmarks/cv_hard/fmnist_final_hybrid.py",
+      "verified_sha256": "0d6cbbeba7123320",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -2007,10 +2166,14 @@
         "file_bytes": 21890
       },
       "size_bytes": 21890,
+      "file_bytes": 21890,
       "latency_ms": 1462.69,
       "framework": "pure-numpy",
       "code_snippet": "Opp = [Lum, (R-G)/sqrt2, (R+G-2B)/sqrt6]\nF = concat([pyr4, pyr2, hog4, hog2, fft_opp, split_relu_conv6x6x3(seed=4096)])\ny_hat = argmax((H(X) + H(hflip(X))) @ _W_q4, axis=1)",
       "source_file": "benchmarks/cv_hard/cifar10_final_hybrid.py",
+      "verified_sha256": "8efcfc797d4072a3",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -2095,10 +2258,10 @@
       "id": "ml100k_code_track_a",
       "benchmark": "ml-100k",
       "domain": "recsys",
-      "name": "Track A: User-Norm Temporal EASE^R (160B)",
+      "name": "Track A: User-Norm Temporal EASE^R (160B core)",
       "paradigm": "code_as_model",
       "verification": "porg_gate_pass",
-      "description": "2-line pure-NumPy closed-form Gram inverse with user-degree normalization d_u^-0.35 and recency weighting (zero SGD).",
+      "description": "2-line pure-NumPy closed-form Gram inverse with user-degree normalization d_u^-0.35 and recency weighting (160B executable core; 1,440B annotated file).",
       "primary_metric": 0.17377,
       "primary_ci95": [
         0.16192,
@@ -2112,10 +2275,14 @@
         "catalog_coverage@10": 0.26159
       },
       "size_bytes": 160,
+      "file_bytes": 1440,
       "latency_ms": 1246.39,
       "framework": "pure-numpy",
       "code_snippet": "W = X / (X.sum(1,keepdims=1)+1e-8)**0.35 * (1 + 1.5*t)\nP = linalg.inv(W.T@W + 25*eye(I)); B = -P/diag(P); fill_diagonal(B,0); return W@B",
       "source_file": "benchmarks/recsys_ml100k/candidate_a_spectral_ease.py",
+      "verified_sha256": "01a9ea3397f05fb2",
+      "verified_delta": 0.0,
+      "byte_mode": "core_slice",
       "is_pareto": true
     },
     {
@@ -2139,10 +2306,14 @@
         "catalog_coverage@10": 0.3258
       },
       "size_bytes": 2182,
+      "file_bytes": 2182,
       "latency_ms": 908.49,
       "framework": "pure-numpy",
       "code_snippet": "W_co = X / du**0.25; Sim = (W_co.T @ W_co) / (di.T**0.65 * di**0.65)\nQ = X * exp(4*(t-1)) * (0.8 + 0.1*max(r-2,0)); S = norm(Q@Sim) + 0.08*norm(Q_n@C_sim)",
       "source_file": "benchmarks/recsys_ml100k/candidate_b_symbolic_ranker.py",
+      "verified_sha256": "b961704a7e7be3b5",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -2166,10 +2337,14 @@
         "catalog_coverage@10": 0.33294
       },
       "size_bytes": 2775,
+      "file_bytes": 2775,
       "latency_ms": 1965.59,
       "framework": "pure-numpy",
       "code_snippet": "S = 0.20*rz(Q@B_ease) + 0.72*rz(Q@Sim_iuf) + 0.08*rz(Q_n@C_sim)",
       "source_file": "benchmarks/recsys_ml100k/final_solution.py",
+      "verified_sha256": "604f92829848016e",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -2254,10 +2429,10 @@
       "id": "ml1m_code_track_a",
       "benchmark": "ml-1m",
       "domain": "recsys",
-      "name": "Track A (R2): Non-Starving Sparse EASE^R (142B)",
+      "name": "Track A (R2): Non-Starving Sparse EASE^R (142B core)",
       "paradigm": "code_as_model",
       "verification": "porg_gate_pass",
-      "description": "Sparse CSR closed-form EASE^R with bounded recency [1.0, 1.4] preventing long-term history starvation; 30.5% coverage & 5.8x kNN tail recall.",
+      "description": "Sparse CSR closed-form EASE^R with bounded recency [1.0, 1.4] preventing long-term history starvation (142B executable core; 1,299B annotated file).",
       "primary_metric": 0.11981,
       "primary_ci95": [
         0.11552,
@@ -2271,10 +2446,14 @@
         "catalog_coverage@10": 0.30491
       },
       "size_bytes": 142,
+      "file_bytes": 1299,
       "latency_ms": 3123.88,
       "framework": "numpy+scipy.sparse",
       "code_snippet": "def ease(W): P = linalg.inv((W.T@W).toarray() + 1100*eye(I))\nB = (-P/diag(P)).astype(float32); fill_diagonal(B,0); return B",
       "source_file": "benchmarks/recsys_ml1m/candidate_a_ease_ml1m.py",
+      "verified_sha256": "20503dc732715113",
+      "verified_delta": 0.0,
+      "byte_mode": "core_slice",
       "is_pareto": true
     },
     {
@@ -2298,10 +2477,14 @@
         "catalog_coverage@10": 0.13519
       },
       "size_bytes": 1916,
+      "file_bytes": 1916,
       "latency_ms": 1866.45,
       "framework": "numpy+scipy.sparse",
       "code_snippet": "W_co = csr(du^-0.20); Sim = (W_co.T@W_co)/(di^0.5 * dj^0.5)\nQ = csr((1+0.5*rec)*(0.8+0.1*max(r-2,0))); S = norm(Q@Sim) + 0.03*(Qn@C_sim)",
       "source_file": "benchmarks/recsys_ml1m/candidate_b_symbolic_ml1m.py",
+      "verified_sha256": "0ce215898c0eddc8",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
       "is_pareto": true
     },
     {
@@ -2325,10 +2508,291 @@
         "catalog_coverage@10": 0.26579
       },
       "size_bytes": 2412,
+      "file_bytes": 2412,
       "latency_ms": 4966.14,
       "framework": "numpy+scipy.sparse",
       "code_snippet": "S(s,e) = 0.55*rz(Q[s:e]@B_ease) + 0.42*rz(Q[s:e]@Sim_iuf) + 0.03*rz(Qn[s:e]@C_sim)",
       "source_file": "benchmarks/recsys_ml1m/final_solution.py",
+      "verified_sha256": "678f4c38479a2fc9",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
+      "is_pareto": false
+    },
+    {
+      "id": "mnist_ext_cranmer_154b",
+      "benchmark": "mnist",
+      "domain": "cv",
+      "name": "Miles Cranmer 154B Spectral-ASCII (Dec 2026)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "code_golf",
+      "ref_url": "https://eu.36kr.com/en/p/4131369041077760",
+      "protocol_note": "Official 10k MNIST Test · Reported on X (Dec 27, 2026)",
+      "description": "University of Cambridge Prof. Miles Cranmer's viral 3-line NumPy classifier (154 bytes total): X*d(d(X)) -> irfftn 57 features multiplied by 57-byte ASCII int64-overflow weights found via PySR/LaSR.",
+      "primary_metric": 0.95,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "Miles Cranmer (X / Dec 2026)"
+      },
+      "size_bytes": 154,
+      "latency_ms": null,
+      "framework": "pure-numpy (online)",
+      "code_snippet": "from numpy import*; d=gradient\np=argmin([*b\"+0GZe1hI-YUmra./_J&UyWxx=xq3f+2_e|#p&fw&0 &SsG-R.b%]Ho@9P\"]**c_[11:21]@fft.irfftn(X*d(d(X))).T[:,:3].flat[:57])",
+      "source_file": "external://miles-cranmer-dec2026",
+      "is_pareto": false
+    },
+    {
+      "id": "mnist_ext_philleo_993b",
+      "benchmark": "mnist",
+      "domain": "cv",
+      "name": "Joe Philleo Codex mnist-golf-1000 (Nov 2026)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "code_golf",
+      "ref_url": "https://eu.36kr.com/en/p/4131369041077760",
+      "protocol_note": "Official 10k MNIST Test · Reported on X (Nov 2026)",
+      "description": "Codex-assisted sub-kilobyte pure-code MNIST classifier achieving 99.25% test accuracy in 993 bytes total.",
+      "primary_metric": 0.9925,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "Joe Philleo (X / Nov 2026)"
+      },
+      "size_bytes": 993,
+      "latency_ms": null,
+      "framework": "code-golf (online)",
+      "source_file": "external://joe-philleo-nov2026",
+      "is_pareto": false
+    },
+    {
+      "id": "mnist_ext_msr_ucb_1957b",
+      "benchmark": "mnist",
+      "domain": "cv",
+      "name": "MSR + UC Berkeley 4-Agent Search (Sep 2026)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "code_golf",
+      "ref_url": "https://eu.36kr.com/en/p/4131369041077760",
+      "protocol_note": "Official 10k MNIST Test · 4 AI Agents × 96h Search",
+      "description": "Four collaborating AI agents (Microsoft Research + UC Berkeley, Sep 2026) synthesized a 1,957-byte classifier reaching 99.41% MNIST test accuracy.",
+      "primary_metric": 0.9941,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "MSR + UC Berkeley (Sep 2026)"
+      },
+      "size_bytes": 1957,
+      "latency_ms": null,
+      "framework": "multi-agent-code (online)",
+      "source_file": "external://msr-ucb-sep2026",
+      "is_pareto": false
+    },
+    {
+      "id": "mnist_ext_lenet5",
+      "benchmark": "mnist",
+      "domain": "cv",
+      "name": "LeNet-5 CNN (LeCun et al., 1998 — Ref)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "neural_sota",
+      "ref_url": "https://com-cog-book.github.io/com-cog-book/features/cov-net.html",
+      "protocol_note": "Official 10k MNIST Test · Classic 61,706-param CNN (fp32)",
+      "description": "Canonical convolutional neural network baseline (LeCun et al., 1998): 61,706 float32 parameters (~247KB weights) achieving 99.05% official MNIST test accuracy.",
+      "primary_metric": 0.9905,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "LeCun et al. (Proc. IEEE 1998)"
+      },
+      "size_bytes": 246824,
+      "latency_ms": null,
+      "framework": "CNN (published)",
+      "source_file": "external://lecun-1998-lenet5",
+      "is_pareto": false
+    },
+    {
+      "id": "fmnist_ext_lenet5",
+      "benchmark": "fmnist",
+      "domain": "cv",
+      "name": "LeNet-5 CNN (Fashion-MNIST Ref)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "neural_sota",
+      "ref_url": "https://github.com/zalandoresearch/fashion-mnist",
+      "protocol_note": "Official 10k Fashion-MNIST Test · ~60K fp32 params",
+      "description": "Published classic LeNet-5 CNN benchmark on official 10k Fashion-MNIST test set (~240KB fp32 weights, 89.70% accuracy).",
+      "primary_metric": 0.897,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "Fashion-MNIST CNN Benchmark"
+      },
+      "size_bytes": 240000,
+      "latency_ms": null,
+      "framework": "CNN (published)",
+      "source_file": "external://fmnist-lenet5",
+      "is_pareto": false
+    },
+    {
+      "id": "fmnist_ext_resnet18",
+      "benchmark": "fmnist",
+      "domain": "cv",
+      "name": "ResNet-18 (Fashion-MNIST Published Ref)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "neural_sota",
+      "ref_url": "https://www.researchgate.net/publication/404684403_CNN-Based_Image_Classification_on_the_Fashion-MNIST_Dataset",
+      "protocol_note": "Official 10k Fashion-MNIST Test · ~11.7M fp32 params",
+      "description": "Deep ResNet-18 CNN (~46.8MB fp32 weights) on official 10k Fashion-MNIST test set (93.50% accuracy).",
+      "primary_metric": 0.935,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "ResNet-18 Fashion-MNIST Ref"
+      },
+      "size_bytes": 46800000,
+      "latency_ms": null,
+      "framework": "PyTorch CNN (published)",
+      "source_file": "external://fmnist-resnet18",
+      "is_pareto": false
+    },
+    {
+      "id": "cifar10_ext_resnet20",
+      "benchmark": "cifar10",
+      "domain": "cv",
+      "name": "ResNet-20 (He et al., CVPR 2016 — Ref)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "neural_sota",
+      "ref_url": "https://arxiv.org/abs/1512.03385",
+      "protocol_note": "Official 10k CIFAR-10 Test · 0.27M fp32 params (SGD + Crop/Flip Aug)",
+      "description": "Canonical deep residual network for CIFAR-10 (He et al., CVPR 2016): 0.27M float32 parameters (~1.08MB) trained with GPU SGD + random crop/flip.",
+      "primary_metric": 0.9125,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "He et al. (CVPR 2016)"
+      },
+      "size_bytes": 1080000,
+      "latency_ms": null,
+      "framework": "Deep CNN (published)",
+      "source_file": "external://he-2016-resnet20",
+      "is_pareto": false
+    },
+    {
+      "id": "cifar10_ext_airbench",
+      "benchmark": "cifar10",
+      "domain": "cv",
+      "name": "cifar10-airbench94 (Keller Jordan, 2024 — Ref)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "neural_sota",
+      "ref_url": "https://github.com/KellerJordan/cifar10-airbench",
+      "protocol_note": "Official 10k CIFAR-10 Test · 3.29s A100 GPU Speedrun",
+      "description": "Famous open-source CIFAR-10 speedrun CNN reaching 94.01% in 3.29 seconds on a single A100 GPU (~1.97M params / ~7.9MB fp32).",
+      "primary_metric": 0.9401,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "KellerJordan/cifar10-airbench (arXiv:2404.00498)"
+      },
+      "size_bytes": 7880000,
+      "latency_ms": null,
+      "framework": "PyTorch GPU (online)",
+      "source_file": "external://cifar10-airbench94",
+      "is_pareto": false
+    },
+    {
+      "id": "ag_ext_fasttext",
+      "benchmark": "ag_news",
+      "domain": "nlp",
+      "name": "fastText (Joulin et al., EACL 2017, bigrams — Ref)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "published_baseline",
+      "ref_url": "https://arxiv.org/abs/1607.01759",
+      "protocol_note": "Official 7,600 AG News Test · 120k Train, dim=10 + bigrams",
+      "description": "Facebook AI Research fastText bigram embedding classifier (Joulin et al., EACL 2017): 92.50% test accuracy on official 7,600 AG News test set.",
+      "primary_metric": 0.925,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "Joulin et al. (EACL 2017)"
+      },
+      "size_bytes": 12000000,
+      "latency_ms": null,
+      "framework": "fastText C++ (published)",
+      "source_file": "external://joulin-2017-fasttext",
+      "is_pareto": false
+    },
+    {
+      "id": "ag_ext_starspace",
+      "benchmark": "ag_news",
+      "domain": "nlp",
+      "name": "StarSpace (Wu et al., AAAI 2018, bigrams — Ref)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "published_baseline",
+      "ref_url": "https://arxiv.org/pdf/1709.03856",
+      "protocol_note": "Official 7,600 AG News Test · 120k Train, ngrams=2",
+      "description": "FAIR StarSpace general-purpose neural embedding model (Wu et al., AAAI 2018): 92.70% test accuracy on official AG News test set.",
+      "primary_metric": 0.927,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "Wu et al. (AAAI 2018)"
+      },
+      "size_bytes": 20000000,
+      "latency_ms": null,
+      "framework": "StarSpace C++ (published)",
+      "source_file": "external://wu-2018-starspace",
+      "is_pareto": false
+    },
+    {
+      "id": "har_ext_anguita_svm",
+      "benchmark": "uci_har",
+      "domain": "timeseries",
+      "name": "Multiclass L2-SVM (Anguita et al., ESANN 2013 — Ref)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "published_baseline",
+      "ref_url": "https://arxiv.org/html/2006.00367",
+      "protocol_note": "Official 2,947 Subject-Disjoint Test · Original UCI HAR Paper",
+      "description": "Original UCI HAR dataset authors' multiclass SVM baseline (Anguita et al., ESANN 2013) achieving 96.40% on the 9 unseen test subjects.",
+      "primary_metric": 0.964,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "Anguita et al. (ESANN 2013)"
+      },
+      "size_bytes": 2400000,
+      "latency_ms": null,
+      "framework": "LibSVM (published)",
+      "source_file": "external://anguita-2013-ucihar",
+      "is_pareto": false
+    },
+    {
+      "id": "har_ext_cnngru",
+      "benchmark": "uci_har",
+      "domain": "timeseries",
+      "name": "Multi-Scale Separable CNN-GRU (PMC 2022 — Ref)",
+      "paradigm": "external_ref",
+      "verification": "external_ref",
+      "ref_category": "neural_sota",
+      "ref_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9712670/",
+      "protocol_note": "Official 2,947 Subject-Disjoint Test · Deep Sensor Fusion",
+      "description": "Published multi-scale separable CNN + GRU deep neural architecture on UCI HAR (96.71% accuracy on unseen subjects).",
+      "primary_metric": 0.9671,
+      "primary_ci95": null,
+      "val_metric": null,
+      "secondary_metrics": {
+        "source": "PMC9712670 (2022)"
+      },
+      "size_bytes": 1800000,
+      "latency_ms": null,
+      "framework": "Deep CNN-GRU (published)",
+      "source_file": "external://pmc9712670-cnngru",
       "is_pareto": false
     }
   ]
