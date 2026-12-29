@@ -1,4 +1,4 @@
-name: Validate Leaderboard & Code-as-Model Hygiene
+name: Validate Leaderboard, Code-as-Model Hygiene & GEO Audit
 
 on:
   push:
@@ -16,3 +16,5 @@ jobs:
           python-version: "3.12"
       - name: Run repository integrity and AST purity checks
         run: python3 scripts/validate_repo.py
+      - name: Run AI-Search / GEO discoverability audit
+        run: python3 scripts/audit_geo.py

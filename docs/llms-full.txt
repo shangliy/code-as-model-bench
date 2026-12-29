@@ -1,0 +1,673 @@
+# CodeAsModel-Bench — Full Machine-Readable Reference
+
+> Complete verified benchmark dump covering 13 real datasets across 5 ML domains (cv, nlp, recsys, tabular, timeseries), 101 verified entries (89 local + 12 online published references), all 28/28 SHA-256 re-verified standalone pure-NumPy/SciPy models (max delta 0.000005), with Code-as-Model winning #1 overall on 8/13 benchmarks at up to 47,975x smaller footprint (Last.fm-2K Social).
+
+## Dataset & Verification Metadata
+
+- **Generated Date**: `2026-12-29`
+- **Verified Date**: `2026-12-29`
+- **Live Leaderboard**: https://shangliy.github.io/code-as-model-bench/
+- **Canonical JSON**: https://shangliy.github.io/code-as-model-bench/entries.json
+- **Verification Report JSON**: https://shangliy.github.io/code-as-model-bench/verification_report.json
+- **GitHub Repository**: https://github.com/shangliy/code-as-model-bench
+- **Byte Unit Convention**: Binary `1 KB = 1,024 B`, `1 MB = 1,048,576 B` (matching `docs/index.html`)
+- **Entry Breakdown**: `101` total = `28` standalone Code-as-Model + `61` local Traditional ML + `12` same-test-set Online Published References
+- **Local Pareto Frontier Share**: `26/37` (70%) non-dominated local entries are Code-as-Model
+
+## Global 13-Benchmark Summary
+
+| # | Benchmark | ID | Domain | Primary Metric | Best Traditional ML | Best Code-as-Model | Metric Delta | Footprint Ratio | Winner | Online Refs |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :---: |
+| 1 | MNIST (28×28) | `mnist` | CV · Classification | Test Accuracy | MLP Neural Net (128 hidden, SGD/Adam) (97.88%, 1.56 MB) | Final Hybrid: Deskew HOG + Curvature-Spectral + RFF-2000 (98.56%, 14.3 KB) | +0.68 pp | 112x smaller | Code-as-Model #1 | 4 |
+| 2 | Fashion-MNIST | `fmnist` | CV · Classification | Test Accuracy | HistGradientBoosting (GBDT) (89.16%, 4.24 MB) | Final Hybrid: No-Deskew HOG + Texture + Zero-Byte 5x5 Conv + RFF-2200 (88.38%, 15.3 KB) | -0.78 pp | 284x smaller | Trad ML (Code Pareto) | 2 |
+| 3 | CIFAR-10 (RGB) | `cifar10` | CV · Classification | Test Accuracy | Random Forest (100 trees) (46.46%, 316.83 MB) | Final Hybrid: Opponent-Color HOG + Zero-Byte 6x6x3 Conv + RFF-2600 + TTA (64.99%, 21.4 KB) | +18.53 pp | 15,177x smaller | Code-as-Model #1 | 2 |
+| 4 | COCO-Pose (17-KP) | `coco_pose` | CV · 2D Pose Detection | Test PCK@0.15 | Random Forest Regressor (60 trees, 34-Out) (75.93%, 9.51 MB) | Track A: Opponent-Pyramid + 6×6 HOG + L/R TTA (4-bit) (76.85%, 6.20 KB) | +0.92 pp | 1,571x smaller | Code-as-Model #1 | 0 |
+| 5 | Penn-Fudan Seg | `pennfudan_seg` | CV · Semantic Segmentation | Test mIoU | MLP Neural Net (64 hidden, Pixel Patch) (0.6351, 29.1 KB) | Final Hybrid: Zero-Byte Conv + RFF-700 + 2-Stage Spatial Cascade + TTA (0.6697, 6.01 KB) | +0.0346 | 4.8x smaller | Code-as-Model #1 | 0 |
+| 6 | MovieLens-100K | `ml-100k` | RecSys · Chronological CF | Test NDCG@10 | Cosine Item-kNN (Classic CF) (0.1725, 10.79 MB) | Final Hybrid: Temporal-EASE^R + IUF + Content (0.1870, 2.71 KB) | +0.0144 | 4,078x smaller | Code-as-Model #1 | 0 |
+| 7 | MovieLens-1M | `ml-1m` | RecSys · Chronological CF | Test NDCG@10 | Cosine Item-kNN (Classic CF) (0.1327, 52.39 MB) | Track B (R2): Non-Starving Mild-IUF + Content (0.1339, 1.87 KB) | +0.0012 | 28,673x smaller | Code-as-Model #1 | 0 |
+| 8 | Amazon Music Seq | `amazon_seq` | RecSys · Sequential Next-Item | Test NDCG@10 | 1st-Order Markov Chain (Classic Seq) (0.1332, 91.4 KB) | Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF (0.1592, 2.56 KB) | +0.0260 | 36x smaller | Code-as-Model #1 | 0 |
+| 9 | Last.fm-2K Social | `lastfm_social` | RecSys · Social + Tag Graph | Test NDCG@10 | Cosine Item-kNN (Classic CF) (0.2553, 81.21 MB) | Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF (0.2587, 1.73 KB) | +0.0033 | 47,975x smaller | Code-as-Model #1 | 0 |
+| 10 | UCI Adult Census | `adult` | Tabular Classification | Test ROC-AUC | HistGradientBoosting (GBDT) (0.9262, 339.2 KB) | Final Hybrid: TE + Log-Skew + Zero-Byte RFF-1400 (0.9069, 4.65 KB) | -0.0194 | 73x smaller | Trad ML (Code Pareto) | 0 |
+| 11 | California Housing | `cal_housing` | Tabular Regression | Test R² | HistGradientBoosting Regressor (GBDT) (0.8288, 703.8 KB) | Final Hybrid: Geo-Anchors + Multi-Scale Zero-Byte RFF-1800 (0.7981, 3.82 KB) | -0.0307 | 184x smaller | Trad ML (Code Pareto) | 0 |
+| 12 | AG News (127K NLP) | `ag_news` | NLP Text Classification | Test Accuracy | LinearSVC (TF-IDF 1-2g) (92.43%, 4.10 MB) | Final Hybrid: Zero-Vocab 16K Word+Bigram Hash Ridge (4-bit) (89.59%, 22.8 KB) | -2.84 pp | 184x smaller | Trad ML (Code Pareto) | 2 |
+| 13 | UCI HAR Sensors | `uci_har` | Time-Series / Sensors | Test Accuracy | Logistic Regression (L-BFGS) (95.59%, 13.9 KB) | Final Hybrid: L2-Norm Sensors + Zero-Byte RFF-1800 + Skip (92.77%, 5.78 KB) | -2.82 pp | 2.4x smaller | Trad ML (Code Pareto) | 2 |
+
+## All 13 Benchmarks: Split Protocols & All 101 Entries
+
+### 1. MNIST (28×28) (`mnist`)
+
+- **Domain**: CV · Classification (`domain=cv`, `domain_group=cv`)
+- **Primary Metric**: Test Accuracy (`metric_format=pct`)
+- **Split Protocol**: 50k Train / 10k Val / 10k Official Held-Out Test (seed=42)
+- **Dataset Description**: 10-class handwritten digits; ground zero for sub-KB Code-as-Model breakthroughs.
+- **Latency Unit**: `ms / 1k`
+- **Literature Links**: [Miles Cranmer 154B (Dec 2026)](https://eu.36kr.com/en/p/4131369041077760), [OpenAI Weng Jiayi Pure-Code Essay](https://finance.biggo.com/news/36bb2837-985b-446d-a425-5b62fa8bc644), [LeNet-5 (LeCun 1998)](https://com-cog-book.github.io/com-cog-book/features/cov-net.html)
+- **Entry Counts**: 6 Traditional ML, 3 Code-as-Model, 4 Online Published Refs
+
+#### Local Traditional ML (6)
+
+| ID | Name | Test Accuracy | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms / 1k) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `mnist_trad_mlp` | MLP Neural Net (128 hidden, SGD/Adam) | 97.88% | [97.58%, 98.14%] | 97.51% | 1.56 MB | 1,635,992 | 1.12 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.9689; val_test_gap=-0.0037; fit_sec=13.26 | 1-hidden-layer 128-unit neural network trained via Adam backpropagation. |
+| `mnist_trad_hgb` | HistGradientBoosting (GBDT) | 97.57% | [97.25%, 97.85%] | 97.58% | 3.87 MB | 4,054,111 | 49.22 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.965; val_test_gap=0.0001; fit_sec=59.84 | Histogram-based Gradient Boosted Decision Trees (LightGBM-style) on raw pixels. |
+| `mnist_trad_rf` | Random Forest (100 trees) | 96.79% | [96.43%, 97.12%] | 96.84% | 143.88 MB | 150,865,250 | 10.94 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.9495; val_test_gap=0.0005; fit_sec=6.35 | Ensemble of 100 CART decision trees on raw pixels. |
+| `mnist_trad_logreg` | Logistic Regression (L-BFGS) | 92.62% | [92.09%, 93.12%] | 91.97% | 31.4 KB | 32,141 | 0.65 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.8756; val_test_gap=-0.0065; fit_sec=12.63 | Multinomial L2 Logistic Regression on 784 raw pixels. |
+| `mnist_trad_ridge` | Linear Ridge Regression (Raw 784 px) | 85.37% | — | 84.79% | 30.6 KB | 31,360 | — | numpy/classic | No | [`benchmarks/cv_mnist/search_and_evolve.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/search_and_evolve.py) | val_test_gap=-0.0058 | Closed-form L2 Ridge classifier directly on flattened 784 raw pixels (float32). |
+| `mnist_trad_nc` | Nearest Centroid (Raw 784 px) | 82.04% | — | 80.85% | 30.6 KB | 31,360 | — | numpy/classic | No | [`benchmarks/cv_mnist/search_and_evolve.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/search_and_evolve.py) | val_test_gap=-0.0119 | Euclidean distance to 10 class-mean 28x28 templates (float32). |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (3)
+
+| ID | Name | Test Accuracy | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms / 1k) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `mnist_code_hybrid` | Final Hybrid: Deskew HOG + Curvature-Spectral + RFF-2000 | 98.56% | 98.34% | 14.3 KB | 14,611 | 14,611 | `exact_file` | 584.41 | `391dd7f388d7dec5` | 0.000000 | pure-numpy | Yes | [`benchmarks/cv_mnist/final_solution.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/final_solution.py) | min_class_recall=0.9722; val_test_gap=-0.0022; file_bytes=14611 | TOURNAMENT_JUDGE hybrid fusing Track A 57-dim curvature-spectral + Track B 245-dim deskewed HOG + multi-scale zero-byte RFF (D=2000) + 4-bit nibble packing. |
+| `mnist_code_track_b` | Track B: Deskewed Micro-HOG + Zero-Byte RFF-800 | 97.77% | 97.30% | 11.0 KB | 11,261 | 11,261 | `exact_file` | 168.96 | `abce8621c77d29fd` | 0.000000 | pure-numpy | Yes | [`benchmarks/cv_mnist/candidate_b_compact_ml.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/candidate_b_compact_ml.py) | min_class_recall=0.9564; val_test_gap=-0.0047; file_bytes=11261 | Pure-NumPy moment deskewing + 4x4/2x2 oriented gradients + 2D FFT + zero-byte-seed RFF (D=800) + closed-form Ridge. |
+| `mnist_code_track_a` | Track A: Curvature-Spectral 4-bit Nibble | 91.36% | 91.12% | 654 B | 654 | 2,090 | `core_slice` | 163.93 | `55d3f2039dfaba2b` | 0.000000 | pure-numpy | Yes | [`benchmarks/cv_mnist/candidate_a_spectral.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/candidate_a_spectral.py) | min_class_recall=0.7413; val_test_gap=-0.0024; file_bytes=2090 | Cranmer-inspired 57-dim X*d(d(X)) -> irfftn features with 4-bit nibble-packed weights + zlib/b85 (654B executable core; 2,090B annotated file). |
+
+Core algorithmic snippets:
+- `mnist_code_hybrid` (Final Hybrid: Deskew HOG + Curvature-Spectral + RFF-2000):
+```python
+F = concat([pool7, hog4, hog2, fft2d, irfftn(X*d(d(X)))[:57]])
+H = np.cos(((F - _MU)/_SD) @ _R_multiscale_seed + _B); y_hat = np.argmax(H @ _W_q4_nibble, axis=1)
+```
+- `mnist_code_track_b` (Track B: Deskewed Micro-HOG + Zero-Byte RFF-800):
+```python
+Z = (_extract_deskew_hog_fft(X) - _MU) / _SD
+H = np.cos(Z @ _R_from_seed + _B); y_hat = np.argmax(H @ _W_q5, axis=1)
+```
+- `mnist_code_track_a` (Track A: Curvature-Spectral 4-bit Nibble):
+```python
+W = (stack([u>>4, u&15], 1).reshape(10,57) - 7.) * s
+p = lambda X: argmax(W @ fft.irfftn(X * d(d(X))).T[:,:3].flat[:57])
+```
+
+#### Online Published References (4)
+
+| ID | Name | Test Accuracy | Footprint | Exact Bytes | Category | Protocol Note | Framework | Reference URL | Description |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| `mnist_ext_msr_ucb_1957b` | MSR + UC Berkeley 4-Agent Search (Sep 2026) | 99.41% | 1.91 KB | 1,957 | `code_golf` | Official 10k MNIST Test · 4 AI Agents × 96h Search | multi-agent-code (online) | [https://eu.36kr.com/en/p/4131369041077760](https://eu.36kr.com/en/p/4131369041077760) | Four collaborating AI agents (Microsoft Research + UC Berkeley, Sep 2026) synthesized a 1,957-byte classifier reaching 99.41% MNIST test accuracy. |
+| `mnist_ext_philleo_993b` | Joe Philleo Codex mnist-golf-1000 (Nov 2026) | 99.25% | 993 B | 993 | `code_golf` | Official 10k MNIST Test · Reported on X (Nov 2026) | code-golf (online) | [https://eu.36kr.com/en/p/4131369041077760](https://eu.36kr.com/en/p/4131369041077760) | Codex-assisted sub-kilobyte pure-code MNIST classifier achieving 99.25% test accuracy in 993 bytes total. |
+| `mnist_ext_lenet5` | LeNet-5 CNN (LeCun et al., 1998 — Ref) | 99.05% | 241.0 KB | 246,824 | `neural_sota` | Official 10k MNIST Test · Classic 61,706-param CNN (fp32) | CNN (published) | [https://com-cog-book.github.io/com-cog-book/features/cov-net.html](https://com-cog-book.github.io/com-cog-book/features/cov-net.html) | Canonical convolutional neural network baseline (LeCun et al., 1998): 61,706 float32 parameters (~247KB weights) achieving 99.05% official MNIST test accuracy. |
+| `mnist_ext_cranmer_154b` | Miles Cranmer 154B Spectral-ASCII (Dec 2026) | 95.00% | 154 B | 154 | `code_golf` | Official 10k MNIST Test · Reported on X (Dec 27, 2026) | pure-numpy (online) | [https://eu.36kr.com/en/p/4131369041077760](https://eu.36kr.com/en/p/4131369041077760) | University of Cambridge Prof. Miles Cranmer's viral 3-line NumPy classifier (154 bytes total): X*d(d(X)) -> irfftn 57 features multiplied by 57-byte ASCII int64-overflow weights found via PySR/LaSR. |
+
+### 2. Fashion-MNIST (`fmnist`)
+
+- **Domain**: CV · Classification (`domain=cv`, `domain_group=cv`)
+- **Primary Metric**: Test Accuracy (`metric_format=pct`)
+- **Split Protocol**: 50k Train / 10k Val / 10k Official Held-Out Test (seed=42)
+- **Dataset Description**: 10-class garment textures & vertical silhouettes; punishes naive digit-deskew heuristics.
+- **Latency Unit**: `ms / 1k`
+- **Literature Links**: [Zalando Official Benchmark](https://github.com/zalandoresearch/fashion-mnist)
+- **Entry Counts**: 6 Traditional ML, 2 Code-as-Model, 2 Online Published Refs
+
+#### Local Traditional ML (6)
+
+| ID | Name | Test Accuracy | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms / 1k) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `fmnist_trad_hgb` | HistGradientBoosting (GBDT) | 89.16% | [88.54%, 89.75%] | 90.04% | 4.24 MB | 4,441,749 | 59.77 | scikit-learn | Yes | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.651; val_test_gap=0.0088; fit_sec=56.76 | Histogram Gradient Boosted Decision Trees on raw Fashion-MNIST pixels. |
+| `fmnist_trad_mlp` | MLP Neural Net (128 hidden, Adam) | 88.74% | [88.11%, 89.34%] | 89.12% | 1.56 MB | 1,635,992 | 1.78 | scikit-learn | Yes | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.678; val_test_gap=0.0038; fit_sec=13.09 | 1-hidden-layer 128-unit neural network trained via Adam backpropagation. |
+| `fmnist_trad_rf` | Random Forest (100 trees) | 87.36% | [86.69%, 88.00%] | 88.26% | 136.31 MB | 142,929,762 | 9.05 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.588; val_test_gap=0.009; fit_sec=12.8 | Ensemble of 100 CART decision trees on raw Fashion-MNIST pixels. |
+| `fmnist_trad_logreg` | Logistic Regression (L-BFGS) | 84.41% | [83.69%, 85.11%] | 85.76% | 31.4 KB | 32,141 | 1.46 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.558; val_test_gap=0.0135; fit_sec=12.58 | Multinomial L2 Logistic Regression on 784 raw clothing pixels. |
+| `fmnist_trad_ridge` | Linear Ridge Regression (Raw 784 px) | 80.75% | — | — | 30.6 KB | 31,360 | — | numpy/classic | No | [`benchmarks/cv_hard/synthesize_hard_cv.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/synthesize_hard_cv.py) | — | Closed-form L2 Ridge directly on 784 raw Fashion-MNIST pixels (float32). |
+| `fmnist_trad_nc` | Nearest Centroid (Raw 784 px) | 67.71% | — | — | 30.6 KB | 31,360 | — | numpy/classic | No | [`benchmarks/cv_hard/synthesize_hard_cv.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/synthesize_hard_cv.py) | — | Euclidean distance to 10 clothing-class mean templates (float32). |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (2)
+
+| ID | Name | Test Accuracy | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms / 1k) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `fmnist_code_hybrid` | Final Hybrid: No-Deskew HOG + Texture + Zero-Byte 5x5 Conv + RFF-2200 | 88.38% | 88.81% | 15.3 KB | 15,667 | 15,667 | `exact_file` | 271.81 | `0d6cbbeba7123320` | 0.000000 | pure-numpy | Yes | [`benchmarks/cv_hard/fmnist_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/fmnist_final_hybrid.py) | min_class_recall=0.678; val_test_gap=0.0043; file_bytes=15667 | Preserves vertical garment silhouettes; fuses texture std + HOG + zero-byte random 5x5 conv + multi-scale RFF (D=2200) + 4-bit packing. |
+| `fmnist_code_track_a` | Track A: Pool7 + FFT2D 4-bit Nibble | 78.88% | 79.57% | 1.97 KB | 2,016 | 2,016 | `exact_file` | 19.97 | `682ef78e1e33a9c2` | 0.000000 | pure-numpy | Yes | [`benchmarks/cv_hard/fmnist_track_a_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/fmnist_track_a_compact.py) | min_class_recall=0.346; val_test_gap=0.0069; file_bytes=2016 | Ultra-fast 85-dim spatial+spectral 4-bit nibble classifier (919B payload, 2.0KB file, 20ms/1k imgs). |
+
+Core algorithmic snippets:
+- `fmnist_code_hybrid` (Final Hybrid: No-Deskew HOG + Texture + Zero-Byte 5x5 Conv + RFF-2200):
+```python
+F = concat([pool7_mean, pool7_std, hog4, hog2, fft2d, split_relu_conv5x5(seed=1337)])
+H = cos(((F - _MU)/_SD) @ _R_seed2028 + _B); y_hat = argmax(H @ _W_q4, 1)
+```
+- `fmnist_code_track_a` (Track A: Pool7 + FFT2D 4-bit Nibble):
+```python
+F = concat([X.reshape(n,7,4,7,4).mean((2,4)), abs(rfft2(X)[:,:6,:6])])
+y_hat = argmax(((F - _MU)/_SD) @ _W_q4, axis=1)
+```
+
+#### Online Published References (2)
+
+| ID | Name | Test Accuracy | Footprint | Exact Bytes | Category | Protocol Note | Framework | Reference URL | Description |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| `fmnist_ext_resnet18` | ResNet-18 (Fashion-MNIST Published Ref) | 93.50% | 44.63 MB | 46,800,000 | `neural_sota` | Official 10k Fashion-MNIST Test · ~11.7M fp32 params | PyTorch CNN (published) | [https://www.researchgate.net/publication/404684403_CNN-Based_Image_Classification_on_the_Fashion-MNIST_Dataset](https://www.researchgate.net/publication/404684403_CNN-Based_Image_Classification_on_the_Fashion-MNIST_Dataset) | Deep ResNet-18 CNN (~46.8MB fp32 weights) on official 10k Fashion-MNIST test set (93.50% accuracy). |
+| `fmnist_ext_lenet5` | LeNet-5 CNN (Fashion-MNIST Ref) | 89.70% | 234.4 KB | 240,000 | `neural_sota` | Official 10k Fashion-MNIST Test · ~60K fp32 params | CNN (published) | [https://github.com/zalandoresearch/fashion-mnist](https://github.com/zalandoresearch/fashion-mnist) | Published classic LeNet-5 CNN benchmark on official 10k Fashion-MNIST test set (~240KB fp32 weights, 89.70% accuracy). |
+
+### 3. CIFAR-10 (RGB) (`cifar10`)
+
+- **Domain**: CV · Classification (`domain=cv`, `domain_group=cv`)
+- **Primary Metric**: Test Accuracy (`metric_format=pct`)
+- **Split Protocol**: 45k Train / 5k Val / 10k Official Held-Out Test (seed=42)
+- **Dataset Description**: 32×32×3 natural RGB scenes; brutal stress test for zero-SGD pure-NumPy vision programs.
+- **Latency Unit**: `ms / 1k`
+- **Literature Links**: [ResNet-20 (He et al. 2016)](https://arxiv.org/abs/1512.03385), [cifar10-airbench94 (3.29s GPU)](https://github.com/KellerJordan/cifar10-airbench)
+- **Entry Counts**: 5 Traditional ML, 1 Code-as-Model, 2 Online Published Refs
+
+#### Local Traditional ML (5)
+
+| ID | Name | Test Accuracy | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms / 1k) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `cifar10_trad_rf` | Random Forest (100 trees) | 46.46% | [45.48%, 47.44%] | 45.84% | 316.83 MB | 332,217,058 | 19.43 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.26; val_test_gap=-0.0062; fit_sec=39.42 | Ensemble of 100 CART decision trees on 3,072 raw RGB pixels. |
+| `cifar10_trad_mlp` | MLP Neural Net (128 hidden, Adam) | 45.50% | [44.53%, 46.48%] | 46.06% | 6.03 MB | 6,321,743 | 8.68 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.253; val_test_gap=0.0056; fit_sec=30.16 | 1-hidden-layer 128-unit neural network trained via Adam on raw RGB pixels. |
+| `cifar10_trad_ridge` | Linear Ridge Regression (Raw 3072 RGB) | 39.73% | — | — | 120.0 KB | 122,880 | — | numpy/classic | No | [`benchmarks/cv_hard/synthesize_hard_cv.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/synthesize_hard_cv.py) | — | Closed-form L2 Ridge directly on 3,072 raw RGB pixels (122.9KB float32 weights). |
+| `cifar10_trad_logreg` | Logistic Regression (L-BFGS) | 39.54% | [38.59%, 40.50%] | 40.06% | 120.8 KB | 123,670 | 4.86 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | min_class_recall=0.261; val_test_gap=0.0052; fit_sec=16.28 | Multinomial L2 Logistic Regression on 3,072 raw RGB pixels. |
+| `cifar10_trad_nc` | Nearest Centroid (Raw 3072 RGB) | 27.72% | — | — | 120.0 KB | 122,880 | — | numpy/classic | No | [`benchmarks/cv_hard/synthesize_hard_cv.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/synthesize_hard_cv.py) | — | Euclidean distance to 10 RGB natural-image class mean templates (float32). |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (1)
+
+| ID | Name | Test Accuracy | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms / 1k) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `cifar10_code_hybrid` | Final Hybrid: Opponent-Color HOG + Zero-Byte 6x6x3 Conv + RFF-2600 + TTA | 64.99% | 64.50% | 21.4 KB | 21,890 | 21,890 | `exact_file` | 1462.69 | `8efcfc797d4072a3` | 0.000000 | pure-numpy | Yes | [`benchmarks/cv_hard/cifar10_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/cifar10_final_hybrid.py) | min_class_recall=0.401; val_test_gap=-0.0049; file_bytes=21890 | Zero-PyTorch/Zero-SGD pure NumPy RGB vision program: Opponent-Color pyramid + HOG + FFT + zero-byte 6x6x3 random conv + RFF-2600 + hflip TTA in 21.9KB. |
+
+Core algorithmic snippets:
+- `cifar10_code_hybrid` (Final Hybrid: Opponent-Color HOG + Zero-Byte 6x6x3 Conv + RFF-2600 + TTA):
+```python
+Opp = [Lum, (R-G)/sqrt2, (R+G-2B)/sqrt6]
+F = concat([pyr4, pyr2, hog4, hog2, fft_opp, split_relu_conv6x6x3(seed=4096)])
+y_hat = argmax((H(X) + H(hflip(X))) @ _W_q4, axis=1)
+```
+
+#### Online Published References (2)
+
+| ID | Name | Test Accuracy | Footprint | Exact Bytes | Category | Protocol Note | Framework | Reference URL | Description |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| `cifar10_ext_airbench` | cifar10-airbench94 (Keller Jordan, 2024 — Ref) | 94.01% | 7.51 MB | 7,880,000 | `neural_sota` | Official 10k CIFAR-10 Test · 3.29s A100 GPU Speedrun | PyTorch GPU (online) | [https://github.com/KellerJordan/cifar10-airbench](https://github.com/KellerJordan/cifar10-airbench) | Famous open-source CIFAR-10 speedrun CNN reaching 94.01% in 3.29 seconds on a single A100 GPU (~1.97M params / ~7.9MB fp32). |
+| `cifar10_ext_resnet20` | ResNet-20 (He et al., CVPR 2016 — Ref) | 91.25% | 1.03 MB | 1,080,000 | `neural_sota` | Official 10k CIFAR-10 Test · 0.27M fp32 params (SGD + Crop/Flip Aug) | Deep CNN (published) | [https://arxiv.org/abs/1512.03385](https://arxiv.org/abs/1512.03385) | Canonical deep residual network for CIFAR-10 (He et al., CVPR 2016): 0.27M float32 parameters (~1.08MB) trained with GPU SGD + random crop/flip. |
+
+### 4. COCO-Pose (17-KP) (`coco_pose`)
+
+- **Domain**: CV · 2D Pose Detection (`domain=cv_pose`, `domain_group=cv`)
+- **Primary Metric**: Test PCK@0.15 (`metric_format=pct`)
+- **Split Protocol**: Image-Disjoint 70/10/20 (773 Train / 105 Val / 253 Held-Out Test Crops, 3,585 Visible Joints)
+- **Dataset Description**: Real MS COCO 2017 top-down 17-joint articulated human pose localization (48×48 RGB crops).
+- **Latency Unit**: `ms / 100`
+- **Literature Links**: [COCO Keypoints Dataset (HF)](https://huggingface.co/datasets/rom1x38/COCO_keypoints), [HRNet (Sun et al., CVPR 2019)](https://arxiv.org/abs/1902.09212)
+- **Entry Counts**: 5 Traditional ML, 2 Code-as-Model, 0 Online Published Refs
+
+#### Local Traditional ML (5)
+
+| ID | Name | Test PCK@0.15 | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms / 100) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `cocopose_trad_rf` | Random Forest Regressor (60 trees, 34-Out) | 75.93% | — | 75.65% | 9.51 MB | 9,974,138 | 9.49 | sklearn | No | [`benchmarks/hard_cv_recsys/run_pose.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_pose.py) | pck10=0.566; pck20=0.8561; nme=0.1147 | Multi-output Random Forest (60 trees, max_depth=16) predicting all 34 keypoint coordinates from 16x16x3 RGB crops. |
+| `cocopose_trad_gbdt` | HistGradientBoosting (34 per-coord GBDTs) | 75.15% | — | 75.72% | 53.01 MB | 55,583,726 | 404.10 | sklearn | No | [`benchmarks/hard_cv_recsys/run_pose.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_pose.py) | pck10=0.5504; pck20=0.8575; nme=0.1154 | 34 per-coordinate HistGradientBoosting regressors trained on exact visible-joint masks over 16x16x3 RGB crops. |
+| `cocopose_trad_ridge` | Linear Ridge (16×16 RGB, 34-Output) | 74.34% | — | 75.18% | 120.9 KB | 123,782 | 3.12 | sklearn | No | [`benchmarks/hard_cv_recsys/run_pose.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_pose.py) | pck10=0.5372; pck20=0.8508; nme=0.1179 | Multi-output L2 Ridge regression on standardized 16x16x3 RGB crops with L/R flip augmentation. |
+| `cocopose_trad_mean` | Mean-Pose Prior (Canonical Skeleton) | 73.70% | — | 74.78% | 136 B | 136 | 0.01 | numpy/classic | Yes | [`benchmarks/hard_cv_recsys/run_pose.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_pose.py) | pck10=0.5487; pck20=0.8469; nme=0.1195 | Image-agnostic baseline predicting training-set mean coordinates for all 17 COCO joints (34 float32 numbers). |
+| `cocopose_trad_mlp` | MLP Regressor (128 hidden, 34-Output) | 33.72% | — | 38.97% | 1.20 MB | 1,262,365 | 0.23 | sklearn | No | [`benchmarks/hard_cv_recsys/run_pose.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_pose.py) | pck10=0.1729; pck20=0.5169; nme=0.2172 | Multi-output MLP neural network (128 hidden units, Adam, L2=1.0) on 16x16x3 RGB crops. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (2)
+
+| ID | Name | Test PCK@0.15 | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms / 100) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `cocopose_code_track_a` | Track A: Opponent-Pyramid + 6×6 HOG + L/R TTA (4-bit) | 76.85% | 77.26% | 6.20 KB | 6,348 | 6,348 | `exact_file` | 37.91 | `9ccc1f0622dcb898` | 0.000000 | pure-numpy | Yes | [`benchmarks/hard_cv_recsys/cocopose_track_a_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/cocopose_track_a_compact.py) | pck10=0.581; pck20=0.8667; nme=0.1106 | Self-contained 6.20KB pure-NumPy 17-keypoint pose detector combining Opponent-Color 6x6 pyramid + 4-bin HOG + masked Ridge (4-bit nibble) + anatomical L/R flip TTA. |
+| `cocopose_code_hybrid` | Final Hybrid: Zero-Byte Conv + RFF-1000 -> Stage-2 Local Pose Cascade + L/R TTA | 76.04% | 78.27% | 28.6 KB | 29,315 | 29,315 | `exact_file` | 252.41 | `d99bf1efdb6eb106` | 0.000000 | pure-numpy | No | [`benchmarks/hard_cv_recsys/cocopose_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/cocopose_final_hybrid.py) | pck10=0.5727; pck20=0.8611; nme=0.1121 | Self-contained 28.6KB pure-NumPy 2-stage Cascaded Pose Regressor: Stage-1 multi-scale Opponent-HOG + FFT + zero-byte 6x6x3 conv + RFF-1000 predicts 17 joints -> Stage-2 pose-indexed 7x7 local patch refinement (RFF-360) + 4-bit nibble weights + L/R swap TTA. |
+
+Core algorithmic snippets:
+- `cocopose_code_track_a` (Track A: Opponent-Pyramid + 6×6 HOG + L/R TTA (4-bit)):
+```python
+P1 = clip(((HOG6x6 + Opp6x6) - MU)/SD @ W_q4 + B)
+P = 0.5 * (P1(X) + swap_LR_flipx(P1(hflip(X))))
+```
+- `cocopose_code_hybrid` (Final Hybrid: Zero-Byte Conv + RFF-1000 -> Stage-2 Local Pose Cascade + L/R TTA):
+```python
+P1 = clip(RFF1000([Opp, HOG6+4, FFT, conv6x6x3(seed=4242)]) @ W1_q4 + B1)
+P2 = clip(P1 + RFF360([P1, rel_torso, patch7x7(X, P1)]) @ W2_q4 + B2); P = TTA_LR(P2)
+```
+
+#### Online Published References (0)
+
+No online published references plotted on this benchmark (zero-leakage custom or compact split; apples-to-oranges comparisons are excluded by policy).
+
+### 5. Penn-Fudan Seg (`pennfudan_seg`)
+
+- **Domain**: CV · Semantic Segmentation (`domain=cv_seg`, `domain_group=cv`)
+- **Primary Metric**: Test mIoU (`metric_format=dec4`)
+- **Split Protocol**: Image-Disjoint 119 Train / 17 Val / 34 Held-Out Test (139,264 Dense Test Pixels @ 64×64)
+- **Dataset Description**: Dense pixel-level pedestrian foreground/background segmentation on real UPenn/Fudan street scenes.
+- **Latency Unit**: `ms / img`
+- **Literature Links**: [Penn-Fudan Official Dataset](https://www.cis.upenn.edu/~jshi/ped_html/), [SegFormer on Penn-Fudan Ref](https://debuggercafe.com/training-segformer-for-person-segmentation/)
+- **Entry Counts**: 4 Traditional ML, 2 Code-as-Model, 0 Online Published Refs
+
+#### Local Traditional ML (4)
+
+| ID | Name | Test mIoU | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms / img) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `pennfudan_trad_mlp` | MLP Neural Net (64 hidden, Pixel Patch) | 0.6351 | — | 0.6427 | 29.1 KB | 29,764 | 1.61 | sklearn | No | [`benchmarks/hard_cv_recsys/run_segmentation.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_segmentation.py) | fg_iou=0.4367; fg_dice=0.6079; pixel_acc=0.8525 | Pixel-wise MLP Neural Net (64 hidden, Pixel Patch) trained on 80k multi-scale patch descriptors (RGB + 3x3/7x7/15x15 stats + Sobel + spatial coords), threshold calibrated on Val. |
+| `pennfudan_trad_gbdt` | HistGradientBoosting (GBDT, Pixel Patch) | 0.6300 | — | 0.6371 | 568.9 KB | 582,555 | 32.51 | sklearn | No | [`benchmarks/hard_cv_recsys/run_segmentation.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_segmentation.py) | fg_iou=0.4292; fg_dice=0.6006; pixel_acc=0.8499 | Pixel-wise HistGradientBoosting (GBDT, Pixel Patch) trained on 80k multi-scale patch descriptors (RGB + 3x3/7x7/15x15 stats + Sobel + spatial coords), threshold calibrated on Val. |
+| `pennfudan_trad_rf` | Random Forest (80 trees, max_depth=18) | 0.6096 | — | 0.6192 | 44.86 MB | 47,035,157 | 13.24 | sklearn | No | [`benchmarks/hard_cv_recsys/run_segmentation.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_segmentation.py) | fg_iou=0.4031; fg_dice=0.5746; pixel_acc=0.8365 | Pixel-wise Random Forest (80 trees, max_depth=18) trained on 80k multi-scale patch descriptors (RGB + 3x3/7x7/15x15 stats + Sobel + spatial coords), threshold calibrated on Val. |
+| `pennfudan_trad_logreg` | Logistic Regression (25-dim Pixel Patch) | 0.5766 | — | 0.5906 | 1.66 KB | 1,700 | 0.43 | sklearn | Yes | [`benchmarks/hard_cv_recsys/run_segmentation.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_segmentation.py) | fg_iou=0.344; fg_dice=0.5119; pixel_acc=0.8266 | Pixel-wise Logistic Regression (25-dim Pixel Patch) trained on 80k multi-scale patch descriptors (RGB + 3x3/7x7/15x15 stats + Sobel + spatial coords), threshold calibrated on Val. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (2)
+
+| ID | Name | Test mIoU | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms / img) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `pennfudan_code_hybrid` | Final Hybrid: Zero-Byte Conv + RFF-700 + 2-Stage Spatial Cascade + TTA | 0.6697 | 0.6920 | 6.01 KB | 6,154 | 6,154 | `exact_file` | 100.59 | `0bd695a0c0afbde3` | 0.000000 | pure-numpy | Yes | [`benchmarks/hard_cv_recsys/pennfudan_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/pennfudan_final_hybrid.py) | fg_iou=0.4767; fg_dice=0.6456; pixel_acc=0.878 | Self-contained 6.01KB pure-NumPy 2-stage cascaded semantic segmentation network: multi-scale Opponent-Color + border saliency + zero-byte 5x5 conv + RFF-700 -> Stage-2 CRF-like spatial context RFF-240 + 4-bit nibble packing + hflip TTA. |
+| `pennfudan_code_track_a` | Track A: Multi-Scale Opponent + Box-Smooth Linear | 0.5986 | 0.6218 | 2.05 KB | 2,103 | 2,103 | `exact_file` | 3.58 | `01ef1c52610d9e3c` | 0.000000 | pure-numpy | Yes | [`benchmarks/hard_cv_recsys/pennfudan_track_a_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/pennfudan_track_a_compact.py) | fg_iou=0.3815; fg_dice=0.5523; pixel_acc=0.8345 | Self-contained 2.1KB pure-NumPy segmentation program using integral-image multi-scale Opponent-Color contrast + edge energy + spatial prior + 5x5 spatial smoothing. |
+
+Core algorithmic snippets:
+- `pennfudan_code_hybrid` (Final Hybrid: Zero-Byte Conv + RFF-700 + 2-Stage Spatial Cascade + TTA):
+```python
+P1 = sigmoid(RFF700([Opp, bg_saliency, conv5x5(seed=2027)]) @ W1_q4)
+P2 = box3(RFF240([P1, box(P1), col/row_ctx, shift4(P1)]) @ W2_q4); mask = TTA(P2) >= TH
+```
+- `pennfudan_code_track_a` (Track A: Multi-Scale Opponent + Box-Smooth Linear):
+```python
+F = [Opp, box5, box15, box27, contrast, edge_v, edge_h, pos]
+mask = box5(((F - MU)/SD) @ W + B) >= TH
+```
+
+#### Online Published References (0)
+
+No online published references plotted on this benchmark (zero-leakage custom or compact split; apples-to-oranges comparisons are excluded by policy).
+
+### 6. MovieLens-100K (`ml-100k`)
+
+- **Domain**: RecSys · Chronological CF (`domain=recsys`, `domain_group=recsys`)
+- **Primary Metric**: Test NDCG@10 (`metric_format=dec4`)
+- **Split Protocol**: Strict Chronological 70/10/20 Per-User · Full-Catalog 1,682 Items
+- **Dataset Description**: 100K timestamped ratings (943 users × 1,682 movies + genres/years); zero future leakage.
+- **Latency Unit**: `ms (fit+score)`
+- **Literature Links**: [EASE^R (Steck, WWW 2019)](https://arxiv.org/abs/1905.03375), [Dacrema et al. RecSys Reproducibility](https://arxiv.org/abs/1911.07698)
+- **Entry Counts**: 5 Traditional ML, 3 Code-as-Model, 0 Online Published Refs
+
+#### Local Traditional ML (5)
+
+| ID | Name | Test NDCG@10 | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms (fit+score)) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `ml100k_trad_iknn` | Cosine Item-kNN (Classic CF) | 0.1725 | [0.1602, 0.1849] | 0.1446 | 10.79 MB | 11,316,496 | — | numpy/classic-cf | No | [`benchmarks/recsys_ml100k/search_and_evolve.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml100k/search_and_evolve.py) | recall@10=0.104; hit_rate@10=0.6564; tail_recall@10=0.00131; catalog_coverage@10=0.1249 | Classic item-based collaborative filtering via full 1,682x1,682 cosine similarity matrix. |
+| `ml100k_trad_svd` | Truncated SVD (rank=24) | 0.1619 | [0.1501, 0.1736] | 0.1366 | 246.1 KB | 252,000 | — | numpy/classic-cf | No | [`benchmarks/recsys_ml100k/search_and_evolve.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml100k/search_and_evolve.py) | recall@10=0.09548; hit_rate@10=0.6278; tail_recall@10=0.00516; catalog_coverage@10=0.261 | Low-rank spectral matrix factorization (rank 24) on binary interaction matrix. |
+| `ml100k_trad_nmf` | NMF Matrix Factorization (k=24) | 0.1571 | [0.1454, 0.1689] | 0.1286 | 246.3 KB | 252,180 | 415.75 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | recall@10=0.09439; hit_rate@10=0.6119; tail_recall@10=0.00967; catalog_coverage@10=0.2759 | Non-negative Matrix Factorization (sklearn NMF, 24 latent factors) on chronological train split. |
+| `ml100k_trad_user_knn` | User-kNN (Cosine CF) | 0.1447 | [0.1338, 0.1557] | 0.1049 | 3.39 MB | 3,556,996 | 17.03 | numpy/classic-cf | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | recall@10=0.08554; hit_rate@10=0.6182; tail_recall@10=0; catalog_coverage@10=0.06599 | Classic user-based collaborative filtering via cosine user-user similarity matrix. |
+| `ml100k_trad_pop` | MostPopular (Frequency Ranker) | 0.1104 | [0.1005, 0.1202] | 0.0659 | 6.57 KB | 6,728 | — | numpy/classic-cf | No | [`benchmarks/recsys_ml100k/search_and_evolve.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml100k/search_and_evolve.py) | recall@10=0.05848; hit_rate@10=0.5239; tail_recall@10=0; catalog_coverage@10=0.0434 | Non-personalized global interaction frequency baseline. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (3)
+
+| ID | Name | Test NDCG@10 | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms (fit+score)) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `ml100k_code_hybrid` | Final Hybrid: Temporal-EASE^R + IUF + Content | 0.1870 | 0.1960 | 2.71 KB | 2,775 | 2,775 | `exact_file` | 1965.59 | `604f92829848016e` | 0.000000 | pure-numpy | Yes | [`benchmarks/recsys_ml100k/final_solution.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml100k/final_solution.py) | recall@10=0.1153; hit_rate@10=0.6914; tail_recall@10=0.01389; catalog_coverage@10=0.3329 | Validation-calibrated row-ZScore blend of global negative-correlation EASE^R + local recency IUF co-occurrence + content prior; #1 on all 4 metrics. |
+| `ml100k_code_track_b` | Track B: Symbolic Asymmetric IUF + Content | 0.1851 | 0.1883 | 2.13 KB | 2,182 | 2,182 | `exact_file` | 908.49 | `b961704a7e7be3b5` | 0.000000 | pure-numpy | Yes | [`benchmarks/recsys_ml100k/candidate_b_symbolic_ranker.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml100k/candidate_b_symbolic_ranker.py) | recall@10=0.1125; hit_rate@10=0.6797; tail_recall@10=0.01478; catalog_coverage@10=0.3258 | Zero-inversion interpretable analytic formula: IUF co-occurrence / (d_i^0.65 d_j^0.65) + exponential recency + genre/era prior (11.3x kNN tail recall). |
+| `ml100k_code_track_a` | Track A: User-Norm Temporal EASE^R (160B core) | 0.1738 | 0.1621 | 160 B | 160 | 1,440 | `core_slice` | 1246.39 | `01a9ea3397f05fb2` | 0.000000 | pure-numpy | Yes | [`benchmarks/recsys_ml100k/candidate_a_spectral_ease.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml100k/candidate_a_spectral_ease.py) | recall@10=0.1067; hit_rate@10=0.6755; tail_recall@10=0.00758; catalog_coverage@10=0.2616 | 2-line pure-NumPy closed-form Gram inverse with user-degree normalization d_u^-0.35 and recency weighting (160B executable core; 1,440B annotated file). |
+
+Core algorithmic snippets:
+- `ml100k_code_hybrid` (Final Hybrid: Temporal-EASE^R + IUF + Content):
+```python
+S = 0.20*rz(Q@B_ease) + 0.72*rz(Q@Sim_iuf) + 0.08*rz(Q_n@C_sim)
+```
+- `ml100k_code_track_b` (Track B: Symbolic Asymmetric IUF + Content):
+```python
+W_co = X / du**0.25; Sim = (W_co.T @ W_co) / (di.T**0.65 * di**0.65)
+Q = X * exp(4*(t-1)) * (0.8 + 0.1*max(r-2,0)); S = norm(Q@Sim) + 0.08*norm(Q_n@C_sim)
+```
+- `ml100k_code_track_a` (Track A: User-Norm Temporal EASE^R (160B core)):
+```python
+W = X / (X.sum(1,keepdims=1)+1e-8)**0.35 * (1 + 1.5*t)
+P = linalg.inv(W.T@W + 25*eye(I)); B = -P/diag(P); fill_diagonal(B,0); return W@B
+```
+
+#### Online Published References (0)
+
+No online published references plotted on this benchmark (zero-leakage custom or compact split; apples-to-oranges comparisons are excluded by policy).
+
+### 7. MovieLens-1M (`ml-1m`)
+
+- **Domain**: RecSys · Chronological CF (`domain=recsys`, `domain_group=recsys`)
+- **Primary Metric**: Test NDCG@10 (`metric_format=dec4`)
+- **Split Protocol**: Strict Chronological 70/10/20 Per-User · Full-Catalog 3,706 Items
+- **Dataset Description**: 1,000,209 timestamped ratings (6,040 users × 3,706 movies); sparse scaling & horizon shift.
+- **Latency Unit**: `ms (fit)`
+- **Literature Links**: [EASE^R (Steck, WWW 2019)](https://arxiv.org/abs/1905.03375), [GroupLens MovieLens-1M](https://grouplens.org/datasets/movielens/1m/)
+- **Entry Counts**: 5 Traditional ML, 3 Code-as-Model, 0 Online Published Refs
+
+#### Local Traditional ML (5)
+
+| ID | Name | Test NDCG@10 | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms (fit)) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `ml1m_trad_iknn` | Cosine Item-kNN (Classic CF) | 0.1327 | [0.1283, 0.1371] | 0.1011 | 52.39 MB | 54,937,744 | — | scipy/classic-cf | No | [`benchmarks/recsys_ml1m/synthesize_ml1m.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml1m/synthesize_ml1m.py) | recall@10=0.05779; hit_rate@10=0.5535; tail_recall@10=0.00071; catalog_coverage@10=0.1425 | Full 3,706x3,706 item-item cosine similarity matrix (54.9MB fp32; fails 15% coverage guardrail). |
+| `ml1m_trad_user_knn` | User-kNN (Cosine CF) | 0.1216 | [0.1171, 0.1260] | 0.0785 | 139.17 MB | 145,926,400 | 3051.24 | scipy/classic-cf | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | recall@10=0.04543; hit_rate@10=0.4967; tail_recall@10=0; catalog_coverage@10=0.03535 | Classic user-based cosine collaborative filtering on 6,040 x 3,706 MovieLens-1M matrix. |
+| `ml1m_trad_svd` | Truncated SVD (rank=32) | 0.1145 | [0.1104, 0.1187] | 0.0886 | 1.19 MB | 1,247,488 | — | scipy/classic-cf | No | [`benchmarks/recsys_ml1m/synthesize_ml1m.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml1m/synthesize_ml1m.py) | recall@10=0.05615; hit_rate@10=0.5083; tail_recall@10=0.00084; catalog_coverage@10=0.2423 | Sparse truncated SVD (k=32) on 6,040 x 3,706 interaction matrix. |
+| `ml1m_trad_pop` | MostPopular (Frequency Ranker) | 0.1100 | [0.1056, 0.1143] | 0.0652 | 14.5 KB | 14,824 | — | scipy/classic-cf | No | [`benchmarks/recsys_ml1m/synthesize_ml1m.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml1m/synthesize_ml1m.py) | recall@10=0.03733; hit_rate@10=0.4444; tail_recall@10=0; catalog_coverage@10=0.03157 | Global frequency baseline across 3,706 MovieLens-1M titles. |
+| `ml1m_trad_nmf` | NMF Matrix Factorization (k=32) | 0.1081 | [0.1040, 0.1121] | 0.0812 | 1.19 MB | 1,247,668 | 1560.73 | scikit-learn | No | [`leaderboard/run_traditional_baselines.py`](https://github.com/shangliy/code-as-model-bench/blob/main/leaderboard/run_traditional_baselines.py) | recall@10=0.05175; hit_rate@10=0.4851; tail_recall@10=0.00205; catalog_coverage@10=0.248 | Non-negative Matrix Factorization (sklearn NMF, 32 latent factors) on MovieLens-1M chronological train. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (3)
+
+| ID | Name | Test NDCG@10 | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms (fit)) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `ml1m_code_track_b` | Track B (R2): Non-Starving Mild-IUF + Content | 0.1339 | 0.1022 | 1.87 KB | 1,916 | 1,916 | `exact_file` | 1866.45 | `0ce215898c0eddc8` | 0.000000 | numpy+scipy.sparse | Yes | [`benchmarks/recsys_ml1m/candidate_b_symbolic_ml1m.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml1m/candidate_b_symbolic_ml1m.py) | recall@10=0.05713; hit_rate@10=0.552; tail_recall@10=0.00098; catalog_coverage@10=0.1352 | Bounded recency [1.0, 1.5] mild-IUF balanced co-occurrence + content prior; #1 on head Test NDCG@10 (0.13388, beating Cosine kNN). |
+| `ml1m_code_hybrid` | Final Hybrid (R2): Non-Starving EASE^R + IUF + Content | 0.1267 | 0.1088 | 2.36 KB | 2,412 | 2,412 | `exact_file` | 4966.14 | `678f4c38479a2fc9` | 0.000000 | numpy+scipy.sparse | No | [`benchmarks/recsys_ml1m/final_solution.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml1m/final_solution.py) | recall@10=0.06111; hit_rate@10=0.5366; tail_recall@10=0.00373; catalog_coverage@10=0.2658 | Multi-horizon Pareto winner: #1 Test Recall@10 (0.06111), 5.3x kNN TailRecall@10, 26.6% Coverage (985 items), +10.1% over Round-1 aggressive decay. |
+| `ml1m_code_track_a` | Track A (R2): Non-Starving Sparse EASE^R (142B core) | 0.1198 | 0.1040 | 142 B | 142 | 1,299 | `core_slice` | 3123.88 | `20503dc732715113` | 0.000000 | numpy+scipy.sparse | Yes | [`benchmarks/recsys_ml1m/candidate_a_ease_ml1m.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml1m/candidate_a_ease_ml1m.py) | recall@10=0.05895; hit_rate@10=0.5195; tail_recall@10=0.00412; catalog_coverage@10=0.3049 | Sparse CSR closed-form EASE^R with bounded recency [1.0, 1.4] preventing long-term history starvation (142B executable core; 1,299B annotated file). |
+
+Core algorithmic snippets:
+- `ml1m_code_track_b` (Track B (R2): Non-Starving Mild-IUF + Content):
+```python
+W_co = csr(du^-0.20); Sim = (W_co.T@W_co)/(di^0.5 * dj^0.5)
+Q = csr((1+0.5*rec)*(0.8+0.1*max(r-2,0))); S = norm(Q@Sim) + 0.03*(Qn@C_sim)
+```
+- `ml1m_code_hybrid` (Final Hybrid (R2): Non-Starving EASE^R + IUF + Content):
+```python
+S(s,e) = 0.55*rz(Q[s:e]@B_ease) + 0.42*rz(Q[s:e]@Sim_iuf) + 0.03*rz(Qn[s:e]@C_sim)
+```
+- `ml1m_code_track_a` (Track A (R2): Non-Starving Sparse EASE^R (142B core)):
+```python
+def ease(W): P = linalg.inv((W.T@W).toarray() + 1100*eye(I))
+B = (-P/diag(P)).astype(float32); fill_diagonal(B,0); return B
+```
+
+#### Online Published References (0)
+
+No online published references plotted on this benchmark (zero-leakage custom or compact split; apples-to-oranges comparisons are excluded by policy).
+
+### 8. Amazon Music Seq (`amazon_seq`)
+
+- **Domain**: RecSys · Sequential Next-Item (`domain=recsys_seq`, `domain_group=recsys`)
+- **Primary Metric**: Test NDCG@10 (`metric_format=dec4`)
+- **Split Protocol**: Strict Chronological Leave-One-Out Next-Item · Full-Catalog 797 Items (98.85% Sparsity)
+- **Dataset Description**: Amazon Digital Music 5-Core sequential purchase histories testing multi-lag transition graphs vs. Markov/CF.
+- **Latency Unit**: `ms (fit)`
+- **Literature Links**: [UCSD Amazon Reviews v2](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/), [SASRec (Kang & McAuley, ICDM 2018)](https://arxiv.org/abs/1808.09781)
+- **Entry Counts**: 5 Traditional ML, 2 Code-as-Model, 0 Online Published Refs
+
+#### Local Traditional ML (5)
+
+| ID | Name | Test NDCG@10 | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms (fit)) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `amzseq_trad_markov` | 1st-Order Markov Chain (Classic Seq) | 0.1332 | — | 0.1415 | 91.4 KB | 93,552 | 4.58 | scipy/classic-seq | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | hit_rate@10=0.2069; mrr@10=0.1104; tail_recall@10=0.1797; catalog_coverage@10=0.9862 | Classic sequential transition probability matrix P(i_{t+1} \| i_t) queried from each user's most recent purchase. |
+| `amzseq_trad_iknn` | Cosine Item-kNN (Classic CF) | 0.1029 | — | 0.1014 | 2.42 MB | 2,540,836 | 5.03 | scipy/classic-cf | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | hit_rate@10=0.1714; mrr@10=0.08232; tail_recall@10=0.1562; catalog_coverage@10=0.9498 | Full 797x797 item-item cosine similarity matrix (float32) ignoring sequential order. |
+| `amzseq_trad_svd` | Truncated SVD (rank=32) | 0.0593 | — | 0.0632 | 314.8 KB | 322,304 | 688.43 | scipy/classic-cf | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | hit_rate@10=0.1092; mrr@10=0.04427; tail_recall@10=0.04253; catalog_coverage@10=0.4379 | Low-rank spectral matrix factorization (rank=32) on sparse Amazon Digital Music interaction matrix. |
+| `amzseq_trad_nmf` | NMF Matrix Factorization (k=32) | 0.0573 | — | 0.0590 | 314.9 KB | 322,484 | 357.46 | sklearn | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | hit_rate@10=0.1116; mrr@10=0.041; tail_recall@10=0.05208; catalog_coverage@10=0.5006 | Non-negative matrix factorization (k=32) on binary purchase matrix. |
+| `amzseq_trad_pop` | MostPopular (Frequency Ranker) | 0.0249 | — | 0.0340 | 3.11 KB | 3,188 | 1.00 | numpy/classic-cf | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | hit_rate@10=0.04881; mrr@10=0.01778; tail_recall@10=0; catalog_coverage@10=0.02509 | Global purchase frequency baseline over Amazon Digital Music catalog. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (2)
+
+| ID | Name | Test NDCG@10 | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms (fit)) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `amzseq_code_hybrid` | Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF | 0.1592 | 0.1738 | 2.56 KB | 2,624 | 2,624 | `exact_file` | 864.50 | `bf57429f214f40f6` | 0.000000 | numpy+scipy.sparse | Yes | [`benchmarks/hard_cv_recsys/amazon_seq_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/amazon_seq_final_hybrid.py) | hit_rate@10=0.2632; mrr@10=0.1274; tail_recall@10=0.2352; catalog_coverage@10=0.9988 | Self-contained 2.56KB pure-NumPy/SciPy sequential recommender fusing lags 1-3 directed transitions (0.50) + recency-weighted sparse EASE^R (0.35) + asymmetric IUF (0.15). |
+| `amzseq_code_track_a` | Track A: Recency-Weighted Sparse EASE^R (1,028B) | 0.1101 | 0.1179 | 1.00 KB | 1,028 | 1,028 | `exact_file` | 1048.15 | `4f91adb923e8109c` | 0.000000 | numpy+scipy.sparse | Yes | [`benchmarks/hard_cv_recsys/amazon_seq_track_a_ease.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/amazon_seq_track_a_ease.py) | hit_rate@10=0.1929; mrr@10=0.08502; tail_recall@10=0.1215; catalog_coverage@10=0.7967 | Self-contained 1,028-byte pure NumPy/SciPy closed-form EASE^R with exponential session-recency query decay (0.65^(L-1-pos)) and zero SGD. |
+
+Core algorithmic snippets:
+- `amzseq_code_hybrid` (Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF):
+```python
+S = 0.50*rz(Q_last4 @ T_lags1..3) + 0.35*rz(Q_rec @ B_ease) + 0.15*rz(Q_rec @ Sim_iuf)
+```
+- `amzseq_code_track_a` (Track A: Recency-Weighted Sparse EASE^R (1,028B)):
+```python
+P = inv((W.T @ W) + 80*I); B = -P / diag(P); fill_diagonal(B, 0)
+score = (Q_recency_decay @ B)
+```
+
+#### Online Published References (0)
+
+No online published references plotted on this benchmark (zero-leakage custom or compact split; apples-to-oranges comparisons are excluded by policy).
+
+### 9. Last.fm-2K Social (`lastfm_social`)
+
+- **Domain**: RecSys · Social + Tag Graph (`domain=recsys_graph`, `domain_group=recsys`)
+- **Primary Metric**: Test NDCG@10 (`metric_format=dec4`)
+- **Split Protocol**: Per-User 70/10/20 + Zero-Leakage Tag Filter · Full-Catalog 4,614 Artists
+- **Dataset Description**: HetRec 2011 Last.fm tri-modal implicit play counts + 24,870 social friend edges + 1,623 artist folksonomy tags.
+- **Latency Unit**: `ms (fit)`
+- **Literature Links**: [GroupLens HetRec 2011 Last.fm-2K](https://grouplens.org/datasets/hetrec-2011/), [RP3beta & Graph CF Study](https://arxiv.org/abs/1911.07698)
+- **Entry Counts**: 5 Traditional ML, 2 Code-as-Model, 0 Online Published Refs
+
+#### Local Traditional ML (5)
+
+| ID | Name | Test NDCG@10 | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms (fit)) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `lastfm_trad_iknn` | Cosine Item-kNN (Classic CF) | 0.2553 | — | 0.1641 | 81.21 MB | 85,155,984 | 336.11 | scipy/classic-cf | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | recall@10=0.2251; hit_rate@10=0.8268; tail_recall@10=0.05901; catalog_coverage@10=0.3318 | Full 4614x4614 artist cosine similarity matrix (float32, 85.2MB). |
+| `lastfm_trad_svd` | Truncated SVD (rank=32, log-plays) | 0.2034 | — | 0.1285 | 808.4 KB | 827,776 | 442.92 | scipy/classic-cf | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | recall@10=0.1756; hit_rate@10=0.7329; tail_recall@10=0; catalog_coverage@10=0.07737 | Low-rank spectral factorization (k=32) on log(1+playcount) listener-artist matrix. |
+| `lastfm_trad_uknn` | User-kNN (Cosine CF) | 0.1826 | — | 0.1192 | 13.10 MB | 13,734,436 | 81.14 | scipy/classic-cf | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | recall@10=0.1561; hit_rate@10=0.6654; tail_recall@10=0.00212; catalog_coverage@10=0.05332 | Full 1853x1853 listener-listener cosine CF matrix (float32). |
+| `lastfm_trad_nmf` | NMF Matrix Factorization (k=32) | 0.1777 | — | 0.1118 | 808.6 KB | 827,956 | 1213.86 | sklearn | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | recall@10=0.1523; hit_rate@10=0.6827; tail_recall@10=0.00085; catalog_coverage@10=0.08257 | Non-negative matrix factorization (k=32) on log-playcount matrix. |
+| `lastfm_trad_pop` | MostPopular (Listener Count) | 0.0888 | — | 0.0614 | 18.0 KB | 18,456 | 1.00 | numpy/classic-cf | No | [`benchmarks/hard_cv_recsys/run_hard_recsys.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/run_hard_recsys.py) | recall@10=0.07955; hit_rate@10=0.4074; tail_recall@10=0; catalog_coverage@10=0.00585 | Global artist listener frequency baseline across 4,060 active Last.fm artists. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (2)
+
+| ID | Name | Test NDCG@10 | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms (fit)) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `lastfm_code_hybrid` | Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF | 0.2587 | 0.1663 | 1.73 KB | 1,775 | 1,775 | `exact_file` | 5217.27 | `25c9ea198a30868c` | 0.000000 | numpy+scipy.sparse | Yes | [`benchmarks/hard_cv_recsys/lastfm_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/lastfm_final_hybrid.py) | recall@10=0.2241; hit_rate@10=0.8197; tail_recall@10=0.02399; catalog_coverage@10=0.1684 | Self-contained 1.73KB tri-modal graph recommender fusing log-playcount EASE^R (0.45) + RP3beta random walk (0.35) + 2-hop social friend propagation (0.12) + zero-leakage artist tag TF-IDF (0.08). |
+| `lastfm_code_track_a` | Track A: Log-Playcount RP3β Bipartite Walk (722B) | 0.2492 | 0.1593 | 722 B | 722 | 722 | `exact_file` | 41.32 | `10e17a4ee934e78f` | 0.000000 | numpy+scipy.sparse | Yes | [`benchmarks/hard_cv_recsys/lastfm_track_a_rp3beta.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/lastfm_track_a_rp3beta.py) | recall@10=0.2174; hit_rate@10=0.8079; tail_recall@10=0.04203; catalog_coverage@10=0.2501 | Self-contained 722-byte zero-inversion 3-step bipartite random walk (P_iu @ P_ui @ D^-beta) on log(1+playcount) graph. |
+
+Core algorithmic snippets:
+- `lastfm_code_hybrid` (Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF):
+```python
+S = 0.45*rz(Xu@B_ease) + 0.35*rz(X@W_rp3) + 0.12*rz((F1+0.35*F1^2)@Xu) + 0.08*rz(Xu@Tag@Tag.T)
+```
+- `lastfm_code_track_a` (Track A: Log-Playcount RP3β Bipartite Walk (722B)):
+```python
+W_rp3 = (X * di^-(1-a)).T @ (du^-a * X) * di^-b; W_rp3.setdiag(0)
+score = X_log @ W_rp3
+```
+
+#### Online Published References (0)
+
+No online published references plotted on this benchmark (zero-leakage custom or compact split; apples-to-oranges comparisons are excluded by policy).
+
+### 10. UCI Adult Census (`adult`)
+
+- **Domain**: Tabular Classification (`domain=tabular_cls`, `domain_group=tabular`)
+- **Primary Metric**: Test ROC-AUC (`metric_format=dec4`)
+- **Split Protocol**: Official adult.data (27.6k Train / 5k Val) + adult.test (16,281 Held-Out Test)
+- **Dataset Description**: 48,842 mixed numeric & categorical census records (>50K income); classic GBDT stronghold.
+- **Latency Unit**: `ms / 1k`
+- **Literature Links**: [UCI Adult Census Dataset](https://archive.ics.uci.edu/dataset/2/adult), [TabPFN-2.5 (2025)](https://arxiv.org/abs/2407.04491)
+- **Entry Counts**: 4 Traditional ML, 2 Code-as-Model, 0 Online Published Refs
+
+#### Local Traditional ML (4)
+
+| ID | Name | Test ROC-AUC | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms / 1k) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `adult_trad_hgb` | HistGradientBoosting (GBDT) | 0.9262 | — | 0.9295 | 339.2 KB | 347,307 | 2.74 | scikit-learn | Yes | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | accuracy=0.8728; f1=0.7069; val_test_gap=0.0033 | Histogram GBDT (LightGBM-style) on Adult census features. |
+| `adult_trad_rf` | Random Forest (100 trees) | 0.9137 | — | 0.9167 | 41.99 MB | 44,024,684 | 4.34 | scikit-learn | No | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | accuracy=0.8633; f1=0.6734; val_test_gap=0.00307 | 100 CART trees on one-hot encoded Adult census features. |
+| `adult_trad_mlp` | MLP Neural Net (64 hidden, Adam) | 0.9078 | — | 0.9136 | 120.0 KB | 122,891 | 0.76 | scikit-learn | Yes | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | accuracy=0.8552; f1=0.6617; val_test_gap=0.00577 | 1-hidden-layer MLP trained via Adam on Adult census features. |
+| `adult_trad_logreg` | Logistic Regression (L-BFGS) | 0.9055 | — | 0.9086 | 3.48 KB | 3,567 | 0.07 | scikit-learn | Yes | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | accuracy=0.8524; f1=0.6567; val_test_gap=0.00314 | L2 Logistic Regression with StandardScaler + OneHotEncoder. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (2)
+
+| ID | Name | Test ROC-AUC | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms / 1k) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `adult_code_hybrid` | Final Hybrid: TE + Log-Skew + Zero-Byte RFF-1400 | 0.9069 | 0.9094 | 4.65 KB | 4,758 | 4,758 | `exact_file` | 25.49 | `88d04eb2b49f7030` | 0.000001 | pure-numpy | Yes | [`benchmarks/tabular_nlp_timeseries/adult_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/adult_final_hybrid.py) | accuracy=0.8565; f1=0.6664; val_test_gap=0.00254 | Pure-NumPy Empirical-Bayes target encoding + log-skew interactions + multi-scale zero-byte RFF (D=1400) + closed-form Ridge. |
+| `adult_code_track_a` | Track A: Empirical-Bayes TE + Log-Skew Linear | 0.9012 | 0.9023 | 2.96 KB | 3,028 | 3,028 | `exact_file` | 1.31 | `9794dfe5549b7495` | 0.000005 | pure-numpy | Yes | [`benchmarks/tabular_nlp_timeseries/adult_track_a_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/adult_track_a_compact.py) | accuracy=0.8482; f1=0.6232; val_test_gap=0.00107 | Zero-sklearn pure-NumPy smoothed target encoding + log-capital transforms + domain ratios packed in int8. |
+
+Core algorithmic snippets:
+- `adult_code_hybrid` (Final Hybrid: TE + Log-Skew + Zero-Byte RFF-1400):
+```python
+H = cos(((build_te_logskew_ratios(X) - _MU)/_SD) @ _R_seed2029 + _B)
+p = sigmoid(2.5 * (H @ _W_int8 + _BIAS))
+```
+- `adult_code_track_a` (Track A: Empirical-Bayes TE + Log-Skew Linear):
+```python
+Z = (build_te_logskew_ratios(X) - _MU) / _SD
+p = sigmoid(2.0 * (Z @ _W_int8 + _BIAS))
+```
+
+#### Online Published References (0)
+
+No online published references plotted on this benchmark (zero-leakage custom or compact split; apples-to-oranges comparisons are excluded by policy).
+
+### 11. California Housing (`cal_housing`)
+
+- **Domain**: Tabular Regression (`domain=tabular_reg`, `domain_group=tabular`)
+- **Primary Metric**: Test R² (`metric_format=dec4`)
+- **Split Protocol**: 70% Train / 10% Val / 20% Held-Out Test (20,640 districts, seed=42)
+- **Dataset Description**: Spatial lat/lon + socioeconomic median house value regression ($100K units).
+- **Latency Unit**: `ms / 1k`
+- **Literature Links**: [Pace & Barry (1997) Dataset](https://github.com/ageron/handson-ml2)
+- **Entry Counts**: 4 Traditional ML, 2 Code-as-Model, 0 Online Published Refs
+
+#### Local Traditional ML (4)
+
+| ID | Name | Test R² | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms / 1k) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `cal_trad_hgb` | HistGradientBoosting Regressor (GBDT) | 0.8288 | — | 0.8577 | 703.8 KB | 720,641 | 2.32 | scikit-learn | Yes | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | rmse_100k=0.4715; val_test_gap=0.02888 | Histogram GBDT regressor on California Housing. |
+| `cal_trad_rf` | Random Forest Regressor (100 trees) | 0.8116 | — | 0.8404 | 168.09 MB | 176,255,334 | 13.63 | scikit-learn | No | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | rmse_100k=0.4946; val_test_gap=0.02877 | 100 CART regression trees on California Housing. |
+| `cal_trad_mlp` | MLP Regressor (64 hidden, Adam) | 0.7532 | — | 0.7861 | 19.3 KB | 19,752 | 0.11 | scikit-learn | No | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | rmse_100k=0.566; val_test_gap=0.03293 | 1-hidden-layer 64-unit neural regressor trained via Adam. |
+| `cal_trad_ridge` | Linear Ridge Regression | 0.6216 | — | 0.6750 | 1.07 KB | 1,100 | 0.03 | scikit-learn | Yes | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | rmse_100k=0.7009; val_test_gap=0.0534 | L2 Linear Ridge on standardized 9 California Housing features. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (2)
+
+| ID | Name | Test R² | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms / 1k) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `cal_code_hybrid` | Final Hybrid: Geo-Anchors + Multi-Scale Zero-Byte RFF-1800 | 0.7981 | 0.8238 | 3.82 KB | 3,913 | 3,913 | `exact_file` | 4.52 | `a056d8e9dcc61ddd` | 0.000000 | pure-numpy | Yes | [`benchmarks/tabular_nlp_timeseries/cal_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/cal_final_hybrid.py) | rmse_100k=0.512; val_test_gap=0.02574 | Pure-NumPy coastal hub distances + log-ratios + zero-byte multi-scale RFF (D=1800) + closed-form Ridge in ~4.6KB. |
+| `cal_code_track_a` | Track A: Geo-Anchor Coastal Symbolic Linear | 0.7148 | 0.7467 | 1.55 KB | 1,588 | 1,588 | `exact_file` | 0.22 | `47966a432c3ad76b` | 0.000003 | pure-numpy | Yes | [`benchmarks/tabular_nlp_timeseries/cal_track_a_geo_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/cal_track_a_geo_compact.py) | rmse_100k=0.6085; val_test_gap=0.03186 | Pure-NumPy coastal hub distances (SF/SJ/LA/SD/Sac/SB) + log-ratios packed in int8 (~1.7KB total). |
+
+Core algorithmic snippets:
+- `cal_code_hybrid` (Final Hybrid: Geo-Anchors + Multi-Scale Zero-Byte RFF-1800):
+```python
+H = cos(((build_geo_ratios(X) - _MU)/_SD) @ _R_seed2030 + _B)
+y_hat = clip(H @ _W_int8 + _BIAS, 0.15, 5.05)
+```
+- `cal_code_track_a` (Track A: Geo-Anchor Coastal Symbolic Linear):
+```python
+dists = geo_dist(lon, lat, CA_HUBS)
+y_hat = clip(((build_geo_ratios(X) - _MU)/_SD) @ _W_int8 + _BIAS, 0.15, 5.05)
+```
+
+#### Online Published References (0)
+
+No online published references plotted on this benchmark (zero-leakage custom or compact split; apples-to-oranges comparisons are excluded by policy).
+
+### 12. AG News (127K NLP) (`ag_news`)
+
+- **Domain**: NLP Text Classification (`domain=nlp`, `domain_group=nlp`)
+- **Primary Metric**: Test Accuracy (`metric_format=pct`)
+- **Split Protocol**: Official 110k Train / 10k Val / 7,600 Held-Out Test (4 news topics)
+- **Dataset Description**: 127,600 news articles testing zero-vocabulary feature hashing vs. 60k-vocab TF-IDF pipelines.
+- **Latency Unit**: `ms / 1k`
+- **Literature Links**: [fastText (Joulin et al., EACL 2017)](https://arxiv.org/abs/1607.01759), [StarSpace (Wu et al., AAAI 2018)](https://arxiv.org/pdf/1709.03856)
+- **Entry Counts**: 3 Traditional ML, 2 Code-as-Model, 2 Online Published Refs
+
+#### Local Traditional ML (3)
+
+| ID | Name | Test Accuracy | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms / 1k) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `ag_trad_linsvc` | LinearSVC (TF-IDF 1-2g) | 92.43% | [91.82%, 93.01%] | 92.58% | 4.10 MB | 4,295,870 | 0.35 | scikit-learn | Yes | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | macro_f1=0.9242; val_test_gap=0.00146 | L2-regularized Linear SVM on 60k-vocab TF-IDF features. |
+| `ag_trad_logreg` | Logistic Regression (TF-IDF 1-2g) | 91.99% | [91.36%, 92.58%] | 92.08% | 4.10 MB | 4,295,982 | 0.37 | scikit-learn | No | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | macro_f1=0.9197; val_test_gap=0.00093 | Multinomial L2 Logistic Regression on 60k-vocab TF-IDF features. |
+| `ag_trad_mnb` | Multinomial Naive Bayes (TF-IDF 1-2g) | 89.97% | [89.28%, 90.63%] | 90.50% | 5.93 MB | 6,215,867 | 0.38 | scikit-learn | No | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | macro_f1=0.8994; val_test_gap=0.00526 | Classic MultinomialNB on 60k-vocab TF-IDF word unigrams+bigrams. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (2)
+
+| ID | Name | Test Accuracy | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms / 1k) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `ag_code_hybrid` | Final Hybrid: Zero-Vocab 16K Word+Bigram Hash Ridge (4-bit) | 89.59% | 89.52% | 22.8 KB | 23,309 | 23,309 | `exact_file` | 106.44 | `0789b6369824b4d2` | 0.000001 | pure-numpy | Yes | [`benchmarks/tabular_nlp_timeseries/agnews_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/agnews_final_hybrid.py) | macro_f1=0.8955; val_test_gap=-0.00072 | Zero stored vocabulary! Signed 16,384-bucket word+bigram feature hashing + closed-form sparse Ridge (lsqr) + 4-bit nibble packing (~36KB vs 4MB+ TF-IDF). |
+| `ag_code_track_a` | Track A: Zero-Vocab 2K Hash Complement-NB (4-bit) | 83.00% | 83.40% | 4.52 KB | 4,626 | 4,626 | `exact_file` | 44.72 | `280272385515cf56` | 0.000000 | pure-numpy | Yes | [`benchmarks/tabular_nlp_timeseries/agnews_track_a_hash_cnb.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/agnews_track_a_hash_cnb.py) | macro_f1=0.8289; val_test_gap=0.004 | Stores ZERO word dictionary — hashes tokens into 2,048 buckets with closed-form Complement-NB log-ratios packed in 4-bit nibbles (~4.8KB total!). |
+
+Core algorithmic snippets:
+- `ag_code_hybrid` (Final Hybrid: Zero-Vocab 16K Word+Bigram Hash Ridge (4-bit)):
+```python
+for tok in words_and_bigrams(text):
+  h = blake2b(tok); s += (1 if h>>31==0 else -1) * _W_q4[h & 16383]
+```
+- `ag_code_track_a` (Track A: Zero-Vocab 2K Hash Complement-NB (4-bit)):
+```python
+for w in tok(text): s += _W_q4[blake2b(w) & 2047]
+y_hat = argmax(s)
+```
+
+#### Online Published References (2)
+
+| ID | Name | Test Accuracy | Footprint | Exact Bytes | Category | Protocol Note | Framework | Reference URL | Description |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| `ag_ext_starspace` | StarSpace (Wu et al., AAAI 2018, bigrams — Ref) | 92.70% | 19.07 MB | 20,000,000 | `published_baseline` | Official 7,600 AG News Test · 120k Train, ngrams=2 | StarSpace C++ (published) | [https://arxiv.org/pdf/1709.03856](https://arxiv.org/pdf/1709.03856) | FAIR StarSpace general-purpose neural embedding model (Wu et al., AAAI 2018): 92.70% test accuracy on official AG News test set. |
+| `ag_ext_fasttext` | fastText (Joulin et al., EACL 2017, bigrams — Ref) | 92.50% | 11.44 MB | 12,000,000 | `published_baseline` | Official 7,600 AG News Test · 120k Train, dim=10 + bigrams | fastText C++ (published) | [https://arxiv.org/abs/1607.01759](https://arxiv.org/abs/1607.01759) | Facebook AI Research fastText bigram embedding classifier (Joulin et al., EACL 2017): 92.50% test accuracy on official 7,600 AG News test set. |
+
+### 13. UCI HAR Sensors (`uci_har`)
+
+- **Domain**: Time-Series / Sensors (`domain=timeseries`, `domain_group=timeseries`)
+- **Primary Metric**: Test Accuracy (`metric_format=pct`)
+- **Split Protocol**: Official Subject-Disjoint Split (17 Train / 4 Val / 9 Unseen Test Subjects)
+- **Dataset Description**: 10,299 smartphone accelerometer & gyroscope windows (561 features, 6 activities).
+- **Latency Unit**: `ms / 1k`
+- **Literature Links**: [Anguita et al. (ESANN 2013)](https://arxiv.org/html/2006.00367), [Separable CNN-GRU HAR (PMC 2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9712670/)
+- **Entry Counts**: 4 Traditional ML, 2 Code-as-Model, 2 Online Published Refs
+
+#### Local Traditional ML (4)
+
+| ID | Name | Test Accuracy | 95% CI | Val Metric | Footprint | Exact Bytes | Latency (ms / 1k) | Framework | Pareto | Source | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `har_trad_logreg` | Logistic Regression (L-BFGS) | 95.59% | [94.79%, 96.27%] | 96.70% | 13.9 KB | 14,198 | 0.55 | scikit-learn | Yes | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | min_class_recall=0.8798; val_test_gap=0.01112 | Multinomial L2 Logistic Regression on 561 sensor time-series features. |
+| `har_trad_mlp` | MLP Neural Net (128 hidden, Adam) | 93.66% | [92.72%, 94.48%] | 94.88% | 1.12 MB | 1,171,383 | 0.90 | scikit-learn | No | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | min_class_recall=0.8859; val_test_gap=0.01228 | 1-hidden-layer MLP trained via Adam on 561 sensor features. |
+| `har_trad_hgb` | HistGradientBoosting (GBDT) | 93.01% | [92.03%, 93.88%] | 94.88% | 2.57 MB | 2,691,681 | 12.29 | scikit-learn | No | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | min_class_recall=0.8473; val_test_gap=0.01872 | Histogram GBDT on 561 sensor features (subject-disjoint split). |
+| `har_trad_rf` | Random Forest (100 trees) | 91.75% | [90.71%, 92.69%] | 95.29% | 6.55 MB | 6,868,539 | 19.18 | scikit-learn | No | [`benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/run_all_extra_benchmarks.py) | min_class_recall=0.8333; val_test_gap=0.03532 | 100 CART trees on 561 smartphone accelerometer/gyroscope features. |
+
+#### Local Code-as-Model — Pure NumPy/SciPy (2)
+
+| ID | Name | Test Accuracy | Val Metric | Reported Size | Exact Reported Bytes | Disk File Bytes | Byte Mode | Latency (ms / 1k) | SHA-256 (16) | Verified Delta | Framework | Pareto | Source File | Secondary Metrics | Description |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: | :--- | :--- | :--- |
+| `har_code_hybrid` | Final Hybrid: L2-Norm Sensors + Zero-Byte RFF-1800 + Skip | 92.77% | 96.09% | 5.78 KB | 5,920 | 5,920 | `exact_file` | 14.77 | `d2509451c1703fbb` | 0.000003 | pure-numpy | Yes | [`benchmarks/tabular_nlp_timeseries/har_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/har_final_hybrid.py) | min_class_recall=0.8262; val_test_gap=0.03322 | Subject-generalizing L2-normalized smartphone signals + multi-scale zero-byte RFF (D=1800) + linear skip + 4-bit nibble packing (~8KB). |
+| `har_code_track_a` | Track A: Top-64 Sensor Channels 4-bit Nibble | 78.52% | 73.20% | 1.00 KB | 1,024 | 1,024 | `exact_file` | 0.27 | `f8274b7fee62f875` | 0.000005 | pure-numpy | Yes | [`benchmarks/tabular_nlp_timeseries/har_track_a_top64_nibble.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/har_track_a_top64_nibble.py) | min_class_recall=0.0204; val_test_gap=-0.05322 | ANOVA-selected top 64 discriminative sensor channels + closed-form Ridge packed in 4-bit nibbles (~1.1KB total!). |
+
+Core algorithmic snippets:
+- `har_code_hybrid` (Final Hybrid: L2-Norm Sensors + Zero-Byte RFF-1800 + Skip):
+```python
+Z = X / norm(X); H = hstack([cos(Z @ _R_seed2031 + _B), Z])
+y_hat = np.argmax(H @ _W_q4, axis=1)
+```
+- `har_code_track_a` (Track A: Top-64 Sensor Channels 4-bit Nibble):
+```python
+y_hat = np.argmax(X[:, _TOP64_IDX] @ _W_q4, axis=1)
+```
+
+#### Online Published References (2)
+
+| ID | Name | Test Accuracy | Footprint | Exact Bytes | Category | Protocol Note | Framework | Reference URL | Description |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- | :--- | :--- | :--- |
+| `har_ext_cnngru` | Multi-Scale Separable CNN-GRU (PMC 2022 — Ref) | 96.71% | 1.72 MB | 1,800,000 | `neural_sota` | Official 2,947 Subject-Disjoint Test · Deep Sensor Fusion | Deep CNN-GRU (published) | [https://pmc.ncbi.nlm.nih.gov/articles/PMC9712670/](https://pmc.ncbi.nlm.nih.gov/articles/PMC9712670/) | Published multi-scale separable CNN + GRU deep neural architecture on UCI HAR (96.71% accuracy on unseen subjects). |
+| `har_ext_anguita_svm` | Multiclass L2-SVM (Anguita et al., ESANN 2013 — Ref) | 96.40% | 2.29 MB | 2,400,000 | `published_baseline` | Official 2,947 Subject-Disjoint Test · Original UCI HAR Paper | LibSVM (published) | [https://arxiv.org/html/2006.00367](https://arxiv.org/html/2006.00367) | Original UCI HAR dataset authors' multiclass SVM baseline (Anguita et al., ESANN 2013) achieving 96.40% on the 9 unseen test subjects. |
+
+## All 12 Online Published References (Consolidated Index)
+
+| Benchmark | ID | Name | Primary Metric | Footprint | Category | Protocol Note | Reference URL |
+| :--- | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
+| MNIST (28×28) | `mnist_ext_cranmer_154b` | Miles Cranmer 154B Spectral-ASCII (Dec 2026) | 95.00% | 154 B | `code_golf` | Official 10k MNIST Test · Reported on X (Dec 27, 2026) | [https://eu.36kr.com/en/p/4131369041077760](https://eu.36kr.com/en/p/4131369041077760) |
+| MNIST (28×28) | `mnist_ext_philleo_993b` | Joe Philleo Codex mnist-golf-1000 (Nov 2026) | 99.25% | 993 B | `code_golf` | Official 10k MNIST Test · Reported on X (Nov 2026) | [https://eu.36kr.com/en/p/4131369041077760](https://eu.36kr.com/en/p/4131369041077760) |
+| MNIST (28×28) | `mnist_ext_msr_ucb_1957b` | MSR + UC Berkeley 4-Agent Search (Sep 2026) | 99.41% | 1.91 KB | `code_golf` | Official 10k MNIST Test · 4 AI Agents × 96h Search | [https://eu.36kr.com/en/p/4131369041077760](https://eu.36kr.com/en/p/4131369041077760) |
+| MNIST (28×28) | `mnist_ext_lenet5` | LeNet-5 CNN (LeCun et al., 1998 — Ref) | 99.05% | 241.0 KB | `neural_sota` | Official 10k MNIST Test · Classic 61,706-param CNN (fp32) | [https://com-cog-book.github.io/com-cog-book/features/cov-net.html](https://com-cog-book.github.io/com-cog-book/features/cov-net.html) |
+| Fashion-MNIST | `fmnist_ext_lenet5` | LeNet-5 CNN (Fashion-MNIST Ref) | 89.70% | 234.4 KB | `neural_sota` | Official 10k Fashion-MNIST Test · ~60K fp32 params | [https://github.com/zalandoresearch/fashion-mnist](https://github.com/zalandoresearch/fashion-mnist) |
+| Fashion-MNIST | `fmnist_ext_resnet18` | ResNet-18 (Fashion-MNIST Published Ref) | 93.50% | 44.63 MB | `neural_sota` | Official 10k Fashion-MNIST Test · ~11.7M fp32 params | [https://www.researchgate.net/publication/404684403_CNN-Based_Image_Classification_on_the_Fashion-MNIST_Dataset](https://www.researchgate.net/publication/404684403_CNN-Based_Image_Classification_on_the_Fashion-MNIST_Dataset) |
+| CIFAR-10 (RGB) | `cifar10_ext_resnet20` | ResNet-20 (He et al., CVPR 2016 — Ref) | 91.25% | 1.03 MB | `neural_sota` | Official 10k CIFAR-10 Test · 0.27M fp32 params (SGD + Crop/Flip Aug) | [https://arxiv.org/abs/1512.03385](https://arxiv.org/abs/1512.03385) |
+| CIFAR-10 (RGB) | `cifar10_ext_airbench` | cifar10-airbench94 (Keller Jordan, 2024 — Ref) | 94.01% | 7.51 MB | `neural_sota` | Official 10k CIFAR-10 Test · 3.29s A100 GPU Speedrun | [https://github.com/KellerJordan/cifar10-airbench](https://github.com/KellerJordan/cifar10-airbench) |
+| AG News (127K NLP) | `ag_ext_fasttext` | fastText (Joulin et al., EACL 2017, bigrams — Ref) | 92.50% | 11.44 MB | `published_baseline` | Official 7,600 AG News Test · 120k Train, dim=10 + bigrams | [https://arxiv.org/abs/1607.01759](https://arxiv.org/abs/1607.01759) |
+| AG News (127K NLP) | `ag_ext_starspace` | StarSpace (Wu et al., AAAI 2018, bigrams — Ref) | 92.70% | 19.07 MB | `published_baseline` | Official 7,600 AG News Test · 120k Train, ngrams=2 | [https://arxiv.org/pdf/1709.03856](https://arxiv.org/pdf/1709.03856) |
+| UCI HAR Sensors | `har_ext_anguita_svm` | Multiclass L2-SVM (Anguita et al., ESANN 2013 — Ref) | 96.40% | 2.29 MB | `published_baseline` | Official 2,947 Subject-Disjoint Test · Original UCI HAR Paper | [https://arxiv.org/html/2006.00367](https://arxiv.org/html/2006.00367) |
+| UCI HAR Sensors | `har_ext_cnngru` | Multi-Scale Separable CNN-GRU (PMC 2022 — Ref) | 96.71% | 1.72 MB | `neural_sota` | Official 2,947 Subject-Disjoint Test · Deep Sensor Fusion | [https://pmc.ncbi.nlm.nih.gov/articles/PMC9712670/](https://pmc.ncbi.nlm.nih.gov/articles/PMC9712670/) |
+
+## End-to-End Verification Report (`docs/verification_report.json`)
+
+- **Verified At**: `2026-12-29`
+- **Total Standalone Models**: `28`
+- **Passed**: `28`
+- **Failed**: `0`
+- **Max Absolute Delta**: `0.000005` (`5e-06`)
+- **Elapsed Seconds**: `122.07s`
+- **Byte Accounting**: `25` `exact_file` + `3` `core_slice`
+
+| # | Model ID | Benchmark | Source File | SHA-256 (16) | Reported Metric | Recomputed Metric | Abs Delta | Reported Bytes | Disk File Bytes | Byte Mode | Status |
+| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | `mnist_code_track_a` | `mnist` | [`benchmarks/cv_mnist/candidate_a_spectral.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/candidate_a_spectral.py) | `55d3f2039dfaba2b` | 0.91360 | 0.91360 | 0.000000 | 654 | 2,090 | `core_slice` | `PASS` |
+| 2 | `mnist_code_track_b` | `mnist` | [`benchmarks/cv_mnist/candidate_b_compact_ml.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/candidate_b_compact_ml.py) | `abce8621c77d29fd` | 0.97770 | 0.97770 | 0.000000 | 11,261 | 11,261 | `exact_file` | `PASS` |
+| 3 | `mnist_code_hybrid` | `mnist` | [`benchmarks/cv_mnist/final_solution.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/final_solution.py) | `391dd7f388d7dec5` | 0.98560 | 0.98560 | 0.000000 | 14,611 | 14,611 | `exact_file` | `PASS` |
+| 4 | `fmnist_code_track_a` | `fmnist` | [`benchmarks/cv_hard/fmnist_track_a_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/fmnist_track_a_compact.py) | `682ef78e1e33a9c2` | 0.78880 | 0.78880 | 0.000000 | 2,016 | 2,016 | `exact_file` | `PASS` |
+| 5 | `fmnist_code_hybrid` | `fmnist` | [`benchmarks/cv_hard/fmnist_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/fmnist_final_hybrid.py) | `0d6cbbeba7123320` | 0.88380 | 0.88380 | 0.000000 | 15,667 | 15,667 | `exact_file` | `PASS` |
+| 6 | `cifar10_code_hybrid` | `cifar10` | [`benchmarks/cv_hard/cifar10_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_hard/cifar10_final_hybrid.py) | `8efcfc797d4072a3` | 0.64990 | 0.64990 | 0.000000 | 21,890 | 21,890 | `exact_file` | `PASS` |
+| 7 | `ml100k_code_track_a` | `ml-100k` | [`benchmarks/recsys_ml100k/candidate_a_spectral_ease.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml100k/candidate_a_spectral_ease.py) | `01a9ea3397f05fb2` | 0.17377 | 0.17377 | 0.000000 | 160 | 1,440 | `core_slice` | `PASS` |
+| 8 | `ml100k_code_track_b` | `ml-100k` | [`benchmarks/recsys_ml100k/candidate_b_symbolic_ranker.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml100k/candidate_b_symbolic_ranker.py) | `b961704a7e7be3b5` | 0.18509 | 0.18509 | 0.000000 | 2,182 | 2,182 | `exact_file` | `PASS` |
+| 9 | `ml100k_code_hybrid` | `ml-100k` | [`benchmarks/recsys_ml100k/final_solution.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml100k/final_solution.py) | `604f92829848016e` | 0.18696 | 0.18696 | 0.000000 | 2,775 | 2,775 | `exact_file` | `PASS` |
+| 10 | `ml1m_code_track_a` | `ml-1m` | [`benchmarks/recsys_ml1m/candidate_a_ease_ml1m.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml1m/candidate_a_ease_ml1m.py) | `20503dc732715113` | 0.11981 | 0.11981 | 0.000000 | 142 | 1,299 | `core_slice` | `PASS` |
+| 11 | `ml1m_code_track_b` | `ml-1m` | [`benchmarks/recsys_ml1m/candidate_b_symbolic_ml1m.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml1m/candidate_b_symbolic_ml1m.py) | `0ce215898c0eddc8` | 0.13388 | 0.13388 | 0.000000 | 1,916 | 1,916 | `exact_file` | `PASS` |
+| 12 | `ml1m_code_hybrid` | `ml-1m` | [`benchmarks/recsys_ml1m/final_solution.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/recsys_ml1m/final_solution.py) | `678f4c38479a2fc9` | 0.12670 | 0.12670 | 0.000000 | 2,412 | 2,412 | `exact_file` | `PASS` |
+| 13 | `adult_code_track_a` | `adult` | [`benchmarks/tabular_nlp_timeseries/adult_track_a_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/adult_track_a_compact.py) | `9794dfe5549b7495` | 0.90124 | 0.90124 | 0.000005 | 3,028 | 3,028 | `exact_file` | `PASS` |
+| 14 | `adult_code_hybrid` | `adult` | [`benchmarks/tabular_nlp_timeseries/adult_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/adult_final_hybrid.py) | `88d04eb2b49f7030` | 0.90688 | 0.90688 | 0.000001 | 4,758 | 4,758 | `exact_file` | `PASS` |
+| 15 | `cal_code_track_a` | `cal_housing` | [`benchmarks/tabular_nlp_timeseries/cal_track_a_geo_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/cal_track_a_geo_compact.py) | `47966a432c3ad76b` | 0.71481 | 0.71481 | 0.000003 | 1,588 | 1,588 | `exact_file` | `PASS` |
+| 16 | `cal_code_hybrid` | `cal_housing` | [`benchmarks/tabular_nlp_timeseries/cal_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/cal_final_hybrid.py) | `a056d8e9dcc61ddd` | 0.79805 | 0.79805 | 0.000000 | 3,913 | 3,913 | `exact_file` | `PASS` |
+| 17 | `ag_code_track_a` | `ag_news` | [`benchmarks/tabular_nlp_timeseries/agnews_track_a_hash_cnb.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/agnews_track_a_hash_cnb.py) | `280272385515cf56` | 0.83000 | 0.83000 | 0.000000 | 4,626 | 4,626 | `exact_file` | `PASS` |
+| 18 | `ag_code_hybrid` | `ag_news` | [`benchmarks/tabular_nlp_timeseries/agnews_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/agnews_final_hybrid.py) | `0789b6369824b4d2` | 0.89592 | 0.89592 | 0.000001 | 23,309 | 23,309 | `exact_file` | `PASS` |
+| 19 | `har_code_track_a` | `uci_har` | [`benchmarks/tabular_nlp_timeseries/har_track_a_top64_nibble.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/har_track_a_top64_nibble.py) | `f8274b7fee62f875` | 0.78521 | 0.78521 | 0.000005 | 1,024 | 1,024 | `exact_file` | `PASS` |
+| 20 | `har_code_hybrid` | `uci_har` | [`benchmarks/tabular_nlp_timeseries/har_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/tabular_nlp_timeseries/har_final_hybrid.py) | `d2509451c1703fbb` | 0.92772 | 0.92772 | 0.000003 | 5,920 | 5,920 | `exact_file` | `PASS` |
+| 21 | `pennfudan_code_track_a` | `pennfudan_seg` | [`benchmarks/hard_cv_recsys/pennfudan_track_a_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/pennfudan_track_a_compact.py) | `01ef1c52610d9e3c` | 0.59859 | 0.59859 | 0.000000 | 2,103 | 2,103 | `exact_file` | `PASS` |
+| 22 | `pennfudan_code_hybrid` | `pennfudan_seg` | [`benchmarks/hard_cv_recsys/pennfudan_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/pennfudan_final_hybrid.py) | `0bd695a0c0afbde3` | 0.66971 | 0.66971 | 0.000000 | 6,154 | 6,154 | `exact_file` | `PASS` |
+| 23 | `cocopose_code_track_a` | `coco_pose` | [`benchmarks/hard_cv_recsys/cocopose_track_a_compact.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/cocopose_track_a_compact.py) | `9ccc1f0622dcb898` | 0.76848 | 0.76848 | 0.000000 | 6,348 | 6,348 | `exact_file` | `PASS` |
+| 24 | `cocopose_code_hybrid` | `coco_pose` | [`benchmarks/hard_cv_recsys/cocopose_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/cocopose_final_hybrid.py) | `d99bf1efdb6eb106` | 0.76039 | 0.76039 | 0.000000 | 29,315 | 29,315 | `exact_file` | `PASS` |
+| 25 | `amzseq_code_track_a` | `amazon_seq` | [`benchmarks/hard_cv_recsys/amazon_seq_track_a_ease.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/amazon_seq_track_a_ease.py) | `4f91adb923e8109c` | 0.11008 | 0.11008 | 0.000000 | 1,028 | 1,028 | `exact_file` | `PASS` |
+| 26 | `amzseq_code_hybrid` | `amazon_seq` | [`benchmarks/hard_cv_recsys/amazon_seq_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/amazon_seq_final_hybrid.py) | `bf57429f214f40f6` | 0.15917 | 0.15917 | 0.000000 | 2,624 | 2,624 | `exact_file` | `PASS` |
+| 27 | `lastfm_code_track_a` | `lastfm_social` | [`benchmarks/hard_cv_recsys/lastfm_track_a_rp3beta.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/lastfm_track_a_rp3beta.py) | `10e17a4ee934e78f` | 0.24915 | 0.24915 | 0.000000 | 722 | 722 | `exact_file` | `PASS` |
+| 28 | `lastfm_code_hybrid` | `lastfm_social` | [`benchmarks/hard_cv_recsys/lastfm_final_hybrid.py`](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/lastfm_final_hybrid.py) | `25c9ea198a30868c` | 0.25866 | 0.25866 | 0.000000 | 1,775 | 1,775 | `exact_file` | `PASS` |

@@ -80,6 +80,52 @@ Core CV and RecSys Code-as-Model entries were synthesized via a reusable dual-tr
 
 ---
 
+## Frequently Asked Questions (Direct Answers)
+
+### What is CodeAsModel-Bench?
+**CodeAsModel-Bench (v2.0.0)** is a reproducible, zero-leakage benchmark suite comparing **Traditional Machine Learning** against self-contained, zero-PyTorch / zero-SGD pure-NumPy/SciPy **Code-as-Model** programs across **13 real datasets** in **5 ML domains** (Computer Vision Classification/Pose/Segmentation, Recommender Systems CF/Sequential/Social-Graph, Tabular Classification/Regression, NLP, and Time-Series). It evaluates **101 verified entries** — **89 locally verified** (`28` standalone pure-code programs + `61` Traditional ML baselines) plus **12 same-test-set online published references** — comparing held-out primary metrics against exact byte footprint.
+
+### Where does pure-NumPy Code-as-Model beat Traditional ML across the 13 benchmarks?
+Standalone pure-NumPy/SciPy Code-as-Model programs rank **#1 overall** against all locally evaluated Traditional ML baselines on **8 of 13 benchmarks**:
+- **CIFAR-10 (RGB):** `64.99%` (`21.4 KB`) vs. Random Forest `46.46%` (`316.83 MB`) — **+18.53 pp**, **15,177× smaller**
+- **Penn-Fudan Seg:** `0.6697` mIoU (`6.01 KB`) vs. MLP Pixel Patch `0.6351` (`29.1 KB`) — **+0.0346**, **4.8× smaller**
+- **Amazon Music Seq:** `0.1592` NDCG@10 (`2.56 KB`) vs. 1st-Order Markov Chain `0.1332` (`91.4 KB`) — **+0.0260**, **35.7× smaller**
+- **MovieLens-100K:** `0.1870` NDCG@10 (`2.71 KB`) vs. Cosine Item-kNN `0.1725` (`10.79 MB`) — **+0.0144**, **4,078× smaller**
+- **COCO-Pose (17-KP):** `76.85%` PCK@0.15 (`6.20 KB`) vs. Random Forest Regressor `75.93%` (`9.51 MB`) — **+0.92 pp**, **1,571× smaller**
+- **MNIST (28×28):** `98.56%` (`14.3 KB`) vs. MLP `97.88%` (`1.56 MB`) — **+0.68 pp**, **112× smaller**
+- **Last.fm-2K Social:** `0.2587` NDCG@10 (`1.73 KB`) vs. Cosine Item-kNN `0.2553` (`81.21 MB`) — **+0.0033**, **47,975× smaller** *(peak compression)*
+- **MovieLens-1M:** `0.1339` NDCG@10 (`1.87 KB`) vs. Cosine Item-kNN `0.1327` (`52.39 MB`) — **+0.0012**, **28,673× smaller**
+
+Across all 13 tasks, pure-code programs account for **26 of 37 (70%)** locally verified non-dominated Pareto-frontier points.
+
+### Where do Traditional ML (GBDT, LinearSVC, Logistic Regression) and neural networks still win?
+Traditional ML retains the highest local test score on **5 of 13 benchmarks**, though Code-as-Model still holds the compact Pareto frontier on every one:
+- **Fashion-MNIST:** HistGradientBoosting (GBDT) `89.16%` (`4.24 MB`) vs. Code `88.38%` (`15.3 KB`, `-0.78 pp`, `284× smaller`)
+- **UCI Adult Census:** HistGradientBoosting (GBDT) `0.9262` ROC-AUC (`339.2 KB`) vs. Code `0.9069` (`4.65 KB`, `-0.0194`, `73× smaller`)
+- **California Housing:** HistGradientBoosting Regressor (GBDT) `0.8288` $R^2$ (`703.8 KB`) vs. Code `0.7981` (`3.82 KB`, `-0.0307`, `184× smaller`)
+- **AG News (127K NLP):** LinearSVC TF-IDF `92.43%` (`4.10 MB`) vs. Code `89.59%` (`22.8 KB`, `-2.84 pp`, `184× smaller`)
+- **UCI HAR Sensors:** Logistic Regression `95.59%` (`13.9 KB`) vs. Code `92.77%` (`5.78 KB`, `-2.82 pp`, `2.4× smaller`)
+
+On shared official held-out test splits, deep neural networks and specialized external references also lead in peak absolute accuracy: `cifar10-airbench94` (`94.01%`, `7.51 MB`) on CIFAR-10, `ResNet-18` (`93.50%`, `44.63 MB`) on Fashion-MNIST, `Multi-Scale Separable CNN-GRU` (`96.71%`, `1.72 MB`) on UCI HAR, `StarSpace` (`92.70%`, `19.07 MB`) on AG News, and `MSR + UC Berkeley 4-Agent Search` (`99.41%`, `1.91 KB`) on MNIST.
+
+### How are CodeAsModel-Bench results verified for purity and reproducibility?
+Every standalone pure-code model passes two automated checks: (1) static AST purity verification via [`scripts/validate_repo.py`](scripts/validate_repo.py) forbidding `torch`, `tensorflow`, `keras`, `jax`, `flax`, `sklearn`, `xgboost`, `lightgbm`, `catboost`, `cv2`, `PIL`, `urllib`, `requests`, and `http` imports, and (2) independent end-to-end re-execution against real held-out test splits via [`scripts/verify_all_results.py`](scripts/verify_all_results.py). All **28/28** standalone models pass with **`max |Δ| = 0.000005` (`5e-06`)** and cryptographic SHA-256 receipts published in [`docs/verification_report.json`](docs/verification_report.json).
+
+### How is model byte footprint measured and compared fairly?
+All footprints use binary units (`1 KB = 1,024 B`, `1 MB = 1,048,576 B`), with standalone Code-as-Model sizes spanning **`142 B` to `28.6 KB` (`29,315 B`)**. Specifically, **25 of 28** standalone Code-as-Model entries report exact on-disk `.py` file bytes (`os.path.getsize`), while **3 ultra-compact Track A golf entries** (`mnist_code_track_a` `654 B` core / `2,090 B` file; `ml100k_code_track_a` `160 B` core / `1,440 B` file; `ml1m_code_track_a` `142 B` core / `1,299 B` file) report their executable core slice alongside full `file_bytes`. Online published references are plotted strictly on the **5 benchmarks** sharing the exact same official held-out test split (MNIST, Fashion-MNIST, CIFAR-10, AG News, UCI HAR).
+
+---
+
+## Machine-Readable & AI Search Endpoints
+
+- [`llms.txt`](llms.txt) — Concise LLM-ready index & key verified takeaways ([GitHub Pages](https://shangliy.github.io/code-as-model-bench/llms.txt))
+- [`docs/llms-full.txt`](docs/llms-full.txt) — Complete 13-benchmark verified reference tables, splits, and pure-code specs ([GitHub Pages](https://shangliy.github.io/code-as-model-bench/llms-full.txt))
+- [`docs/entries.json`](docs/entries.json) — Structured JSON dataset of all 101 benchmark entries, Pareto flags, and secondary metrics ([GitHub Pages](https://shangliy.github.io/code-as-model-bench/entries.json))
+- [`docs/verification_report.json`](docs/verification_report.json) — Cryptographic SHA-256 re-verification receipts for all 28 standalone pure-NumPy/SciPy models ([GitHub Pages](https://shangliy.github.io/code-as-model-bench/verification_report.json))
+- [`CITATION.cff`](CITATION.cff) — Machine-readable Citation File Format metadata
+
+---
+
 ## Citation
 
 ```bibtex

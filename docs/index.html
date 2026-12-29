@@ -4,16 +4,156 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CodeAsModel-Bench — 13-Benchmark Traditional ML vs. Pure-Code Leaderboard</title>
+  <link rel="canonical" href="https://shangliy.github.io/code-as-model-bench/" />
+  <link rel="alternate" type="text/markdown" title="CodeAsModel-Bench LLMs.txt" href="llms.txt" />
   <meta name="description" content="13-Benchmark Pareto Leaderboard comparing Traditional ML vs. Pure-Code Models (zero PyTorch/SGD) across CV Cls/Pose/Seg, RecSys CF/Seq/Social, Tabular, NLP, and Time-Series." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="CodeAsModel-Bench — 13-Benchmark Traditional ML vs. Pure-Code Leaderboard" />
-  <meta property="og:description" content="Can <30KB pure-NumPy programs beat 332MB Random Forests, GBDTs & 85MB CF? 13 real benchmarks incl. COCO-Pose, Penn-Fudan Seg, Amazon Seq & Last.fm-2K. 28/28 SHA-256 verified." />
+  <meta property="og:description" content="Can <30KB pure-NumPy programs beat 332MB Random Forests, GBDTs &amp; 85MB CF? 13 real benchmarks incl. COCO-Pose, Penn-Fudan Seg, Amazon Seq &amp; Last.fm-2K. 28/28 SHA-256 verified." />
   <meta property="og:url" content="https://shangliy.github.io/code-as-model-bench/" />
   <meta property="og:image" content="https://shangliy.github.io/code-as-model-bench/og-banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CodeAsModel-Bench — Traditional ML vs. Code-as-Model (13 Benchmarks)" />
   <meta name="twitter:description" content="13 real ML benchmarks comparing sklearn/CF/published SOTA vs. <30KB pure-NumPy Code-as-Model programs. Up to 47,975x smaller, #1 overall on 8/13 tasks." />
   <meta name="twitter:image" content="https://shangliy.github.io/code-as-model-bench/og-banner.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://shangliy.github.io/code-as-model-bench/#software",
+      "name": "CodeAsModel-Bench",
+      "version": "2.0.0",
+      "description": "Reproducible 13-benchmark Pareto evaluation suite comparing Traditional ML against zero-PyTorch, zero-SGD pure-NumPy/SciPy Code-as-Model programs across Computer Vision, Recommender Systems, Tabular, NLP, and Time-Series.",
+      "license": "https://opensource.org/licenses/MIT",
+      "programmingLanguage": "Python",
+      "runtimePlatform": "NumPy / SciPy",
+      "codeRepository": "https://github.com/shangliy/code-as-model-bench",
+      "url": "https://shangliy.github.io/code-as-model-bench/",
+      "author": {
+        "@type": "Person",
+        "name": "shangliy",
+        "url": "https://github.com/shangliy"
+      },
+      "dateModified": "2026-12-29"
+    },
+    {
+      "@type": "Dataset",
+      "@id": "https://shangliy.github.io/code-as-model-bench/#dataset",
+      "name": "CodeAsModel-Bench: 13-Benchmark Traditional ML vs. Code-as-Model Dataset",
+      "description": "Verified benchmark dataset spanning 13 real ML datasets and 101 entries (89 locally verified: 28 standalone pure-NumPy/SciPy Code-as-Model programs + 61 Traditional ML baselines; 12 same-test-set online published references). Code-as-Model ranks #1 overall on 8/13 tasks with up to 47,975× footprint compression; 28/28 standalone models are SHA-256 re-verified (max |Δ| = 5e-06).",
+      "url": "https://shangliy.github.io/code-as-model-bench/",
+      "version": "2.0.0",
+      "dateModified": "2026-12-29",
+      "license": "https://opensource.org/licenses/MIT",
+      "creator": {
+        "@type": "Person",
+        "name": "shangliy",
+        "url": "https://github.com/shangliy"
+      },
+      "isAccessibleForFree": true,
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "name": "CodeAsModel-Bench Entries JSON",
+          "contentUrl": "https://shangliy.github.io/code-as-model-bench/entries.json",
+          "encodingFormat": "application/json"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "SHA-256 Verification Report JSON",
+          "contentUrl": "https://shangliy.github.io/code-as-model-bench/verification_report.json",
+          "encodingFormat": "application/json"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "LLMs.txt Concise Index",
+          "contentUrl": "https://shangliy.github.io/code-as-model-bench/llms.txt",
+          "encodingFormat": "text/markdown"
+        },
+        {
+          "@type": "DataDownload",
+          "name": "LLMs-Full.txt Full Benchmark Reference",
+          "contentUrl": "https://shangliy.github.io/code-as-model-bench/llms-full.txt",
+          "encodingFormat": "text/markdown"
+        }
+      ],
+      "keywords": [
+        "Code-as-Model",
+        "Traditional ML",
+        "Machine Learning Benchmark",
+        "Pure NumPy",
+        "Zero-PyTorch",
+        "Pareto Frontier",
+        "Model Compression",
+        "Computer Vision",
+        "2D Pose Detection",
+        "Semantic Segmentation",
+        "Recommender Systems",
+        "Sequential Recommendation",
+        "Social Graph Recommendation",
+        "Tabular ML",
+        "NLP",
+        "Time-Series",
+        "MNIST",
+        "Fashion-MNIST",
+        "CIFAR-10",
+        "COCO-Pose",
+        "Penn-Fudan",
+        "MovieLens",
+        "SHA-256 Verified"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://shangliy.github.io/code-as-model-bench/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is CodeAsModel-Bench?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "CodeAsModel-Bench (v2.0.0) is an open, zero-leakage benchmark suite comparing Traditional Machine Learning against self-contained, zero-PyTorch / zero-SGD pure-NumPy/SciPy Code-as-Model programs across 13 real datasets in 5 ML domains (Computer Vision Classification/Pose/Segmentation, Recommender Systems CF/Sequential/Social-Graph, Tabular Classification/Regression, NLP, and Time-Series). It contains 101 verified entries: 89 locally verified models (28 standalone pure-code programs and 61 Traditional ML baselines) plus 12 same-test-set online published references, plotting held-out primary metrics against exact byte footprint."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where does pure-NumPy Code-as-Model beat Traditional ML across the 13 benchmarks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pure-NumPy/SciPy Code-as-Model programs rank #1 overall against all locally evaluated Traditional ML baselines on 8 of 13 benchmarks: MNIST (28×28) (+0.68 pp, 112× smaller); CIFAR-10 (RGB) (+18.53 pp, 15,177× smaller); COCO-Pose (17-KP) (+0.92 pp, 1,571× smaller); Penn-Fudan Seg (+0.0346, 4.8× smaller); MovieLens-100K (+0.0144, 4,078× smaller); MovieLens-1M (+0.0012, 28,673× smaller); Amazon Music Seq (+0.0260, 36× smaller); Last.fm-2K Social (+0.0033, 47,975× smaller). Across all 13 tasks, pure-code models account for 26 of 37 (70%) locally verified non-dominated Pareto-frontier points, reaching a peak footprint compression of 47,975× smaller on Last.fm-2K Social."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where do Traditional ML models (GBDT, LinearSVC, Logistic Regression) and neural networks still win?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Traditional ML retains the highest local test score on 5 of 13 benchmarks: Fashion-MNIST: HistGradientBoosting (GBDT) (89.16% vs 88.38%, code is 284× smaller); UCI Adult Census: HistGradientBoosting (GBDT) (0.9262 vs 0.9069, code is 73× smaller); California Housing: HistGradientBoosting Regressor (GBDT) (0.8288 vs 0.7981, code is 184× smaller); AG News (127K NLP): LinearSVC (TF-IDF 1-2g) (92.43% vs 89.59%, code is 184× smaller); UCI HAR Sensors: Logistic Regression (L-BFGS) (95.59% vs 92.77%, code is 2.4× smaller). On shared official held-out test splits, published deep neural networks and specialized external models also retain higher absolute accuracy: MSR + UC Berkeley 4-Agent Search (Sep 2026) on MNIST (28×28) (99.41%, 1.91 KB); ResNet-18 (Fashion-MNIST Published Ref) on Fashion-MNIST (93.50%, 44.63 MB); cifar10-airbench94 (Keller Jordan, 2024 — Ref) on CIFAR-10 (RGB) (94.01%, 7.51 MB); StarSpace (Wu et al., AAAI 2018, bigrams — Ref) on AG News (127K NLP) (92.70%, 19.07 MB); Multi-Scale Separable CNN-GRU (PMC 2022 — Ref) on UCI HAR Sensors (96.71%, 1.72 MB). Even on these tasks, Code-as-Model entries remain non-dominated on the compact Pareto frontier."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are CodeAsModel-Bench results verified for purity and reproducibility?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every standalone Code-as-Model file passes two automated verification stages: (1) static AST purity checking in scripts/validate_repo.py forbidding deep learning, traditional ML, vision, and network imports (torch, tensorflow, keras, jax, sklearn, xgboost, lightgbm, catboost, cv2, PIL, urllib, requests, http), and (2) independent end-to-end re-execution against real held-out test splits via scripts/verify_all_results.py. All 28/28 standalone models pass with max |Δ| = 5e-06 and SHA-256 receipts published in verification_report.json (verified 2026-12-29)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is model byte footprint measured and compared fairly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "All sizes use binary units (1 KB = 1,024 B, 1 MB = 1,048,576 B), with standalone pure-code programs ranging from 142 B to 28.6 KB. Specifically, 25 of 28 standalone Code-as-Model entries report exact on-disk .py file bytes via os.path.getsize, while 3 ultra-compact Track A golf entries report their executable core slice alongside full annotated file_bytes: mnist_code_track_a (654 B core / 2,090 B file), ml100k_code_track_a (160 B core / 1,440 B file), ml1m_code_track_a (142 B core / 1,299 B file). Online published references are plotted strictly on the 5 benchmarks evaluating on the exact same official held-out test split (MNIST (28×28), Fashion-MNIST, CIFAR-10 (RGB), AG News (127K NLP), UCI HAR Sensors)."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
   <style>
     :root {
       --background: #f6f8fc;
@@ -120,7 +260,7 @@
         <div style="display:flex; flex-direction:column; gap:6px; min-width:0; max-width:820px;">
           <div class="row">
             <span class="badge-pareto">CodeAsModel-Bench v2.0</span>
-            <span id="verify-pill" class="badge-ok">✓ SHA-256 Re-Verified</span>
+            <span id="verify-pill" class="badge-ok">✓ 28/28 Standalone Models Re-Verified (max Δ=5e-06)</span>
             <span class="muted" style="font-size:12px;">13 Real Datasets · 5 ML Domains · Zero-Leakage Splits</span>
           </div>
           <h1 style="margin:2px 0 0; font-size:25px; font-weight:800; letter-spacing:-0.025em; line-height:1.2;">
@@ -149,7 +289,74 @@
 
     <nav id="bench-tabs" class="tabs-strip" aria-label="Benchmarks"></nav>
     <section id="kpi-strip" class="grid-kpi"></section>
-    <main id="main-view" style="display:flex; flex-direction:column; gap:18px; min-width:0;"></main>
+    <main id="main-view" style="display:flex; flex-direction:column; gap:18px; min-width:0;">
+      <section class="card" id="ssr-fallback" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <h2 style="margin:0 0 4px; font-size:16px; font-weight:700;">13-Benchmark Verified Summary: Traditional ML vs. Code-as-Model</h2>
+          <p class="muted" style="margin:0; font-size:12.5px;">
+            13 real datasets · 101 total entries (89 locally verified + 12 same-test-set online refs) ·
+            Code-as-Model ranks #1 overall on <strong>8/13</strong> benchmarks (26/37, 70% of local Pareto frontier; peak compression 47,975× on Last.fm-2K Social) ·
+            28/28 standalone pure-NumPy/SciPy programs SHA-256 re-verified (max |Δ| = 5e-06).
+          </p>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Benchmark</th>
+                <th>Domain</th>
+                <th>Primary Metric</th>
+                <th>Best Traditional ML</th>
+                <th>Best Code-as-Model (Pure NumPy)</th>
+                <th>Metric Δ</th>
+                <th>Footprint Ratio</th>
+                <th>Top Online Published Ref</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>MNIST (28×28)</strong></td><td class="muted">CV · Classification</td><td>Test Accuracy</td><td>MLP Neural Net (128 hidden, SGD/Adam) — <strong>97.88%</strong> <span class="muted font-mono">(1.56 MB)</span></td><td>Final Hybrid: Deskew HOG + Curvature-Spectral + RFF-2000 — <strong>98.56%</strong> <span class="muted font-mono">(14.3 KB)</span></td><td class="font-mono">+0.68 pp</td><td class="font-mono"><strong>112× smaller</strong></td><td>MSR + UC Berkeley 4-Agent Search (Sep 2026) — <strong>99.41%</strong> <span class="muted font-mono">(1.91 KB)</span></td></tr>
+              <tr><td><strong>Fashion-MNIST</strong></td><td class="muted">CV · Classification</td><td>Test Accuracy</td><td>HistGradientBoosting (GBDT) — <strong>89.16%</strong> <span class="muted font-mono">(4.24 MB)</span></td><td>Final Hybrid: No-Deskew HOG + Texture + Zero-Byte 5x5 Conv + RFF-2200 — <strong>88.38%</strong> <span class="muted font-mono">(15.3 KB)</span></td><td class="font-mono">-0.78 pp</td><td class="font-mono"><strong>284× smaller</strong></td><td>ResNet-18 (Fashion-MNIST Published Ref) — <strong>93.50%</strong> <span class="muted font-mono">(44.63 MB)</span></td></tr>
+              <tr><td><strong>CIFAR-10 (RGB)</strong></td><td class="muted">CV · Classification</td><td>Test Accuracy</td><td>Random Forest (100 trees) — <strong>46.46%</strong> <span class="muted font-mono">(316.83 MB)</span></td><td>Final Hybrid: Opponent-Color HOG + Zero-Byte 6x6x3 Conv + RFF-2600 + TTA — <strong>64.99%</strong> <span class="muted font-mono">(21.4 KB)</span></td><td class="font-mono">+18.53 pp</td><td class="font-mono"><strong>15,177× smaller</strong></td><td>cifar10-airbench94 (Keller Jordan, 2024 — Ref) — <strong>94.01%</strong> <span class="muted font-mono">(7.51 MB)</span></td></tr>
+              <tr><td><strong>COCO-Pose (17-KP)</strong></td><td class="muted">CV · 2D Pose Detection</td><td>Test PCK@0.15</td><td>Random Forest Regressor (60 trees, 34-Out) — <strong>75.93%</strong> <span class="muted font-mono">(9.51 MB)</span></td><td>Track A: Opponent-Pyramid + 6×6 HOG + L/R TTA (4-bit) — <strong>76.85%</strong> <span class="muted font-mono">(6.20 KB)</span></td><td class="font-mono">+0.92 pp</td><td class="font-mono"><strong>1,571× smaller</strong></td><td>—</td></tr>
+              <tr><td><strong>Penn-Fudan Seg</strong></td><td class="muted">CV · Semantic Segmentation</td><td>Test mIoU</td><td>MLP Neural Net (64 hidden, Pixel Patch) — <strong>0.6351</strong> <span class="muted font-mono">(29.1 KB)</span></td><td>Final Hybrid: Zero-Byte Conv + RFF-700 + 2-Stage Spatial Cascade + TTA — <strong>0.6697</strong> <span class="muted font-mono">(6.01 KB)</span></td><td class="font-mono">+0.0346</td><td class="font-mono"><strong>4.8× smaller</strong></td><td>—</td></tr>
+              <tr><td><strong>MovieLens-100K</strong></td><td class="muted">RecSys · Chronological CF</td><td>Test NDCG@10</td><td>Cosine Item-kNN (Classic CF) — <strong>0.1725</strong> <span class="muted font-mono">(10.79 MB)</span></td><td>Final Hybrid: Temporal-EASE^R + IUF + Content — <strong>0.1870</strong> <span class="muted font-mono">(2.71 KB)</span></td><td class="font-mono">+0.0144</td><td class="font-mono"><strong>4,078× smaller</strong></td><td>—</td></tr>
+              <tr><td><strong>MovieLens-1M</strong></td><td class="muted">RecSys · Chronological CF</td><td>Test NDCG@10</td><td>Cosine Item-kNN (Classic CF) — <strong>0.1327</strong> <span class="muted font-mono">(52.39 MB)</span></td><td>Track B (R2): Non-Starving Mild-IUF + Content — <strong>0.1339</strong> <span class="muted font-mono">(1.87 KB)</span></td><td class="font-mono">+0.0012</td><td class="font-mono"><strong>28,673× smaller</strong></td><td>—</td></tr>
+              <tr><td><strong>Amazon Music Seq</strong></td><td class="muted">RecSys · Sequential Next-Item</td><td>Test NDCG@10</td><td>1st-Order Markov Chain (Classic Seq) — <strong>0.1332</strong> <span class="muted font-mono">(91.4 KB)</span></td><td>Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF — <strong>0.1592</strong> <span class="muted font-mono">(2.56 KB)</span></td><td class="font-mono">+0.0260</td><td class="font-mono"><strong>36× smaller</strong></td><td>—</td></tr>
+              <tr><td><strong>Last.fm-2K Social</strong></td><td class="muted">RecSys · Social + Tag Graph</td><td>Test NDCG@10</td><td>Cosine Item-kNN (Classic CF) — <strong>0.2553</strong> <span class="muted font-mono">(81.21 MB)</span></td><td>Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF — <strong>0.2587</strong> <span class="muted font-mono">(1.73 KB)</span></td><td class="font-mono">+0.0033</td><td class="font-mono"><strong>47,975× smaller</strong></td><td>—</td></tr>
+              <tr><td><strong>UCI Adult Census</strong></td><td class="muted">Tabular Classification</td><td>Test ROC-AUC</td><td>HistGradientBoosting (GBDT) — <strong>0.9262</strong> <span class="muted font-mono">(339.2 KB)</span></td><td>Final Hybrid: TE + Log-Skew + Zero-Byte RFF-1400 — <strong>0.9069</strong> <span class="muted font-mono">(4.65 KB)</span></td><td class="font-mono">-0.0194</td><td class="font-mono"><strong>73× smaller</strong></td><td>—</td></tr>
+              <tr><td><strong>California Housing</strong></td><td class="muted">Tabular Regression</td><td>Test R²</td><td>HistGradientBoosting Regressor (GBDT) — <strong>0.8288</strong> <span class="muted font-mono">(703.8 KB)</span></td><td>Final Hybrid: Geo-Anchors + Multi-Scale Zero-Byte RFF-1800 — <strong>0.7981</strong> <span class="muted font-mono">(3.82 KB)</span></td><td class="font-mono">-0.0307</td><td class="font-mono"><strong>184× smaller</strong></td><td>—</td></tr>
+              <tr><td><strong>AG News (127K NLP)</strong></td><td class="muted">NLP Text Classification</td><td>Test Accuracy</td><td>LinearSVC (TF-IDF 1-2g) — <strong>92.43%</strong> <span class="muted font-mono">(4.10 MB)</span></td><td>Final Hybrid: Zero-Vocab 16K Word+Bigram Hash Ridge (4-bit) — <strong>89.59%</strong> <span class="muted font-mono">(22.8 KB)</span></td><td class="font-mono">-2.84 pp</td><td class="font-mono"><strong>184× smaller</strong></td><td>StarSpace (Wu et al., AAAI 2018, bigrams — Ref) — <strong>92.70%</strong> <span class="muted font-mono">(19.07 MB)</span></td></tr>
+              <tr><td><strong>UCI HAR Sensors</strong></td><td class="muted">Time-Series / Sensors</td><td>Test Accuracy</td><td>Logistic Regression (L-BFGS) — <strong>95.59%</strong> <span class="muted font-mono">(13.9 KB)</span></td><td>Final Hybrid: L2-Norm Sensors + Zero-Byte RFF-1800 + Skip — <strong>92.77%</strong> <span class="muted font-mono">(5.78 KB)</span></td><td class="font-mono">-2.82 pp</td><td class="font-mono"><strong>2.4× smaller</strong></td><td>Multi-Scale Separable CNN-GRU (PMC 2022 — Ref) — <strong>96.71%</strong> <span class="muted font-mono">(1.72 MB)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" id="ssr-faq" style="display:flex; flex-direction:column; gap:10px;">
+        <h2 style="margin:0; font-size:16px; font-weight:700;">Frequently Asked Questions</h2>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <details open style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--background);">
+            <summary style="cursor:pointer; font-weight:600; font-size:13px;">What is CodeAsModel-Bench?</summary>
+            <p class="muted" style="margin:6px 0 0; font-size:12.5px;">CodeAsModel-Bench (v2.0.0) is an open, zero-leakage benchmark suite comparing Traditional Machine Learning against self-contained, zero-PyTorch / zero-SGD pure-NumPy/SciPy Code-as-Model programs across 13 real datasets in 5 ML domains (Computer Vision Classification/Pose/Segmentation, Recommender Systems CF/Sequential/Social-Graph, Tabular Classification/Regression, NLP, and Time-Series). It contains 101 verified entries: 89 locally verified models (28 standalone pure-code programs and 61 Traditional ML baselines) plus 12 same-test-set online published references, plotting held-out primary metrics against exact byte footprint.</p>
+          </details>
+          <details open style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--background);">
+            <summary style="cursor:pointer; font-weight:600; font-size:13px;">Where does pure-NumPy Code-as-Model beat Traditional ML across the 13 benchmarks?</summary>
+            <p class="muted" style="margin:6px 0 0; font-size:12.5px;">Pure-NumPy/SciPy Code-as-Model programs rank #1 overall against all locally evaluated Traditional ML baselines on 8 of 13 benchmarks: MNIST (28×28) (+0.68 pp, 112× smaller); CIFAR-10 (RGB) (+18.53 pp, 15,177× smaller); COCO-Pose (17-KP) (+0.92 pp, 1,571× smaller); Penn-Fudan Seg (+0.0346, 4.8× smaller); MovieLens-100K (+0.0144, 4,078× smaller); MovieLens-1M (+0.0012, 28,673× smaller); Amazon Music Seq (+0.0260, 36× smaller); Last.fm-2K Social (+0.0033, 47,975× smaller). Across all 13 tasks, pure-code models account for 26 of 37 (70%) locally verified non-dominated Pareto-frontier points, reaching a peak footprint compression of 47,975× smaller on Last.fm-2K Social.</p>
+          </details>
+          <details open style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--background);">
+            <summary style="cursor:pointer; font-weight:600; font-size:13px;">Where do Traditional ML models (GBDT, LinearSVC, Logistic Regression) and neural networks still win?</summary>
+            <p class="muted" style="margin:6px 0 0; font-size:12.5px;">Traditional ML retains the highest local test score on 5 of 13 benchmarks: Fashion-MNIST: HistGradientBoosting (GBDT) (89.16% vs 88.38%, code is 284× smaller); UCI Adult Census: HistGradientBoosting (GBDT) (0.9262 vs 0.9069, code is 73× smaller); California Housing: HistGradientBoosting Regressor (GBDT) (0.8288 vs 0.7981, code is 184× smaller); AG News (127K NLP): LinearSVC (TF-IDF 1-2g) (92.43% vs 89.59%, code is 184× smaller); UCI HAR Sensors: Logistic Regression (L-BFGS) (95.59% vs 92.77%, code is 2.4× smaller). On shared official held-out test splits, published deep neural networks and specialized external models also retain higher absolute accuracy: MSR + UC Berkeley 4-Agent Search (Sep 2026) on MNIST (28×28) (99.41%, 1.91 KB); ResNet-18 (Fashion-MNIST Published Ref) on Fashion-MNIST (93.50%, 44.63 MB); cifar10-airbench94 (Keller Jordan, 2024 — Ref) on CIFAR-10 (RGB) (94.01%, 7.51 MB); StarSpace (Wu et al., AAAI 2018, bigrams — Ref) on AG News (127K NLP) (92.70%, 19.07 MB); Multi-Scale Separable CNN-GRU (PMC 2022 — Ref) on UCI HAR Sensors (96.71%, 1.72 MB). Even on these tasks, Code-as-Model entries remain non-dominated on the compact Pareto frontier.</p>
+          </details>
+          <details open style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--background);">
+            <summary style="cursor:pointer; font-weight:600; font-size:13px;">How are CodeAsModel-Bench results verified for purity and reproducibility?</summary>
+            <p class="muted" style="margin:6px 0 0; font-size:12.5px;">Every standalone Code-as-Model file passes two automated verification stages: (1) static AST purity checking in scripts/validate_repo.py forbidding deep learning, traditional ML, vision, and network imports (torch, tensorflow, keras, jax, sklearn, xgboost, lightgbm, catboost, cv2, PIL, urllib, requests, http), and (2) independent end-to-end re-execution against real held-out test splits via scripts/verify_all_results.py. All 28/28 standalone models pass with max |Δ| = 5e-06 and SHA-256 receipts published in verification_report.json (verified 2026-12-29).</p>
+          </details>
+          <details open style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--background);">
+            <summary style="cursor:pointer; font-weight:600; font-size:13px;">How is model byte footprint measured and compared fairly?</summary>
+            <p class="muted" style="margin:6px 0 0; font-size:12.5px;">All sizes use binary units (1 KB = 1,024 B, 1 MB = 1,048,576 B), with standalone pure-code programs ranging from 142 B to 28.6 KB. Specifically, 25 of 28 standalone Code-as-Model entries report exact on-disk .py file bytes via os.path.getsize, while 3 ultra-compact Track A golf entries report their executable core slice alongside full annotated file_bytes: mnist_code_track_a (654 B core / 2,090 B file), ml100k_code_track_a (160 B core / 1,440 B file), ml1m_code_track_a (142 B core / 1,299 B file). Online published references are plotted strictly on the 5 benchmarks evaluating on the exact same official held-out test split (MNIST (28×28), Fashion-MNIST, CIFAR-10 (RGB), AG News (127K NLP), UCI HAR Sensors).</p>
+          </details>
+        </div>
+      </section>
+    </main>
 
     <section id="schema-panel" class="card hidden" style="display:flex; flex-direction:column; gap:10px;">
       <div class="between">
@@ -209,6 +416,8 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
       </div>
       <div class="row">
         <a href="https://github.com/shangliy/code-as-model-bench" target="_blank" rel="noopener">GitHub Repo</a> ·
+        <a href="llms.txt" target="_blank" rel="noopener">llms.txt</a> ·
+        <a href="llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a> ·
         <a href="entries.json" target="_blank" rel="noopener">entries.json</a> ·
         <a href="verification_report.json" target="_blank" rel="noopener">SHA-256 Verification Receipt</a>
       </div>

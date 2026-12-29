@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+title: "CodeAsModel-Bench: Traditional Machine Learning vs. Pure-Code Models Across 13 Benchmarks"
+message: "If you use CodeAsModel-Bench, its benchmark protocols, or standalone pure-NumPy/SciPy models, please cite this software using the metadata below."
+type: software
+authors:
+  - alias: shangliy
+    name: shangliy
+version: "2.0.0"
+date-released: "2026-12-29"
+license: MIT
+repository-code: https://github.com/shangliy/code-as-model-bench
+url: https://shangliy.github.io/code-as-model-bench/
+keywords:
+  - code-as-model
+  - pure-numpy
+  - machine-learning-benchmark
+  - pareto-frontier
+  - model-compression
+  - computer-vision
+  - recommender-systems
+  - tabular-ml
+  - natural-language-processing
+  - time-series
+  - reproducible-research
+  - zero-leakage-evaluation
+  - tinyml
+  - scikit-learn
+abstract: >-
+  CodeAsModel-Bench is a reproducible, zero-leakage benchmark suite comparing
+  Traditional Machine Learning (scikit-learn, collaborative filtering, Markov
+  chains, and TF-IDF baselines) against self-contained, AST-verified pure-NumPy
+  and SciPy Code-as-Model programs across 13 real datasets spanning 5 ML domains
+  (Computer Vision, Recommender Systems, Tabular, NLP, and Time-Series). The
+  benchmark comprises 101 verified entries (89 locally verified models plus 12
+  same-test-set online published references), with all 28/28 standalone
+  pure-NumPy/SciPy models independently re-executed and SHA-256 verified against
+  held-out test splits (max absolute delta 0.000005). Code-as-Model wins #1
+  overall on 8/13 benchmarks at up to 47,975x smaller footprint while accounting
+  for 26/37 (70%) of local Pareto-optimal entries.

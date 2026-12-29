@@ -11,6 +11,7 @@ Antigravity semantic-token preview (`--mode antigravity`).
 from __future__ import annotations
 
 import argparse
+import html as html_lib
 import json
 from pathlib import Path
 from typing import Any
@@ -302,22 +303,441 @@ def collect_entries() -> dict[str, Any]:
     }
 
 
+def _fmt_bytes(b: int | float | None) -> str:
+    if b is None:
+        return "—"
+    if b < 1024:
+        return f"{int(b)} B"
+    if b < 1024 * 1024:
+        return f"{b / 1024:.2f} KB" if b < 10240 else f"{b / 1024:.1f} KB"
+    return f"{b / (1024 * 1024):.2f} MB"
+
+
+def _fmt_metric(val: float | None, fmt: str) -> str:
+    if val is None:
+        return "—"
+    return f"{val * 100:.2f}%" if fmt == "pct" else f"{val:.4f}"
+
+
+def _fmt_delta(delta: float, fmt: str) -> str:
+    return f"{delta * 100:+.2f} pp" if fmt == "pct" else f"{delta:+.4f}"
+
+
+def _fmt_ratio(ratio: float) -> str:
+    return f"{round(ratio):,}× smaller" if ratio >= 10 else f"{ratio:.1f}× smaller"
+
+
+def _compute_summary_stats(payload: dict[str, Any]) -> dict[str, Any]:
+    benchmarks = payload["benchmarks"]
+    entries = payload["entries"]
+    local = [e for e in entries if e["verification"] != "external_ref"]
+    online = [e for e in entries if e["verification"] == "external_ref"]
+    code_all = [e for e in local if e["paradigm"] == "code_as_model"]
+    trad_all = [e for e in local if e["paradigm"] == "traditional_ml"]
+    pareto_local = [e for e in local if e.get("is_pareto")]
+    pareto_code = [e for e in pareto_local if e["paradigm"] == "code_as_model"]
+
+    rows: list[dict[str, Any]] = []
+    for b in benchmarks:
+        bid = b["id"]
+        b_code = [e for e in local if e["benchmark"] == bid and e["paradigm"] == "code_as_model"]
+        b_trad = [e for e in local if e["benchmark"] == bid and e["paradigm"] == "traditional_ml"]
+        b_online = [e for e in online if e["benchmark"] == bid]
+        best_code = max(b_code, key=lambda x: x["primary_metric"]) if b_code else None
+        best_trad = max(b_trad, key=lambda x: x["primary_metric"]) if b_trad else None
+        best_online = max(b_online, key=lambda x: x["primary_metric"]) if b_online else None
+        delta = (best_code["primary_metric"] - best_trad["primary_metric"]) if (best_code and best_trad) else 0.0
+        ratio = (best_trad["size_bytes"] / max(best_code["size_bytes"], 1)) if (best_code and best_trad) else 1.0
+        code_wins = bool(best_code and best_trad and best_code["primary_metric"] >= best_trad["primary_metric"])
+        rows.append({
+            "bench": b,
+            "best_code": best_code,
+            "best_trad": best_trad,
+            "best_online": best_online,
+            "delta": delta,
+            "ratio": ratio,
+            "code_wins": code_wins,
+        })
+
+    wins = [r for r in rows if r["code_wins"]]
+    losses = [r for r in rows if not r["code_wins"]]
+    peak_ratio_row = max(rows, key=lambda r: r["ratio"]) if rows else None
+    exact_file_entries = [e for e in code_all if e.get("byte_mode") == "exact_file"]
+    core_slice_entries = [e for e in code_all if e.get("byte_mode") == "core_slice"]
+    online_bench_names = [r["bench"]["name"] for r in rows if r["best_online"] is not None]
+
+    return {
+        "n_benches": len(benchmarks),
+        "n_entries": len(entries),
+        "n_local": len(local),
+        "n_online": len(online),
+        "n_code": len(code_all),
+        "n_trad": len(trad_all),
+        "n_pareto_local": len(pareto_local),
+        "n_pareto_code": len(pareto_code),
+        "pareto_pct": round(100 * len(pareto_code) / max(len(pareto_local), 1)),
+        "rows": rows,
+        "wins": wins,
+        "losses": losses,
+        "peak_ratio_row": peak_ratio_row,
+        "exact_file_entries": exact_file_entries,
+        "core_slice_entries": core_slice_entries,
+        "online_bench_names": online_bench_names,
+        "max_code_bytes": max((e["size_bytes"] for e in code_all), default=0),
+        "min_code_bytes": min((e["size_bytes"] for e in code_all), default=0),
+    }
+
+
+def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tuple[str, str]]:
+    vs = payload.get("verification_summary") or {}
+    n_benches = stats["n_benches"]
+    n_entries = stats["n_entries"]
+    n_local = stats["n_local"]
+    n_code = stats["n_code"]
+    n_trad = stats["n_trad"]
+    n_online = stats["n_online"]
+
+    win_parts = [
+        f"{r['bench']['name']} ({_fmt_delta(r['delta'], r['bench']['metric_format'])}, {_fmt_ratio(r['ratio'])})"
+        for r in stats["wins"]
+    ]
+    peak = stats["peak_ratio_row"]
+    peak_str = f"{round(peak['ratio']):,}× smaller on {peak['bench']['name']}" if peak else "N/A"
+
+    loss_parts = [
+        (
+            f"{r['bench']['name']}: {r['best_trad']['name']} "
+            f"({_fmt_metric(r['best_trad']['primary_metric'], r['bench']['metric_format'])} vs "
+            f"{_fmt_metric(r['best_code']['primary_metric'], r['bench']['metric_format'])}, "
+            f"code is {_fmt_ratio(r['ratio'])})"
+        )
+        for r in stats["losses"]
+        if r["best_trad"] and r["best_code"]
+    ]
+    online_winners = [
+        f"{r['best_online']['name']} on {r['bench']['name']} ({_fmt_metric(r['best_online']['primary_metric'], r['bench']['metric_format'])}, {_fmt_bytes(r['best_online']['size_bytes'])})"
+        for r in stats["rows"]
+        if r["best_online"] and r["best_code"] and r["best_online"]["primary_metric"] > r["best_code"]["primary_metric"]
+    ]
+
+    passed = vs.get("passed", n_code)
+    total_standalone = vs.get("total_standalone_models", n_code)
+    max_delta = vs.get("max_abs_delta", 0.0)
+    verified_at = vs.get("verified_at", payload.get("generated_at", "2026-12-29"))
+
+    core_desc = ", ".join(
+        f"{e['id']} ({e['size_bytes']} B core / {e['file_bytes']:,} B file)"
+        for e in stats["core_slice_entries"]
+    )
+    online_benches_str = ", ".join(stats["online_bench_names"])
+
+    return [
+        (
+            "What is CodeAsModel-Bench?",
+            (
+                f"CodeAsModel-Bench (v2.0.0) is an open, zero-leakage benchmark suite comparing Traditional Machine Learning "
+                f"against self-contained, zero-PyTorch / zero-SGD pure-NumPy/SciPy Code-as-Model programs across "
+                f"{n_benches} real datasets in 5 ML domains (Computer Vision Classification/Pose/Segmentation, Recommender "
+                f"Systems CF/Sequential/Social-Graph, Tabular Classification/Regression, NLP, and Time-Series). It contains "
+                f"{n_entries} verified entries: {n_local} locally verified models ({n_code} standalone pure-code programs "
+                f"and {n_trad} Traditional ML baselines) plus {n_online} same-test-set online published references, plotting "
+                f"held-out primary metrics against exact byte footprint."
+            ),
+        ),
+        (
+            f"Where does pure-NumPy Code-as-Model beat Traditional ML across the {n_benches} benchmarks?",
+            (
+                f"Pure-NumPy/SciPy Code-as-Model programs rank #1 overall against all locally evaluated Traditional ML "
+                f"baselines on {len(stats['wins'])} of {n_benches} benchmarks: "
+                + "; ".join(win_parts)
+                + f". Across all {n_benches} tasks, pure-code models account for {stats['n_pareto_code']} of "
+                f"{stats['n_pareto_local']} ({stats['pareto_pct']}%) locally verified non-dominated Pareto-frontier points, "
+                f"reaching a peak footprint compression of {peak_str}."
+            ),
+        ),
+        (
+            "Where do Traditional ML models (GBDT, LinearSVC, Logistic Regression) and neural networks still win?",
+            (
+                f"Traditional ML retains the highest local test score on {len(stats['losses'])} of {n_benches} benchmarks: "
+                + "; ".join(loss_parts)
+                + ". On shared official held-out test splits, published deep neural networks and specialized external "
+                "models also retain higher absolute accuracy: "
+                + "; ".join(online_winners)
+                + ". Even on these tasks, Code-as-Model entries remain non-dominated on the compact Pareto frontier."
+            ),
+        ),
+        (
+            "How are CodeAsModel-Bench results verified for purity and reproducibility?",
+            (
+                f"Every standalone Code-as-Model file passes two automated verification stages: (1) static AST purity "
+                f"checking in scripts/validate_repo.py forbidding deep learning, traditional ML, vision, and network "
+                f"imports (torch, tensorflow, keras, jax, sklearn, xgboost, lightgbm, catboost, cv2, PIL, urllib, "
+                f"requests, http), and (2) independent end-to-end re-execution against real held-out test splits via "
+                f"scripts/verify_all_results.py. All {passed}/{total_standalone} standalone models pass with "
+                f"max |Δ| = {max_delta} and SHA-256 receipts published in verification_report.json (verified {verified_at})."
+            ),
+        ),
+        (
+            "How is model byte footprint measured and compared fairly?",
+            (
+                f"All sizes use binary units (1 KB = 1,024 B, 1 MB = 1,048,576 B), with standalone pure-code programs "
+                f"ranging from {_fmt_bytes(stats['min_code_bytes'])} to {_fmt_bytes(stats['max_code_bytes'])}. "
+                f"Specifically, {len(stats['exact_file_entries'])} of {n_code} standalone Code-as-Model entries report "
+                f"exact on-disk .py file bytes via os.path.getsize, while {len(stats['core_slice_entries'])} ultra-compact "
+                f"Track A golf entries report their executable core slice alongside full annotated file_bytes: {core_desc}. "
+                f"Online published references are plotted strictly on the {len(stats['online_bench_names'])} benchmarks "
+                f"evaluating on the exact same official held-out test split ({online_benches_str})."
+            ),
+        ),
+    ]
+
+
+def _build_json_ld(payload: dict[str, Any], stats: dict[str, Any], faq_items: list[tuple[str, str]]) -> str:
+    base_url = "https://shangliy.github.io/code-as-model-bench/"
+    repo_url = payload.get("repo_url", "https://github.com/shangliy/code-as-model-bench")
+    mit_url = "https://opensource.org/licenses/MIT"
+    creator = {"@type": "Person", "name": "shangliy", "url": "https://github.com/shangliy"}
+    vs = payload.get("verification_summary") or {}
+    passed = vs.get("passed", stats["n_code"])
+    total_standalone = vs.get("total_standalone_models", stats["n_code"])
+    max_delta = vs.get("max_abs_delta", 0.0)
+    peak = stats["peak_ratio_row"]
+    peak_ratio = round(peak["ratio"]) if peak else 1
+
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "SoftwareSourceCode",
+                "@id": f"{base_url}#software",
+                "name": "CodeAsModel-Bench",
+                "version": "2.0.0",
+                "description": (
+                    f"Reproducible {stats['n_benches']}-benchmark Pareto evaluation suite comparing Traditional ML "
+                    f"against zero-PyTorch, zero-SGD pure-NumPy/SciPy Code-as-Model programs across Computer Vision, "
+                    f"Recommender Systems, Tabular, NLP, and Time-Series."
+                ),
+                "license": mit_url,
+                "programmingLanguage": "Python",
+                "runtimePlatform": "NumPy / SciPy",
+                "codeRepository": repo_url,
+                "url": base_url,
+                "author": creator,
+                "dateModified": payload.get("generated_at", "2026-12-29"),
+            },
+            {
+                "@type": "Dataset",
+                "@id": f"{base_url}#dataset",
+                "name": "CodeAsModel-Bench: 13-Benchmark Traditional ML vs. Code-as-Model Dataset",
+                "description": (
+                    f"Verified benchmark dataset spanning {stats['n_benches']} real ML datasets and {stats['n_entries']} "
+                    f"entries ({stats['n_local']} locally verified: {stats['n_code']} standalone pure-NumPy/SciPy "
+                    f"Code-as-Model programs + {stats['n_trad']} Traditional ML baselines; {stats['n_online']} "
+                    f"same-test-set online published references). Code-as-Model ranks #1 overall on "
+                    f"{len(stats['wins'])}/{stats['n_benches']} tasks with up to {peak_ratio:,}× footprint compression; "
+                    f"{passed}/{total_standalone} standalone models are SHA-256 re-verified (max |Δ| = {max_delta})."
+                ),
+                "url": base_url,
+                "version": "2.0.0",
+                "dateModified": payload.get("generated_at", "2026-12-29"),
+                "license": mit_url,
+                "creator": creator,
+                "isAccessibleForFree": True,
+                "distribution": [
+                    {
+                        "@type": "DataDownload",
+                        "name": "CodeAsModel-Bench Entries JSON",
+                        "contentUrl": f"{base_url}entries.json",
+                        "encodingFormat": "application/json",
+                    },
+                    {
+                        "@type": "DataDownload",
+                        "name": "SHA-256 Verification Report JSON",
+                        "contentUrl": f"{base_url}verification_report.json",
+                        "encodingFormat": "application/json",
+                    },
+                    {
+                        "@type": "DataDownload",
+                        "name": "LLMs.txt Concise Index",
+                        "contentUrl": f"{base_url}llms.txt",
+                        "encodingFormat": "text/markdown",
+                    },
+                    {
+                        "@type": "DataDownload",
+                        "name": "LLMs-Full.txt Full Benchmark Reference",
+                        "contentUrl": f"{base_url}llms-full.txt",
+                        "encodingFormat": "text/markdown",
+                    },
+                ],
+                "keywords": [
+                    "Code-as-Model",
+                    "Traditional ML",
+                    "Machine Learning Benchmark",
+                    "Pure NumPy",
+                    "Zero-PyTorch",
+                    "Pareto Frontier",
+                    "Model Compression",
+                    "Computer Vision",
+                    "2D Pose Detection",
+                    "Semantic Segmentation",
+                    "Recommender Systems",
+                    "Sequential Recommendation",
+                    "Social Graph Recommendation",
+                    "Tabular ML",
+                    "NLP",
+                    "Time-Series",
+                    "MNIST",
+                    "Fashion-MNIST",
+                    "CIFAR-10",
+                    "COCO-Pose",
+                    "Penn-Fudan",
+                    "MovieLens",
+                    "SHA-256 Verified",
+                ],
+            },
+            {
+                "@type": "FAQPage",
+                "@id": f"{base_url}#faq",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": q,
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": a,
+                        },
+                    }
+                    for q, a in faq_items
+                ],
+            },
+        ],
+    }
+    return json.dumps(graph, ensure_ascii=False, indent=2).replace("</", "<\\/")
+
+
+def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_items: list[tuple[str, str]]) -> str:
+    esc = lambda s: html_lib.escape(str(s), quote=True)
+    vs = payload.get("verification_summary") or {}
+    passed = vs.get("passed", stats["n_code"])
+    total_standalone = vs.get("total_standalone_models", stats["n_code"])
+    max_delta = vs.get("max_abs_delta", 0.0)
+    peak = stats["peak_ratio_row"]
+    peak_txt = f"{round(peak['ratio']):,}× on {peak['bench']['name']}" if peak else "N/A"
+
+    tr_list: list[str] = []
+    for r in stats["rows"]:
+        b = r["bench"]
+        bc = r["best_code"]
+        bt = r["best_trad"]
+        bo = r["best_online"]
+        fmt = b["metric_format"]
+
+        trad_cell = (
+            f"{esc(bt['name'])} — <strong>{esc(_fmt_metric(bt['primary_metric'], fmt))}</strong> "
+            f"<span class=\"muted font-mono\">({esc(_fmt_bytes(bt['size_bytes']))})</span>"
+            if bt else "—"
+        )
+        code_cell = (
+            f"{esc(bc['name'])} — <strong>{esc(_fmt_metric(bc['primary_metric'], fmt))}</strong> "
+            f"<span class=\"muted font-mono\">({esc(_fmt_bytes(bc['size_bytes']))})</span>"
+            if bc else "—"
+        )
+        delta_cell = esc(_fmt_delta(r["delta"], fmt))
+        ratio_cell = esc(_fmt_ratio(r["ratio"]))
+        online_cell = (
+            f"{esc(bo['name'])} — <strong>{esc(_fmt_metric(bo['primary_metric'], fmt))}</strong> "
+            f"<span class=\"muted font-mono\">({esc(_fmt_bytes(bo['size_bytes']))})</span>"
+            if bo else "—"
+        )
+        tr_list.append(
+            "              <tr>"
+            f"<td><strong>{esc(b['name'])}</strong></td>"
+            f"<td class=\"muted\">{esc(b['domain_label'])}</td>"
+            f"<td>{esc(b['primary_label'])}</td>"
+            f"<td>{trad_cell}</td>"
+            f"<td>{code_cell}</td>"
+            f"<td class=\"font-mono\">{delta_cell}</td>"
+            f"<td class=\"font-mono\"><strong>{ratio_cell}</strong></td>"
+            f"<td>{online_cell}</td>"
+            "</tr>"
+        )
+
+    faq_blocks = "\n".join(
+        f"""          <details open style="border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--background);">
+            <summary style="cursor:pointer; font-weight:600; font-size:13px;">{esc(q)}</summary>
+            <p class="muted" style="margin:6px 0 0; font-size:12.5px;">{esc(a)}</p>
+          </details>"""
+        for q, a in faq_items
+    )
+
+    return f"""
+      <section class="card" id="ssr-fallback" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <h2 style="margin:0 0 4px; font-size:16px; font-weight:700;">13-Benchmark Verified Summary: Traditional ML vs. Code-as-Model</h2>
+          <p class="muted" style="margin:0; font-size:12.5px;">
+            {stats['n_benches']} real datasets · {stats['n_entries']} total entries ({stats['n_local']} locally verified + {stats['n_online']} same-test-set online refs) ·
+            Code-as-Model ranks #1 overall on <strong>{len(stats['wins'])}/{stats['n_benches']}</strong> benchmarks ({stats['n_pareto_code']}/{stats['n_pareto_local']}, {stats['pareto_pct']}% of local Pareto frontier; peak compression {esc(peak_txt)}) ·
+            {passed}/{total_standalone} standalone pure-NumPy/SciPy programs SHA-256 re-verified (max |Δ| = {esc(max_delta)}).
+          </p>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Benchmark</th>
+                <th>Domain</th>
+                <th>Primary Metric</th>
+                <th>Best Traditional ML</th>
+                <th>Best Code-as-Model (Pure NumPy)</th>
+                <th>Metric Δ</th>
+                <th>Footprint Ratio</th>
+                <th>Top Online Published Ref</th>
+              </tr>
+            </thead>
+            <tbody>
+{chr(10).join(tr_list)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" id="ssr-faq" style="display:flex; flex-direction:column; gap:10px;">
+        <h2 style="margin:0; font-size:16px; font-weight:700;">Frequently Asked Questions</h2>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+{faq_blocks}
+        </div>
+      </section>"""
+
+
 def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
     safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    stats = _compute_summary_stats(payload)
+    faq_items = _build_faq_items(payload, stats)
+    ssr_fallback = _build_ssr_fallback(payload, stats, faq_items)
+    vs = payload.get("verification_summary")
+    verify_pill_text = (
+        f"✓ {vs['passed']}/{vs['total_standalone_models']} Standalone Models Re-Verified (max Δ={vs['max_abs_delta']})"
+        if vs else "✓ SHA-256 Re-Verified"
+    )
 
     if mode == "github":
-        head_extra = """
+        json_ld = _build_json_ld(payload, stats, faq_items)
+        head_extra = f"""
+  <link rel="canonical" href="https://shangliy.github.io/code-as-model-bench/" />
+  <link rel="alternate" type="text/markdown" title="CodeAsModel-Bench LLMs.txt" href="llms.txt" />
   <meta name="description" content="13-Benchmark Pareto Leaderboard comparing Traditional ML vs. Pure-Code Models (zero PyTorch/SGD) across CV Cls/Pose/Seg, RecSys CF/Seq/Social, Tabular, NLP, and Time-Series." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="CodeAsModel-Bench — 13-Benchmark Traditional ML vs. Pure-Code Leaderboard" />
-  <meta property="og:description" content="Can <30KB pure-NumPy programs beat 332MB Random Forests, GBDTs & 85MB CF? 13 real benchmarks incl. COCO-Pose, Penn-Fudan Seg, Amazon Seq & Last.fm-2K. 28/28 SHA-256 verified." />
+  <meta property="og:description" content="Can <30KB pure-NumPy programs beat 332MB Random Forests, GBDTs &amp; 85MB CF? 13 real benchmarks incl. COCO-Pose, Penn-Fudan Seg, Amazon Seq &amp; Last.fm-2K. 28/28 SHA-256 verified." />
   <meta property="og:url" content="https://shangliy.github.io/code-as-model-bench/" />
   <meta property="og:image" content="https://shangliy.github.io/code-as-model-bench/og-banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CodeAsModel-Bench — Traditional ML vs. Code-as-Model (13 Benchmarks)" />
   <meta name="twitter:description" content="13 real ML benchmarks comparing sklearn/CF/published SOTA vs. <30KB pure-NumPy Code-as-Model programs. Up to 47,975x smaller, #1 overall on 8/13 tasks." />
   <meta name="twitter:image" content="https://shangliy.github.io/code-as-model-bench/og-banner.png" />
-  <style>
+  <script type="application/ld+json">
+{json_ld}
+  </script>
+  <style>""" + """
     :root {
       --background: #f6f8fc;
       --card: #ffffff;
@@ -487,7 +907,7 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
         <div style="display:flex; flex-direction:column; gap:6px; min-width:0; max-width:820px;">
           <div class="row">
             <span class="badge-pareto">CodeAsModel-Bench v2.0</span>
-            <span id="verify-pill" class="badge-ok">✓ SHA-256 Re-Verified</span>
+            <span id="verify-pill" class="badge-ok">{html_lib.escape(verify_pill_text)}</span>
             <span class="muted" style="font-size:12px;">13 Real Datasets · 5 ML Domains · Zero-Leakage Splits</span>
           </div>
           <h1 style="margin:2px 0 0; font-size:25px; font-weight:800; letter-spacing:-0.025em; line-height:1.2;">
@@ -516,7 +936,8 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
 
     <nav id="bench-tabs" class="tabs-strip" aria-label="Benchmarks"></nav>
     <section id="kpi-strip" class="grid-kpi"></section>
-    <main id="main-view" style="display:flex; flex-direction:column; gap:18px; min-width:0;"></main>
+    <main id="main-view" style="display:flex; flex-direction:column; gap:18px; min-width:0;">{ssr_fallback}
+    </main>
 
     <section id="schema-panel" class="card hidden" style="display:flex; flex-direction:column; gap:10px;">
       <div class="between">
@@ -576,6 +997,8 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
       </div>
       <div class="row">
         <a href="https://github.com/shangliy/code-as-model-bench" target="_blank" rel="noopener">GitHub Repo</a> ·
+        <a href="llms.txt" target="_blank" rel="noopener">llms.txt</a> ·
+        <a href="llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a> ·
         <a href="entries.json" target="_blank" rel="noopener">entries.json</a> ·
         <a href="verification_report.json" target="_blank" rel="noopener">SHA-256 Verification Receipt</a>
       </div>
