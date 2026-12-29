@@ -1,8 +1,8 @@
 # CodeAsModel-Bench
 
-> Reproducible, zero-leakage benchmark comparing Traditional ML against standalone pure-NumPy/SciPy Code-as-Model programs across 13 real datasets and 5 ML domains (101 verified entries: 89 locally verified + 12 same-test-set online published references). All 28/28 standalone pure-NumPy/SciPy models are SHA-256 re-verified (max delta 0.000005); Code-as-Model wins #1 overall on 8/13 benchmarks at up to 47,975x smaller footprint.
+> Reproducible, zero-leakage benchmark comparing Traditional ML against standalone pure-NumPy/SciPy Code-as-Model programs across 13 real datasets and 5 ML domains (101 verified entries: 89 locally verified + 12 same-test-set online published references). All 28/28 standalone pure-NumPy/SciPy models are SHA-256 re-verified (max delta 0.000005); Code-as-Model ranks #1 against locally evaluated Traditional ML baselines on 8/13 benchmarks, with up to 15,177x smaller serialized artifact footprint (CIFAR-10 (RGB)).
 
-All sizes use binary byte units (`1 KB = 1,024 B`, `1 MB = 1,048,576 B`) matching the live leaderboard. Pure-Code models account for 26/37 (70%) of local Pareto-optimal entries. Online references are included only on benchmarks with identical official held-out test sets.
+Honest byte accounting: All sizes use binary units (`1 KB = 1,024 B`, `1 MB = 1,048,576 B`) and exclude Python/NumPy/SciPy runtime binaries. The 9 CV/Tabular/NLP/Sensor tasks are self-contained serialized inference artifacts (~72% of bytes are zlib+base85 4-bit quantized weights, trading slower CPU inference for tiny size). The 4 RecSys tasks (`ml-100k`, `ml-1m`, `amazon_seq`, `lastfm_social`) are unfitted `fit_scorer` algorithms (1.7-2.7 KB of source code) that materialize dense CF matrices in RAM at runtime rather than storing serialized weights. Pure-Code models account for 26/37 (70%) of local Pareto-optimal entries. Online published references are plotted only on the 5 benchmarks sharing the exact same official held-out test set.
 
 ## Key URLs & Machine-Readable Endpoints
 
@@ -10,43 +10,44 @@ All sizes use binary byte units (`1 KB = 1,024 B`, `1 MB = 1,048,576 B`) matchin
 - [Full Machine-Readable Corpus](https://shangliy.github.io/code-as-model-bench/llms-full.txt): Complete Markdown dump of all 13 split protocols, all 101 entries, and full 28/28 SHA-256 verification receipts.
 - [Benchmark Entries JSON](https://shangliy.github.io/code-as-model-bench/entries.json): Canonical structured JSON dataset (13 benchmarks, 101 entries, metrics, 95% CIs, byte footprints, and ref URLs).
 - [SHA-256 Verification Report JSON](https://shangliy.github.io/code-as-model-bench/verification_report.json): End-to-end held-out test re-execution receipts for all 28/28 standalone pure-NumPy/SciPy models.
-- [GitHub Repository](https://github.com/shangliy/code-as-model-bench): Full source code for all standalone models, traditional ML baselines, and synthesis blueprints.
+- [GitHub Repository](https://github.com/shangliy/code-as-model-bench): Full source code for all standalone models, zero-download `scripts/demo.py`, traditional ML baselines, and synthesis blueprints.
+- [Dataset Layout & Provenance (`docs/DATASETS.md`)](https://github.com/shangliy/code-as-model-bench/blob/main/docs/DATASETS.md): Expected directory tree, download URLs, and `coco_pose_mini.npz` preprocessing recipe.
 - [Citation Metadata (CITATION.cff)](https://github.com/shangliy/code-as-model-bench/blob/main/CITATION.cff): Machine-readable CFF 1.2.0 citation file.
 - [Benchmark Summary Chart](https://shangliy.github.io/code-as-model-bench/benchmark_summary_chart.png): Data-verified visual comparison across all 13 benchmarks.
 - [Sitemap XML](https://shangliy.github.io/code-as-model-bench/sitemap.xml): Public GitHub Pages asset index.
 
 ## 13-Benchmark Summary (Verified)
 
-| Benchmark | Domain | Metric | Best Traditional ML | Best Code-as-Model (Pure NumPy) | Metric Delta | Footprint Ratio | Winner | Top Online Ref (Same Test) |
-| :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
-| MNIST (28×28) | CV · Classification | Test Accuracy | MLP Neural Net (128 hidden, SGD/Adam) (97.88%, 1.56 MB) | Final Hybrid: Deskew HOG + Curvature-Spectral + RFF-2000 (98.56%, 14.3 KB) | +0.68 pp | 112x smaller | Code-as-Model #1 | MSR + UC Berkeley 4-Agent Search (Sep 2026) (99.41%, 1.91 KB) |
-| Fashion-MNIST | CV · Classification | Test Accuracy | HistGradientBoosting (GBDT) (89.16%, 4.24 MB) | Final Hybrid: No-Deskew HOG + Texture + Zero-Byte 5x5 Conv + RFF-2200 (88.38%, 15.3 KB) | -0.78 pp | 284x smaller | Trad ML (Code Pareto) | ResNet-18 (Fashion-MNIST Published Ref) (93.50%, 44.63 MB) |
-| CIFAR-10 (RGB) | CV · Classification | Test Accuracy | Random Forest (100 trees) (46.46%, 316.83 MB) | Final Hybrid: Opponent-Color HOG + Zero-Byte 6x6x3 Conv + RFF-2600 + TTA (64.99%, 21.4 KB) | +18.53 pp | 15,177x smaller | Code-as-Model #1 | cifar10-airbench94 (Keller Jordan, 2024 — Ref) (94.01%, 7.51 MB) |
-| COCO-Pose (17-KP) | CV · 2D Pose Detection | Test PCK@0.15 | Random Forest Regressor (60 trees, 34-Out) (75.93%, 9.51 MB) | Track A: Opponent-Pyramid + 6×6 HOG + L/R TTA (4-bit) (76.85%, 6.20 KB) | +0.92 pp | 1,571x smaller | Code-as-Model #1 | — |
-| Penn-Fudan Seg | CV · Semantic Segmentation | Test mIoU | MLP Neural Net (64 hidden, Pixel Patch) (0.6351, 29.1 KB) | Final Hybrid: Zero-Byte Conv + RFF-700 + 2-Stage Spatial Cascade + TTA (0.6697, 6.01 KB) | +0.0346 | 4.8x smaller | Code-as-Model #1 | — |
-| MovieLens-100K | RecSys · Chronological CF | Test NDCG@10 | Cosine Item-kNN (Classic CF) (0.1725, 10.79 MB) | Final Hybrid: Temporal-EASE^R + IUF + Content (0.1870, 2.71 KB) | +0.0144 | 4,078x smaller | Code-as-Model #1 | — |
-| MovieLens-1M | RecSys · Chronological CF | Test NDCG@10 | Cosine Item-kNN (Classic CF) (0.1327, 52.39 MB) | Track B (R2): Non-Starving Mild-IUF + Content (0.1339, 1.87 KB) | +0.0012 | 28,673x smaller | Code-as-Model #1 | — |
-| Amazon Music Seq | RecSys · Sequential Next-Item | Test NDCG@10 | 1st-Order Markov Chain (Classic Seq) (0.1332, 91.4 KB) | Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF (0.1592, 2.56 KB) | +0.0260 | 36x smaller | Code-as-Model #1 | — |
-| Last.fm-2K Social | RecSys · Social + Tag Graph | Test NDCG@10 | Cosine Item-kNN (Classic CF) (0.2553, 81.21 MB) | Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF (0.2587, 1.73 KB) | +0.0033 | 47,975x smaller | Code-as-Model #1 | — |
-| UCI Adult Census | Tabular Classification | Test ROC-AUC | HistGradientBoosting (GBDT) (0.9262, 339.2 KB) | Final Hybrid: TE + Log-Skew + Zero-Byte RFF-1400 (0.9069, 4.65 KB) | -0.0194 | 73x smaller | Trad ML (Code Pareto) | — |
-| California Housing | Tabular Regression | Test R² | HistGradientBoosting Regressor (GBDT) (0.8288, 703.8 KB) | Final Hybrid: Geo-Anchors + Multi-Scale Zero-Byte RFF-1800 (0.7981, 3.82 KB) | -0.0307 | 184x smaller | Trad ML (Code Pareto) | — |
-| AG News (127K NLP) | NLP Text Classification | Test Accuracy | LinearSVC (TF-IDF 1-2g) (92.43%, 4.10 MB) | Final Hybrid: Zero-Vocab 16K Word+Bigram Hash Ridge (4-bit) (89.59%, 22.8 KB) | -2.84 pp | 184x smaller | Trad ML (Code Pareto) | StarSpace (Wu et al., AAAI 2018, bigrams — Ref) (92.70%, 19.07 MB) |
-| UCI HAR Sensors | Time-Series / Sensors | Test Accuracy | Logistic Regression (L-BFGS) (95.59%, 13.9 KB) | Final Hybrid: L2-Norm Sensors + Zero-Byte RFF-1800 + Skip (92.77%, 5.78 KB) | -2.82 pp | 2.4x smaller | Trad ML (Code Pareto) | Multi-Scale Separable CNN-GRU (PMC 2022 — Ref) (96.71%, 1.72 MB) |
+| Benchmark | Domain | Metric | Best Traditional ML | Best Code-as-Model (Pure NumPy) | Metric Delta | Footprint Note | Local Winner | Top Online Ref (Same Test) |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
+| MNIST (28×28) | CV · Classification | Test Accuracy | MLP Neural Net (128 hidden, SGD/Adam) (97.88%, 1.56 MB) | Final Hybrid: Deskew HOG + Curvature-Spectral + RFF-2000 (98.56%, 14.3 KB) | +0.68 pp | 112x smaller (serialized) | Code-as-Model (Local #1) | MSR + UC Berkeley 4-Agent Search (Sep 2026) (99.41%, 1.91 KB) |
+| Fashion-MNIST | CV · Classification | Test Accuracy | HistGradientBoosting (GBDT) (89.16%, 4.24 MB) | Final Hybrid: No-Deskew HOG + Texture + Zero-Byte 5x5 Conv + RFF-2200 (88.38%, 15.3 KB) | -0.78 pp | 284x smaller (serialized) | Trad ML (Code Pareto) | ResNet-18 (Fashion-MNIST Published Ref) (93.50%, 44.63 MB) |
+| CIFAR-10 (RGB) | CV · Classification | Test Accuracy | Random Forest (100 trees) (46.46%, 316.83 MB) | Final Hybrid: Opponent-Color HOG + Zero-Byte 6x6x3 Conv + RFF-2600 + TTA (64.99%, 21.4 KB) | +18.53 pp | 15,177x smaller (serialized) | Code-as-Model (Local #1) | cifar10-airbench94 (Keller Jordan, 2024 — Ref) (94.01%, 7.51 MB) |
+| COCO-Pose (17-KP) | CV · Top-Down Crop Keypoints | Test PCK@0.15 | Random Forest Regressor (60 trees, 34-Out) (75.93%, 9.51 MB) | Track A: Opponent-Pyramid + 6×6 HOG + L/R TTA (4-bit) (76.85%, 6.20 KB) | +0.92 pp | 1,571x smaller (serialized) | Code-as-Model (Local #1) | — |
+| Penn-Fudan Seg | CV · Semantic Segmentation | Test mIoU | MLP Neural Net (64 hidden, Pixel Patch) (0.6351, 29.1 KB) | Final Hybrid: Zero-Byte Conv + RFF-700 + 2-Stage Spatial Cascade + TTA (0.6697, 6.01 KB) | +0.0346 | 4.8x smaller (serialized) | Code-as-Model (Local #1) | — |
+| MovieLens-100K | RecSys · Chronological CF | Test NDCG@10 | Cosine Item-kNN (Classic CF) (0.1725, 10.79 MB) | Final Hybrid: Temporal-EASE^R + IUF + Content (0.1870, 2.71 KB) | +0.0144 | runtime-fit code* (fits CF matrix in RAM) | Code-as-Model (Local #1) | — |
+| MovieLens-1M | RecSys · Chronological CF | Test NDCG@10 | Cosine Item-kNN (Classic CF) (0.1327, 52.39 MB) | Track B (R2): Non-Starving Mild-IUF + Content (0.1339, 1.87 KB) | +0.0012 | runtime-fit code* (fits CF matrix in RAM) | Code-as-Model (Local #1) | — |
+| Amazon Music Seq | RecSys · Sequential Next-Item | Test NDCG@10 | 1st-Order Markov Chain (Classic Seq) (0.1332, 91.4 KB) | Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF (0.1592, 2.56 KB) | +0.0260 | runtime-fit code* (fits CF matrix in RAM) | Code-as-Model (Local #1) | — |
+| Last.fm-2K Social | RecSys · Social + Tag Graph | Test NDCG@10 | Cosine Item-kNN (Classic CF) (0.2553, 81.21 MB) | Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF (0.2587, 1.73 KB) | +0.0033 | runtime-fit code* (fits CF matrix in RAM) | Code-as-Model (Local #1) | — |
+| UCI Adult Census | Tabular Classification | Test ROC-AUC | HistGradientBoosting (GBDT) (0.9262, 339.2 KB) | Final Hybrid: TE + Log-Skew + Zero-Byte RFF-1400 (0.9069, 4.65 KB) | -0.0194 | 73x smaller (serialized) | Trad ML (Code Pareto) | — |
+| California Housing | Tabular Regression | Test R² | HistGradientBoosting Regressor (GBDT) (0.8288, 703.8 KB) | Final Hybrid: Geo-Anchors + Multi-Scale Zero-Byte RFF-1800 (0.7981, 3.82 KB) | -0.0307 | 184x smaller (serialized) | Trad ML (Code Pareto) | — |
+| AG News (127K NLP) | NLP Text Classification | Test Accuracy | LinearSVC (TF-IDF 1-2g) (92.43%, 4.10 MB) | Final Hybrid: Zero-Vocab 16K Word+Bigram Hash Ridge (4-bit) (89.59%, 22.8 KB) | -2.84 pp | 184x smaller (serialized) | Trad ML (Code Pareto) | StarSpace (Wu et al., AAAI 2018, bigrams — Ref) (92.70%, 19.07 MB) |
+| UCI HAR Sensors | Time-Series / Sensors | Test Accuracy | Logistic Regression (L-BFGS) (95.59%, 13.9 KB) | Final Hybrid: L2-Norm Sensors + Zero-Byte RFF-1800 + Skip (92.77%, 5.78 KB) | -2.82 pp | 2.4x smaller (serialized) | Trad ML (Code Pareto) | Multi-Scale Separable CNN-GRU (PMC 2022 — Ref) (96.71%, 1.72 MB) |
 
-## Where Code-as-Model Wins vs. Traditional ML
+## Where Code-as-Model Wins vs. Local Traditional ML
 
-### Code-as-Model Wins #1 Overall (8/13 Benchmarks)
+### Code-as-Model Ranks #1 vs. Local Traditional ML (8/13 Benchmarks)
 
-- **MNIST (28×28) (CV · Classification)**: Final Hybrid: Deskew HOG + Curvature-Spectral + RFF-2000 achieves **98.56%** (14.3 KB) vs. MLP Neural Net (128 hidden, SGD/Adam) at 97.88% (1.56 MB) — **+0.68 pp** at **112x smaller** footprint.
-- **CIFAR-10 (RGB) (CV · Classification)**: Final Hybrid: Opponent-Color HOG + Zero-Byte 6x6x3 Conv + RFF-2600 + TTA achieves **64.99%** (21.4 KB) vs. Random Forest (100 trees) at 46.46% (316.83 MB) — **+18.53 pp** at **15,177x smaller** footprint.
-- **COCO-Pose (17-KP) (CV · 2D Pose Detection)**: Track A: Opponent-Pyramid + 6×6 HOG + L/R TTA (4-bit) achieves **76.85%** (6.20 KB) vs. Random Forest Regressor (60 trees, 34-Out) at 75.93% (9.51 MB) — **+0.92 pp** at **1,571x smaller** footprint.
-- **Penn-Fudan Seg (CV · Semantic Segmentation)**: Final Hybrid: Zero-Byte Conv + RFF-700 + 2-Stage Spatial Cascade + TTA achieves **0.6697** (6.01 KB) vs. MLP Neural Net (64 hidden, Pixel Patch) at 0.6351 (29.1 KB) — **+0.0346** at **4.8x smaller** footprint.
-- **MovieLens-100K (RecSys · Chronological CF)**: Final Hybrid: Temporal-EASE^R + IUF + Content achieves **0.1870** (2.71 KB) vs. Cosine Item-kNN (Classic CF) at 0.1725 (10.79 MB) — **+0.0144** at **4,078x smaller** footprint.
-- **MovieLens-1M (RecSys · Chronological CF)**: Track B (R2): Non-Starving Mild-IUF + Content achieves **0.1339** (1.87 KB) vs. Cosine Item-kNN (Classic CF) at 0.1327 (52.39 MB) — **+0.0012** at **28,673x smaller** footprint.
-- **Amazon Music Seq (RecSys · Sequential Next-Item)**: Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF achieves **0.1592** (2.56 KB) vs. 1st-Order Markov Chain (Classic Seq) at 0.1332 (91.4 KB) — **+0.0260** at **36x smaller** footprint.
-- **Last.fm-2K Social (RecSys · Social + Tag Graph)**: Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF achieves **0.2587** (1.73 KB) vs. Cosine Item-kNN (Classic CF) at 0.2553 (81.21 MB) — **+0.0033** at **47,975x smaller** footprint.
+- **MNIST (28×28) (CV · Classification)**: Final Hybrid: Deskew HOG + Curvature-Spectral + RFF-2000 achieves **98.56%** (14.3 KB) vs. MLP Neural Net (128 hidden, SGD/Adam) at 97.88% (1.56 MB) — **+0.68 pp**, at **112x smaller** serialized artifact footprint.
+- **CIFAR-10 (RGB) (CV · Classification)**: Final Hybrid: Opponent-Color HOG + Zero-Byte 6x6x3 Conv + RFF-2600 + TTA achieves **64.99%** (21.4 KB) vs. Random Forest (100 trees) at 46.46% (316.83 MB) — **+18.53 pp**, at **15,177x smaller** serialized artifact footprint.
+- **COCO-Pose (17-KP) (CV · Top-Down Crop Keypoints)**: Track A: Opponent-Pyramid + 6×6 HOG + L/R TTA (4-bit) achieves **76.85%** (6.20 KB) vs. Random Forest Regressor (60 trees, 34-Out) at 75.93% (9.51 MB) — **+0.92 pp**, at **1,571x smaller** serialized artifact footprint.
+- **Penn-Fudan Seg (CV · Semantic Segmentation)**: Final Hybrid: Zero-Byte Conv + RFF-700 + 2-Stage Spatial Cascade + TTA achieves **0.6697** (6.01 KB) vs. MLP Neural Net (64 hidden, Pixel Patch) at 0.6351 (29.1 KB) — **+0.0346**, at **4.8x smaller** serialized artifact footprint.
+- **MovieLens-100K (RecSys · Chronological CF)**: Final Hybrid: Temporal-EASE^R + IUF + Content achieves **0.1870** (2.71 KB) vs. Cosine Item-kNN (Classic CF) at 0.1725 (10.79 MB) — **+0.0144**, using 2.71 KB unfitted source code (fits matrices in RAM at runtime vs. 10.79 MB materialized CF baseline).
+- **MovieLens-1M (RecSys · Chronological CF)**: Track B (R2): Non-Starving Mild-IUF + Content achieves **0.1339** (1.87 KB) vs. Cosine Item-kNN (Classic CF) at 0.1327 (52.39 MB) — **+0.0012**, using 1.87 KB unfitted source code (fits matrices in RAM at runtime vs. 52.39 MB materialized CF baseline).
+- **Amazon Music Seq (RecSys · Sequential Next-Item)**: Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF achieves **0.1592** (2.56 KB) vs. 1st-Order Markov Chain (Classic Seq) at 0.1332 (91.4 KB) — **+0.0260**, using 2.56 KB unfitted source code (fits matrices in RAM at runtime vs. 91.4 KB materialized CF baseline).
+- **Last.fm-2K Social (RecSys · Social + Tag Graph)**: Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF achieves **0.2587** (1.73 KB) vs. Cosine Item-kNN (Classic CF) at 0.2553 (81.21 MB) — **+0.0033**, using 1.73 KB unfitted source code (fits matrices in RAM at runtime vs. 81.21 MB materialized CF baseline).
 
-### Traditional ML Leads Metric / Code-as-Model Holds Ultra-Compact Pareto Frontier (5/13 Benchmarks)
+### Traditional ML Leads Metric / Code-as-Model Holds Compact Pareto Frontier (5/13 Benchmarks)
 
 - **Fashion-MNIST (CV · Classification)**: HistGradientBoosting (GBDT) leads at **89.16%** (4.24 MB) vs. Final Hybrid: No-Deskew HOG + Texture + Zero-Byte 5x5 Conv + RFF-2200 at 88.38% (15.3 KB) — -0.78 pp while Code-as-Model is **284x smaller**.
 - **UCI Adult Census (Tabular Classification)**: HistGradientBoosting (GBDT) leads at **0.9262** (339.2 KB) vs. Final Hybrid: TE + Log-Skew + Zero-Byte RFF-1400 at 0.9069 (4.65 KB) — -0.0194 while Code-as-Model is **73x smaller**.
@@ -56,7 +57,7 @@ All sizes use binary byte units (`1 KB = 1,024 B`, `1 MB = 1,048,576 B`) matchin
 
 ## Standalone Pure-NumPy Models
 
-All 28 standalone pure-NumPy/SciPy `.py` files (AST-verified zero PyTorch/TensorFlow/scikit-learn/XGBoost imports; 25 exact on-disk byte counts and 3 core-slice golf entries with full disk bytes disclosed):
+All 28 standalone pure-NumPy/SciPy `.py` files (AST-verified zero PyTorch/TensorFlow/scikit-learn/XGBoost imports; 25 exact on-disk byte counts and 3 core-slice golf entries with full disk bytes disclosed; all 8 local winners use exact file bytes):
 
 - [MNIST (28×28) — Track A: Curvature-Spectral 4-bit Nibble](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/candidate_a_spectral.py): Test Accuracy `91.36%`, size `654 B core (654 B) / 2.04 KB file (2,090 B)`, SHA-256 `55d3f2039dfaba2b`, status `PASS`.
 - [MNIST (28×28) — Track B: Deskewed Micro-HOG + Zero-Byte RFF-800](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/candidate_b_compact_ml.py): Test Accuracy `97.77%`, size `11.0 KB (11,261 B exact)`, SHA-256 `abce8621c77d29fd`, status `PASS`.
@@ -90,8 +91,9 @@ All 28 standalone pure-NumPy/SciPy `.py` files (AST-verified zero PyTorch/Tensor
 ## Citation & Verification
 
 - [Verification Report (`docs/verification_report.json`)](https://shangliy.github.io/code-as-model-bench/verification_report.json): Verified `2026-12-29`, `28/28` PASS, `0` failed, `max_abs_delta = 0.000005`, elapsed `122.07s`.
+- [Zero-Download Live Demo (`scripts/demo.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/demo.py): Runs 3 standalone pure-NumPy models (AG News, MNIST, California Housing) locally in <100 ms with zero dataset downloads.
 - [End-to-End Verification Runner (`scripts/verify_all_results.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/verify_all_results.py): Re-executes all 28 standalone models against real held-out splits.
-- [Repository & AST Integrity Validator (`scripts/validate_repo.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/validate_repo.py): Verifies zero forbidden ML/DL imports across all 28 standalone files and schema integrity across all 101 entries.
+- [Repository & AST Integrity Validator (`scripts/validate_repo.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/validate_repo.py): Verifies zero forbidden ML/DL imports, path hygiene, and schema integrity across all 101 entries.
 - [MIT License](https://github.com/shangliy/code-as-model-bench/blob/main/LICENSE) and [CITATION.cff](https://github.com/shangliy/code-as-model-bench/blob/main/CITATION.cff): Open-source benchmark suite (released `2026-12-29`).
 - Byte accounting transparency: 25/28 standalone models report exact on-disk `.py` bytes; 3/28 Track A golf entries report core slice bytes with full file bytes disclosed (`mnist_code_track_a` (654 B core / 2,090 B file), `ml100k_code_track_a` (160 B core / 1,440 B file), `ml1m_code_track_a` (142 B core / 1,299 B file)).
 

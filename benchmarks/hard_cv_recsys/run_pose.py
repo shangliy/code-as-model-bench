@@ -24,9 +24,11 @@ from sklearn.linear_model import Ridge
 from sklearn.neural_network import MLPRegressor
 from sklearn.preprocessing import StandardScaler
 
-DATA_PATH = Path("/home/antigravity/ml-code-studio/data/coco_pose_mini.npz")
-OUT_DIR = Path("/home/antigravity/ml-code-studio/hard_benchmarks")
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+import os
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DATA_PATH = Path(os.environ.get("CODEASMODEL_DATA_DIR", str(REPO_ROOT / "data"))) / "coco_pose_mini.npz"
+OUT_DIR = Path(__file__).resolve().parent / "out"
 
 # COCO-17 left-right symmetric joint swap indices
 LR_SWAP = np.array([0, 2, 1, 4, 3, 6, 5, 8, 7, 10, 9, 12, 11, 14, 13, 16, 15], dtype=np.int64)
@@ -213,6 +215,7 @@ def verify_ast_and_load(py_path: Path):
 
 
 def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     d = np.load(DATA_PATH)
     X = d["images"].astype(np.float32) / 255.0  # (N, 48, 48, 3)
     K = d["keypoints"].astype(np.float32)       # (N, 17, 2)

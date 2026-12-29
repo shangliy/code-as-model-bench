@@ -13,6 +13,7 @@ and writes:
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Any
@@ -134,8 +135,8 @@ def compute_stats(
     bench_summaries: list[dict[str, Any]] = []
     code_wins: list[dict[str, Any]] = []
     trad_leads: list[dict[str, Any]] = []
-    max_ratio = 0.0
-    max_ratio_bench = ""
+    max_ser_ratio = 0.0
+    max_ser_bench = ""
 
     for b in benchmarks:
         bid = b["id"]
@@ -159,10 +160,11 @@ def compute_stats(
         diff = best_c["primary_metric"] - best_t["primary_metric"]
         ratio = best_t["size_bytes"] / max(best_c["size_bytes"], 1)
         is_code_win = best_c["primary_metric"] >= best_t["primary_metric"]
+        is_recsys = b.get("domain_group") == "recsys"
 
-        if ratio > max_ratio:
-            max_ratio = ratio
-            max_ratio_bench = b["name"]
+        if not is_recsys and ratio > max_ser_ratio:
+            max_ser_ratio = ratio
+            max_ser_bench = b["name"]
 
         summary = {
             "benchmark": b,
@@ -174,6 +176,7 @@ def compute_stats(
             "local_trad": b_trad,
             "diff": diff,
             "ratio": ratio,
+            "is_recsys": is_recsys,
             "is_code_win": is_code_win,
         }
         bench_summaries.append(summary)
@@ -200,13 +203,19 @@ def compute_stats(
         "bench_summaries": bench_summaries,
         "code_wins": code_wins,
         "trad_leads": trad_leads,
-        "max_ratio": max_ratio,
-        "max_ratio_bench": max_ratio_bench,
+        "max_ser_ratio": max_ser_ratio,
+        "max_ser_bench": max_ser_bench,
         "ver_data": ver_data,
         "ver_models": ver_models,
         "exact_file_models": exact_file_models,
         "core_slice_models": core_slice_models,
     }
+
+
+def _footprint_cell(s: dict[str, Any]) -> str:
+    if s["is_recsys"]:
+        return "runtime-fit code* (fits CF matrix in RAM)"
+    return f"{fmt_ratio(s['ratio'])} smaller (serialized)"
 
 
 def build_llms_txt(stats: dict[str, Any]) -> str:
@@ -222,7 +231,7 @@ def build_llms_txt(stats: dict[str, Any]) -> str:
     passed = ver["passed"]
     total_standalone = ver["total_standalone_models"]
     max_delta_str = fmt_max_delta(ver["max_abs_delta"])
-    max_ratio_str = fmt_ratio(stats["max_ratio"])
+    max_ser_str = fmt_ratio(stats["max_ser_ratio"])
     repo_url = stats["repo_url"]
     gh_blob = stats["gh_blob_base"]
 
@@ -242,15 +251,21 @@ def build_llms_txt(stats: dict[str, Any]) -> str:
             f"{n_domains} ML domains ({n_entries} verified entries: {n_local} locally verified + "
             f"{n_online} same-test-set online published references). All {passed}/{total_standalone} "
             f"standalone pure-NumPy/SciPy models are SHA-256 re-verified (max delta {max_delta_str}); "
-            f"Code-as-Model wins #1 overall on {n_wins}/{n_benches} benchmarks at up to "
-            f"{max_ratio_str} smaller footprint."
+            f"Code-as-Model ranks #1 against locally evaluated Traditional ML baselines on "
+            f"{n_wins}/{n_benches} benchmarks, with up to {max_ser_str} smaller serialized artifact "
+            f"footprint ({stats['max_ser_bench']})."
         ),
         "",
         (
-            f"All sizes use binary byte units (`1 KB = 1,024 B`, `1 MB = 1,048,576 B`) matching "
-            f"the live leaderboard. Pure-Code models account for {pareto_code_n}/{pareto_local_n} "
-            f"({pareto_pct}%) of local Pareto-optimal entries. Online references are included only "
-            f"on benchmarks with identical official held-out test sets."
+            f"Honest byte accounting: All sizes use binary units (`1 KB = 1,024 B`, `1 MB = 1,048,576 B`) "
+            f"and exclude Python/NumPy/SciPy runtime binaries. The 9 CV/Tabular/NLP/Sensor tasks are "
+            f"self-contained serialized inference artifacts (~72% of bytes are zlib+base85 4-bit quantized "
+            f"weights, trading slower CPU inference for tiny size). The 4 RecSys tasks (`ml-100k`, `ml-1m`, "
+            f"`amazon_seq`, `lastfm_social`) are unfitted `fit_scorer` algorithms (1.7-2.7 KB of source code) "
+            f"that materialize dense CF matrices in RAM at runtime rather than storing serialized weights. "
+            f"Pure-Code models account for {pareto_code_n}/{pareto_local_n} ({pareto_pct}%) of local "
+            f"Pareto-optimal entries. Online published references are plotted only on the 5 benchmarks "
+            f"sharing the exact same official held-out test set."
         ),
         "",
         "## Key URLs & Machine-Readable Endpoints",
@@ -259,15 +274,16 @@ def build_llms_txt(stats: dict[str, Any]) -> str:
         f"- [Full Machine-Readable Corpus]({PAGES_BASE}/llms-full.txt): Complete Markdown dump of all {n_benches} split protocols, all {n_entries} entries, and full {passed}/{total_standalone} SHA-256 verification receipts.",
         f"- [Benchmark Entries JSON]({PAGES_BASE}/entries.json): Canonical structured JSON dataset ({n_benches} benchmarks, {n_entries} entries, metrics, 95% CIs, byte footprints, and ref URLs).",
         f"- [SHA-256 Verification Report JSON]({PAGES_BASE}/verification_report.json): End-to-end held-out test re-execution receipts for all {passed}/{total_standalone} standalone pure-NumPy/SciPy models.",
-        f"- [GitHub Repository]({repo_url}): Full source code for all standalone models, traditional ML baselines, and synthesis blueprints.",
+        f"- [GitHub Repository]({repo_url}): Full source code for all standalone models, zero-download `scripts/demo.py`, traditional ML baselines, and synthesis blueprints.",
+        f"- [Dataset Layout & Provenance (`docs/DATASETS.md`)]({gh_blob}/docs/DATASETS.md): Expected directory tree, download URLs, and `coco_pose_mini.npz` preprocessing recipe.",
         f"- [Citation Metadata (CITATION.cff)]({gh_blob}/CITATION.cff): Machine-readable CFF 1.2.0 citation file.",
         f"- [Benchmark Summary Chart]({PAGES_BASE}/benchmark_summary_chart.png): Data-verified visual comparison across all {n_benches} benchmarks.",
         f"- [Sitemap XML]({PAGES_BASE}/sitemap.xml): Public GitHub Pages asset index.",
         "",
         f"## {n_benches}-Benchmark Summary (Verified)",
         "",
-        "| Benchmark | Domain | Metric | Best Traditional ML | Best Code-as-Model (Pure NumPy) | Metric Delta | Footprint Ratio | Winner | Top Online Ref (Same Test) |",
-        "| :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |",
+        "| Benchmark | Domain | Metric | Best Traditional ML | Best Code-as-Model (Pure NumPy) | Metric Delta | Footprint Note | Local Winner | Top Online Ref (Same Test) |",
+        "| :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- |",
     ]
 
     for s in stats["bench_summaries"]:
@@ -279,8 +295,8 @@ def build_llms_txt(stats: dict[str, Any]) -> str:
         trad_cell = f"{md_escape(bt['name'])} ({fmt_metric(bt['primary_metric'], mf)}, {fmt_bytes(bt['size_bytes'])})"
         code_cell = f"{md_escape(bc['name'])} ({fmt_metric(bc['primary_metric'], mf)}, {fmt_bytes(bc['size_bytes'])})"
         delta_cell = fmt_delta(s["diff"], mf)
-        ratio_cell = f"{fmt_ratio(s['ratio'])} smaller"
-        winner_cell = "Code-as-Model #1" if s["is_code_win"] else "Trad ML (Code Pareto)"
+        ratio_cell = _footprint_cell(s)
+        winner_cell = "Code-as-Model (Local #1)" if s["is_code_win"] else "Trad ML (Code Pareto)"
         online_cell = (
             f"{md_escape(bo['name'])} ({fmt_metric(bo['primary_metric'], mf)}, {fmt_bytes(bo['size_bytes'])})"
             if bo
@@ -293,9 +309,9 @@ def build_llms_txt(stats: dict[str, Any]) -> str:
 
     lines.extend([
         "",
-        "## Where Code-as-Model Wins vs. Traditional ML",
+        "## Where Code-as-Model Wins vs. Local Traditional ML",
         "",
-        f"### Code-as-Model Wins #1 Overall ({n_wins}/{n_benches} Benchmarks)",
+        f"### Code-as-Model Ranks #1 vs. Local Traditional ML ({n_wins}/{n_benches} Benchmarks)",
         "",
     ])
     for s in stats["code_wins"]:
@@ -303,16 +319,20 @@ def build_llms_txt(stats: dict[str, Any]) -> str:
         mf = b["metric_format"]
         bc = s["best_code"]
         bt = s["best_trad"]
+        if s["is_recsys"]:
+            sz_clause = f"using {fmt_bytes(bc['size_bytes'])} unfitted source code (fits matrices in RAM at runtime vs. {fmt_bytes(bt['size_bytes'])} materialized CF baseline)"
+        else:
+            sz_clause = f"at **{fmt_ratio(s['ratio'])} smaller** serialized artifact footprint"
         lines.append(
             f"- **{b['name']} ({b['domain_label']})**: {bc['name']} achieves "
             f"**{fmt_metric(bc['primary_metric'], mf)}** ({fmt_bytes(bc['size_bytes'])}) vs. "
             f"{bt['name']} at {fmt_metric(bt['primary_metric'], mf)} ({fmt_bytes(bt['size_bytes'])}) — "
-            f"**{fmt_delta(s['diff'], mf)}** at **{fmt_ratio(s['ratio'])} smaller** footprint."
+            f"**{fmt_delta(s['diff'], mf)}**, {sz_clause}."
         )
 
     lines.extend([
         "",
-        f"### Traditional ML Leads Metric / Code-as-Model Holds Ultra-Compact Pareto Frontier ({n_trad_leads}/{n_benches} Benchmarks)",
+        f"### Traditional ML Leads Metric / Code-as-Model Holds Compact Pareto Frontier ({n_trad_leads}/{n_benches} Benchmarks)",
         "",
     ])
     for s in stats["trad_leads"]:
@@ -335,7 +355,7 @@ def build_llms_txt(stats: dict[str, Any]) -> str:
             f"All {total_standalone} standalone pure-NumPy/SciPy `.py` files (AST-verified zero "
             f"PyTorch/TensorFlow/scikit-learn/XGBoost imports; {len(stats['exact_file_models'])} "
             f"exact on-disk byte counts and {len(stats['core_slice_models'])} core-slice golf entries "
-            f"with full disk bytes disclosed):"
+            f"with full disk bytes disclosed; all {n_wins} local winners use exact file bytes):"
         ),
         "",
     ])
@@ -370,8 +390,9 @@ def build_llms_txt(stats: dict[str, Any]) -> str:
         "## Citation & Verification",
         "",
         f"- [Verification Report (`docs/verification_report.json`)]({PAGES_BASE}/verification_report.json): Verified `{ver['verified_at']}`, `{passed}/{total_standalone}` PASS, `{ver['failed']}` failed, `max_abs_delta = {max_delta_str}`, elapsed `{ver['elapsed_seconds']}s`.",
+        f"- [Zero-Download Live Demo (`scripts/demo.py`)]({gh_blob}/scripts/demo.py): Runs 3 standalone pure-NumPy models (AG News, MNIST, California Housing) locally in <100 ms with zero dataset downloads.",
         f"- [End-to-End Verification Runner (`scripts/verify_all_results.py`)]({gh_blob}/scripts/verify_all_results.py): Re-executes all {total_standalone} standalone models against real held-out splits.",
-        f"- [Repository & AST Integrity Validator (`scripts/validate_repo.py`)]({gh_blob}/scripts/validate_repo.py): Verifies zero forbidden ML/DL imports across all {total_standalone} standalone files and schema integrity across all {n_entries} entries.",
+        f"- [Repository & AST Integrity Validator (`scripts/validate_repo.py`)]({gh_blob}/scripts/validate_repo.py): Verifies zero forbidden ML/DL imports, path hygiene, and schema integrity across all {n_entries} entries.",
         f"- [MIT License]({gh_blob}/LICENSE) and [CITATION.cff]({gh_blob}/CITATION.cff): Open-source benchmark suite (released `{stats['generated_at']}`).",
         f"- Byte accounting transparency: {len(stats['exact_file_models'])}/{total_standalone} standalone models report exact on-disk `.py` bytes; {len(stats['core_slice_models'])}/{total_standalone} Track A golf entries report core slice bytes with full file bytes disclosed ({core_notes}).",
         "",
@@ -400,7 +421,7 @@ def build_llms_full_txt(stats: dict[str, Any]) -> str:
     passed = ver["passed"]
     total_standalone = ver["total_standalone_models"]
     max_delta_str = fmt_max_delta(ver["max_abs_delta"])
-    max_ratio_str = fmt_ratio(stats["max_ratio"])
+    max_ser_str = fmt_ratio(stats["max_ser_ratio"])
     repo_url = stats["repo_url"]
     gh_blob = stats["gh_blob_base"]
 
@@ -417,9 +438,9 @@ def build_llms_full_txt(stats: dict[str, Any]) -> str:
             f"{n_domains} ML domains ({', '.join(stats['domain_groups'])}), {n_entries} verified "
             f"entries ({n_local} local + {n_online} online published references), all "
             f"{passed}/{total_standalone} SHA-256 re-verified standalone pure-NumPy/SciPy models "
-            f"(max delta {max_delta_str}), with Code-as-Model winning #1 overall on "
-            f"{n_wins}/{n_benches} benchmarks at up to {max_ratio_str} smaller footprint "
-            f"({stats['max_ratio_bench']})."
+            f"(max delta {max_delta_str}), with Code-as-Model ranking #1 against locally evaluated "
+            f"Traditional ML baselines on {n_wins}/{n_benches} benchmarks and up to {max_ser_str} "
+            f"smaller serialized inference artifact footprint ({stats['max_ser_bench']})."
         ),
         "",
         "## Dataset & Verification Metadata",
@@ -430,14 +451,15 @@ def build_llms_full_txt(stats: dict[str, Any]) -> str:
         f"- **Canonical JSON**: {PAGES_BASE}/entries.json",
         f"- **Verification Report JSON**: {PAGES_BASE}/verification_report.json",
         f"- **GitHub Repository**: {repo_url}",
-        f"- **Byte Unit Convention**: Binary `1 KB = 1,024 B`, `1 MB = 1,048,576 B` (matching `docs/index.html`)",
+        f"- **Byte Unit Convention**: Binary `1 KB = 1,024 B`, `1 MB = 1,048,576 B` (excludes Python/NumPy/SciPy runtime)",
+        f"- **Serialized vs. Runtime-Fit Regimes**: 9 CV/Tabular/NLP/Sensor benchmarks embed 4-bit zlib+base85 weights (~72% of file bytes, peak {max_ser_str} smaller on {stats['max_ser_bench']}); 4 RecSys benchmarks (`ml-100k`, `ml-1m`, `amazon_seq`, `lastfm_social`) are unfitted `fit_scorer` algorithms (1.7-2.7 KB source code) that materialize matrices in RAM at runtime.",
         f"- **Entry Breakdown**: `{n_entries}` total = `{len(stats['ver_models'])}` standalone Code-as-Model + `{n_local - len(stats['ver_models'])}` local Traditional ML + `{n_online}` same-test-set Online Published References",
         f"- **Local Pareto Frontier Share**: `{pareto_code_n}/{pareto_local_n}` ({pareto_pct}%) non-dominated local entries are Code-as-Model",
         "",
         f"## Global {n_benches}-Benchmark Summary",
         "",
-        "| # | Benchmark | ID | Domain | Primary Metric | Best Traditional ML | Best Code-as-Model | Metric Delta | Footprint Ratio | Winner | Online Refs |",
-        "| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :---: |",
+        "| # | Benchmark | ID | Domain | Primary Metric | Best Traditional ML | Best Code-as-Model | Metric Delta | Footprint Note | Local Winner | Online Refs |",
+        "| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :---: |",
     ]
 
     for idx, s in enumerate(stats["bench_summaries"], start=1):
@@ -445,13 +467,13 @@ def build_llms_full_txt(stats: dict[str, Any]) -> str:
         mf = b["metric_format"]
         bc = s["best_code"]
         bt = s["best_trad"]
-        winner = "Code-as-Model #1" if s["is_code_win"] else "Trad ML (Code Pareto)"
+        winner = "Code-as-Model (Local #1)" if s["is_code_win"] else "Trad ML (Code Pareto)"
         lines.append(
             f"| {idx} | {md_escape(b['name'])} | `{b['id']}` | {md_escape(b['domain_label'])} "
             f"| {md_escape(b['primary_label'])} "
             f"| {md_escape(bt['name'])} ({fmt_metric(bt['primary_metric'], mf)}, {fmt_bytes(bt['size_bytes'])}) "
             f"| {md_escape(bc['name'])} ({fmt_metric(bc['primary_metric'], mf)}, {fmt_bytes(bc['size_bytes'])}) "
-            f"| {fmt_delta(s['diff'], mf)} | {fmt_ratio(s['ratio'])} smaller | {winner} | {len(s['online_all'])} |"
+            f"| {fmt_delta(s['diff'], mf)} | {_footprint_cell(s)} | {winner} | {len(s['online_all'])} |"
         )
 
     lines.extend([
@@ -559,7 +581,6 @@ def build_llms_full_txt(stats: dict[str, Any]) -> str:
             )
         lines.append("")
 
-    # Consolidated Online Published Refs index
     lines.extend([
         f"## All {n_online} Online Published References (Consolidated Index)",
         "",
@@ -577,10 +598,9 @@ def build_llms_full_txt(stats: dict[str, Any]) -> str:
             f"| [{ref_url}]({ref_url}) |"
         )
 
-    # Full verification report section
     lines.extend([
         "",
-        f"## End-to-End Verification Report (`docs/verification_report.json`)",
+        "## End-to-End Verification Report (`docs/verification_report.json`)",
         "",
         f"- **Verified At**: `{ver['verified_at']}`",
         f"- **Total Standalone Models**: `{total_standalone}`",
@@ -651,6 +671,10 @@ def build_sitemap_xml(lastmod: str) -> str:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(
+        description="Generate llms.txt, docs/llms.txt, docs/llms-full.txt, docs/robots.txt, and docs/sitemap.xml from verified JSON."
+    )
+    ap.parse_args()
     entries_data = json.loads(ENTRIES_JSON.read_text(encoding="utf-8"))
     ver_data = json.loads(VERIFICATION_JSON.read_text(encoding="utf-8"))
     stats = compute_stats(entries_data, ver_data)

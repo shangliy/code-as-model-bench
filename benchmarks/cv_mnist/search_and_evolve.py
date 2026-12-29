@@ -20,7 +20,7 @@ import numpy as np
 
 from eval_gate import load_mnist_splits
 
-OUT_DIR = Path("/home/antigravity/ml-code-studio/cv_task")
+OUT_DIR = Path(__file__).resolve().parent
 
 
 # ---------------------------------------------------------------------------

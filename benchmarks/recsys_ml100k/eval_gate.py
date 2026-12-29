@@ -20,23 +20,37 @@ import ast
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
+import sys
 import time
 from typing import Any
 
 import numpy as np
 
-DATA_DIR = Path("/home/antigravity/ml-code-studio/data/ml-100k")
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 FORBIDDEN_IMPORTS = frozenset({
     "torch", "tensorflow", "keras", "sklearn", "implicit", "lightfm", "surprise",
     "recbole", "cornac", "urllib", "requests", "http", "socket", "subprocess", "os", "pathlib",
 })
 
 
-def load_ml100k_chronological() -> dict[str, Any]:
+def resolve_data_dir(data_dir: Path | None = None) -> Path:
+    if data_dir is not None:
+        return Path(data_dir)
+    env_dir = os.environ.get("CODEASMODEL_DATA_DIR")
+    return Path(env_dir) if env_dir else REPO_ROOT / "data"
+
+
+def load_ml100k_chronological(data_dir: Path | None = None) -> dict[str, Any]:
     """Load MovieLens-100K and build a zero-leakage per-user chronological 70/10/20 split."""
+    ml_dir = resolve_data_dir(data_dir) / "ml-100k"
+    if not (ml_dir / "u.data").is_file():
+        raise FileNotFoundError(
+            f"MovieLens-100K dataset not found under {ml_dir}. Pass --data-dir <dir> or set CODEASMODEL_DATA_DIR (see docs/DATASETS.md)."
+        )
     raw_u: list[tuple[int, int, float, int]] = []
-    with (DATA_DIR / "u.data").open("r", encoding="utf-8") as f:
+    with (ml_dir / "u.data").open("r", encoding="utf-8") as f:
         for line in f:
             parts = line.strip().split("\t")
             if len(parts) == 4:
@@ -48,7 +62,7 @@ def load_ml100k_chronological() -> dict[str, Any]:
     # Load item genre vectors (19 binary genres) + release year normalized
     item_genres = np.zeros((n_items, 19), dtype=np.float32)
     item_years = np.full((n_items,), 1995.0, dtype=np.float32)
-    with (DATA_DIR / "u.item").open("r", encoding="latin-1") as f:
+    with (ml_dir / "u.item").open("r", encoding="latin-1") as f:
         for line in f:
             parts = line.strip().split("|")
             if len(parts) >= 24:
@@ -209,10 +223,12 @@ def load_candidate_module(path: Path):
     return mod
 
 
-def evaluate_candidate(candidate_path: Path, *, min_ndcg10: float = 0.14) -> dict[str, Any]:
+def evaluate_candidate(candidate_path: Path, *, min_ndcg10: float = 0.14, data_dir: Path | None = None) -> dict[str, Any]:
+    if not candidate_path.is_file():
+        raise FileNotFoundError(f"Candidate file not found: {candidate_path}")
     src = candidate_path.read_text(encoding="utf-8")
     audit_issues = ast_audit(src)
-    data = load_ml100k_chronological()
+    data = load_ml100k_chronological(data_dir=data_dir)
     mod = load_candidate_module(candidate_path)
     if not hasattr(mod, "fit_and_score"):
         raise AttributeError(f"{candidate_path} must define `fit_and_score(train_rows, n_users, n_items, item_genres, item_year_norm) -> np.ndarray`")
@@ -284,11 +300,16 @@ def evaluate_candidate(candidate_path: Path, *, min_ndcg10: float = 0.14) -> dic
 def main() -> int:
     ap = argparse.ArgumentParser(description="Deterministic MovieLens-100K RecSys Code-as-Model Eval Gate")
     ap.add_argument("--candidate", type=Path, required=True)
+    ap.add_argument("--data-dir", type=Path, default=None, help="Root dataset directory (default: $CODEASMODEL_DATA_DIR or ./data)")
     ap.add_argument("--output", type=Path, default=None)
     ap.add_argument("--min-ndcg10", type=float, default=0.14)
     args = ap.parse_args()
 
-    report = evaluate_candidate(args.candidate, min_ndcg10=args.min_ndcg10)
+    try:
+        report = evaluate_candidate(args.candidate, min_ndcg10=args.min_ndcg10, data_dir=args.data_dir)
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     out_text = json.dumps(report, indent=2, ensure_ascii=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -25,7 +25,7 @@ from scipy import sparse
 from eval_gate import load_ml1m_chronological, rank_metrics_batched
 from synthesize_ml1m import build_sparse_temporal
 
-OUT_DIR = Path("/home/antigravity/ml-code-studio/recsys_ml1m_task")
+OUT_DIR = Path(__file__).resolve().parent
 
 
 def main() -> None:

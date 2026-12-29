@@ -15,15 +15,17 @@ import ast
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import re
+import sys
 import time
 from typing import Any
 
 import numpy as np
 from scipy import sparse
 
-DATA_DIR = Path("/home/antigravity/ml-code-studio/data/ml-1m")
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 FORBIDDEN_IMPORTS = frozenset({
     "torch", "tensorflow", "keras", "sklearn", "implicit", "lightfm", "surprise",
     "recbole", "cornac", "urllib", "requests", "http", "socket", "subprocess", "os", "pathlib",
@@ -31,11 +33,23 @@ FORBIDDEN_IMPORTS = frozenset({
 _YEAR_RE = re.compile(r"\((\d{4})\)\s*$")
 
 
-def load_ml1m_chronological() -> dict[str, Any]:
+def resolve_data_dir(data_dir: Path | None = None) -> Path:
+    if data_dir is not None:
+        return Path(data_dir)
+    env_dir = os.environ.get("CODEASMODEL_DATA_DIR")
+    return Path(env_dir) if env_dir else REPO_ROOT / "data"
+
+
+def load_ml1m_chronological(data_dir: Path | None = None) -> dict[str, Any]:
+    ml_dir = resolve_data_dir(data_dir) / "ml-1m"
+    if not (ml_dir / "ratings.dat").is_file():
+        raise FileNotFoundError(
+            f"MovieLens-1M dataset not found under {ml_dir}. Pass --data-dir <dir> or set CODEASMODEL_DATA_DIR (see docs/DATASETS.md)."
+        )
     raw_u: list[tuple[int, int, float, int]] = []
     user_ids: set[int] = set()
     item_ids: set[int] = set()
-    with (DATA_DIR / "ratings.dat").open("r", encoding="latin-1") as f:
+    with (ml_dir / "ratings.dat").open("r", encoding="latin-1") as f:
         for line in f:
             parts = line.strip().split("::")
             if len(parts) == 4:
@@ -51,7 +65,7 @@ def load_ml1m_chronological() -> dict[str, Any]:
     # Parse genres & release year from movies.dat
     all_genres: set[str] = set()
     movie_meta: dict[int, tuple[list[str], float]] = {}
-    with (DATA_DIR / "movies.dat").open("r", encoding="latin-1") as f:
+    with (ml_dir / "movies.dat").open("r", encoding="latin-1") as f:
         for line in f:
             parts = line.strip().split("::")
             if len(parts) >= 3:
@@ -213,10 +227,12 @@ def rank_metrics_batched(
     }
 
 
-def evaluate_candidate(candidate_path: Path, *, min_ndcg10: float = 0.14) -> dict[str, Any]:
+def evaluate_candidate(candidate_path: Path, *, min_ndcg10: float = 0.14, data_dir: Path | None = None) -> dict[str, Any]:
+    if not candidate_path.is_file():
+        raise FileNotFoundError(f"Candidate file not found: {candidate_path}")
     src = candidate_path.read_text(encoding="utf-8")
     audit_issues = ast_audit(src)
-    data = load_ml1m_chronological()
+    data = load_ml1m_chronological(data_dir=data_dir)
     spec = importlib.util.spec_from_file_location(candidate_path.stem, candidate_path)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
@@ -275,11 +291,16 @@ def evaluate_candidate(candidate_path: Path, *, min_ndcg10: float = 0.14) -> dic
 def main() -> int:
     ap = argparse.ArgumentParser(description="Deterministic MovieLens-1M RecSys Eval Gate")
     ap.add_argument("--candidate", type=Path, required=True)
+    ap.add_argument("--data-dir", type=Path, default=None, help="Root dataset directory (default: $CODEASMODEL_DATA_DIR or ./data)")
     ap.add_argument("--output", type=Path, default=None)
     ap.add_argument("--min-ndcg10", type=float, default=0.14)
     args = ap.parse_args()
 
-    rep = evaluate_candidate(args.candidate, min_ndcg10=args.min_ndcg10)
+    try:
+        rep = evaluate_candidate(args.candidate, min_ndcg10=args.min_ndcg10, data_dir=args.data_dir)
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     out = json.dumps(rep, indent=2, ensure_ascii=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

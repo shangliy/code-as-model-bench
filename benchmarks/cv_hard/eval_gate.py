@@ -14,22 +14,36 @@ import gzip
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import pickle
+import sys
 import time
 from typing import Any
 
 import numpy as np
 
-FMNIST_DIR = Path("/home/antigravity/ml-code-studio/data/fmnist")
-CIFAR_DIR = Path("/home/antigravity/ml-code-studio/data/cifar10/cifar-10-batches-py")
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 FORBIDDEN_IMPORTS = frozenset({
     "torch", "tensorflow", "keras", "sklearn", "jax", "flax", "onnxruntime",
     "cv2", "PIL", "skimage", "urllib", "requests", "http", "socket", "subprocess", "os", "pathlib",
 })
 
 
-def load_fmnist_splits():
+def resolve_data_dir(data_dir: Path | None = None) -> Path:
+    if data_dir is not None:
+        return Path(data_dir)
+    env_dir = os.environ.get("CODEASMODEL_DATA_DIR")
+    return Path(env_dir) if env_dir else REPO_ROOT / "data"
+
+
+def load_fmnist_splits(data_dir: Path | None = None):
+    fmnist_dir = resolve_data_dir(data_dir) / "fmnist"
+    if not (fmnist_dir / "train-images-idx3-ubyte.gz").is_file():
+        raise FileNotFoundError(
+            f"Fashion-MNIST dataset not found under {fmnist_dir}. Pass --data-dir <dir> or set CODEASMODEL_DATA_DIR (see docs/DATASETS.md)."
+        )
+
     def read_imgs(p: Path) -> np.ndarray:
         with gzip.open(p, "rb") as f:
             buf = f.read()[16:]
@@ -40,10 +54,10 @@ def load_fmnist_splits():
             buf = f.read()[8:]
         return np.frombuffer(buf, dtype=np.uint8).astype(np.int64)
 
-    x_tr_full = read_imgs(FMNIST_DIR / "train-images-idx3-ubyte.gz")
-    y_tr_full = read_lbls(FMNIST_DIR / "train-labels-idx1-ubyte.gz")
-    x_test = read_imgs(FMNIST_DIR / "t10k-images-idx3-ubyte.gz")
-    y_test = read_lbls(FMNIST_DIR / "t10k-labels-idx1-ubyte.gz")
+    x_tr_full = read_imgs(fmnist_dir / "train-images-idx3-ubyte.gz")
+    y_tr_full = read_lbls(fmnist_dir / "train-labels-idx1-ubyte.gz")
+    x_test = read_imgs(fmnist_dir / "t10k-images-idx3-ubyte.gz")
+    y_test = read_lbls(fmnist_dir / "t10k-labels-idx1-ubyte.gz")
 
     rng = np.random.default_rng(42)
     idx = rng.permutation(len(x_tr_full))
@@ -51,10 +65,15 @@ def load_fmnist_splits():
     return x_tr_full[tr_idx], y_tr_full[tr_idx], x_tr_full[val_idx], y_tr_full[val_idx], x_test, y_test
 
 
-def load_cifar10_splits():
+def load_cifar10_splits(data_dir: Path | None = None):
+    cifar_dir = resolve_data_dir(data_dir) / "cifar10/cifar-10-batches-py"
+    if not (cifar_dir / "test_batch").is_file():
+        raise FileNotFoundError(
+            f"CIFAR-10 dataset not found under {cifar_dir}. Pass --data-dir <dir> or set CODEASMODEL_DATA_DIR (see docs/DATASETS.md)."
+        )
     xs, ys = [], []
     for k in range(1, 6):
-        with (CIFAR_DIR / f"data_batch_{k}").open("rb") as f:
+        with (cifar_dir / f"data_batch_{k}").open("rb") as f:
             d = pickle.load(f, encoding="bytes")
         arr = d[b"data"].reshape(-1, 3, 32, 32).transpose(0, 2, 3, 1).astype(np.float32) / 255.0
         xs.append(arr)
@@ -62,7 +81,7 @@ def load_cifar10_splits():
     x_tr_full = np.concatenate(xs, axis=0)
     y_tr_full = np.concatenate(ys, axis=0)
 
-    with (CIFAR_DIR / "test_batch").open("rb") as f:
+    with (cifar_dir / "test_batch").open("rb") as f:
         dt = pickle.load(f, encoding="bytes")
     x_test = dt[b"data"].reshape(-1, 3, 32, 32).transpose(0, 2, 3, 1).astype(np.float32) / 255.0
     y_test = np.array(dt[b"labels"], dtype=np.int64)
@@ -108,13 +127,15 @@ def load_candidate_module(path: Path):
     return mod
 
 
-def evaluate_candidate(dataset: str, candidate_path: Path, *, min_acc: float) -> dict[str, Any]:
+def evaluate_candidate(dataset: str, candidate_path: Path, *, min_acc: float, data_dir: Path | None = None) -> dict[str, Any]:
+    if not candidate_path.is_file():
+        raise FileNotFoundError(f"Candidate file not found: {candidate_path}")
     src = candidate_path.read_text(encoding="utf-8")
     audit_issues = ast_audit(src)
     if dataset == "fmnist":
-        _, _, x_val, y_val, x_test, y_test = load_fmnist_splits()
+        _, _, x_val, y_val, x_test, y_test = load_fmnist_splits(data_dir=data_dir)
     elif dataset == "cifar10":
-        _, _, x_val, y_val, x_test, y_test = load_cifar10_splits()
+        _, _, x_val, y_val, x_test, y_test = load_cifar10_splits(data_dir=data_dir)
     else:
         raise ValueError(f"Unsupported dataset: {dataset}")
 
@@ -172,11 +193,16 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Hard CV Deterministic Gate (Fashion-MNIST / CIFAR-10)")
     ap.add_argument("--dataset", choices=["fmnist", "cifar10"], required=True)
     ap.add_argument("--candidate", type=Path, required=True)
+    ap.add_argument("--data-dir", type=Path, default=None, help="Root dataset directory (default: $CODEASMODEL_DATA_DIR or ./data)")
     ap.add_argument("--output", type=Path, default=None)
     ap.add_argument("--min-acc", type=float, default=0.60)
     args = ap.parse_args()
 
-    rep = evaluate_candidate(args.dataset, args.candidate, min_acc=args.min_acc)
+    try:
+        rep = evaluate_candidate(args.dataset, args.candidate, min_acc=args.min_acc, data_dir=args.data_dir)
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     out = json.dumps(rep, indent=2, ensure_ascii=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

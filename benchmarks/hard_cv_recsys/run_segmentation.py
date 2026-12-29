@@ -25,18 +25,25 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler
 
-DATA_DIR = Path("/home/antigravity/ml-code-studio/data/pennfudan/PennFudanPed")
-OUT_DIR = Path("/home/antigravity/ml-code-studio/hard_benchmarks")
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+import os
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DATA_DIR = Path(os.environ.get("CODEASMODEL_DATA_DIR", str(REPO_ROOT / "data"))) / "pennfudan/PennFudanPed"
+OUT_DIR = Path(__file__).resolve().parent / "out"
 
 H, W = 64, 64
 
 
-def load_pennfudan() -> tuple[np.ndarray, np.ndarray]:
-    img_paths = sorted((DATA_DIR / "PNGImages").glob("*.png"))
+def load_pennfudan(data_dir: Path | None = None) -> tuple[np.ndarray, np.ndarray]:
+    pf_dir = Path(data_dir) if data_dir is not None else DATA_DIR
+    if not (pf_dir / "PNGImages").is_dir():
+        raise FileNotFoundError(
+            f"Penn-Fudan dataset not found under {pf_dir}. Set CODEASMODEL_DATA_DIR or pass data_dir (see docs/DATASETS.md)."
+        )
+    img_paths = sorted((pf_dir / "PNGImages").glob("*.png"))
     imgs, masks = [], []
     for ip in img_paths:
-        mp = DATA_DIR / "PedMasks" / (ip.stem + "_mask.png")
+        mp = pf_dir / "PedMasks" / (ip.stem + "_mask.png")
         im = Image.open(ip).convert("RGB").resize((W, H), Image.BILINEAR)
         mk = Image.open(mp).resize((W, H), Image.NEAREST)
         imgs.append(np.asarray(im, dtype=np.float32) / 255.0)
@@ -192,6 +199,7 @@ def verify_ast_and_load(py_path: Path):
 
 
 def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     X, Y = load_pennfudan()
     N = len(X)
     rng = np.random.default_rng(42)

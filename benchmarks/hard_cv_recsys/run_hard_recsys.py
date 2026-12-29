@@ -21,9 +21,11 @@ from scipy import sparse
 from scipy.sparse.linalg import svds
 from sklearn.decomposition import NMF
 
-DATA_DIR = Path("/home/antigravity/ml-code-studio/data")
-OUT_DIR = Path("/home/antigravity/ml-code-studio/hard_benchmarks")
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+import os
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DATA_DIR = Path(os.environ.get("CODEASMODEL_DATA_DIR", str(REPO_ROOT / "data")))
+OUT_DIR = Path(__file__).resolve().parent / "out"
 
 
 def verify_ast_and_load(py_path: Path):
@@ -878,6 +880,7 @@ def fit_scorer(X_log, A_friend, Tag_mat):
 
 
 def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     all_entries = run_amazon_sequential() + run_lastfm_social()
     out_json = OUT_DIR / "hard_recsys_entries.json"
     out_json.write_text(json.dumps(all_entries, indent=2) + "\n", encoding="utf-8")

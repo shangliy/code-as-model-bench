@@ -43,8 +43,11 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.svm import LinearSVC
 
-DATA_DIR = Path("/home/antigravity/ml-code-studio/data")
-OUT_DIR = Path("/home/antigravity/ml-code-studio/extra_benchmarks")
+import os
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+DATA_DIR = Path(os.environ.get("CODEASMODEL_DATA_DIR", str(REPO_ROOT / "data")))
+OUT_DIR = Path(__file__).resolve().parent / "out"
 FORBIDDEN_IMPORTS = frozenset({
     "torch", "tensorflow", "keras", "sklearn", "jax", "lightgbm", "xgboost", "catboost",
     "urllib", "requests", "http", "socket", "subprocess", "os", "pathlib",

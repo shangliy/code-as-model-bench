@@ -82,11 +82,11 @@
       "name": "COCO-Pose (17-KP)",
       "domain": "cv_pose",
       "domain_group": "cv",
-      "domain_label": "CV · 2D Pose Detection",
+      "domain_label": "CV · Top-Down Crop Keypoints",
       "primary_label": "Test PCK@0.15",
       "metric_format": "pct",
       "split_protocol": "Image-Disjoint 70/10/20 (773 Train / 105 Val / 253 Held-Out Test Crops, 3,585 Visible Joints)",
-      "dataset_desc": "Real MS COCO 2017 top-down 17-joint articulated human pose localization (48×48 RGB crops).",
+      "dataset_desc": "MS COCO 2017 top-down 48×48 RGB person-crop 17-keypoint regression (136 B constant mean-pose baseline = 73.70% PCK@0.15).",
       "latency_unit": "ms / 100",
       "lit_links": [
         {
@@ -130,7 +130,7 @@
       "primary_label": "Test NDCG@10",
       "metric_format": "dec4",
       "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 1,682 Items",
-      "dataset_desc": "100K timestamped ratings (943 users × 1,682 movies + genres/years); zero future leakage.",
+      "dataset_desc": "100K timestamped ratings (943 users × 1,682 movies + genres/years); zero future leakage. Pure-code entries are unfitted fit_scorer algorithms.",
       "latency_unit": "ms (fit+score)",
       "lit_links": [
         {
@@ -152,7 +152,7 @@
       "primary_label": "Test NDCG@10",
       "metric_format": "dec4",
       "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 3,706 Items",
-      "dataset_desc": "1,000,209 timestamped ratings (6,040 users × 3,706 movies); sparse scaling & horizon shift.",
+      "dataset_desc": "1,000,209 timestamped ratings (6,040 users × 3,706 movies); pure-code entries are unfitted fit_scorer algorithms (+0.0012 vs Item-kNN has overlapping 95% CIs).",
       "latency_unit": "ms (fit)",
       "lit_links": [
         {
@@ -174,7 +174,7 @@
       "primary_label": "Test NDCG@10",
       "metric_format": "dec4",
       "split_protocol": "Strict Chronological Leave-One-Out Next-Item · Full-Catalog 797 Items (98.85% Sparsity)",
-      "dataset_desc": "Amazon Digital Music 5-Core sequential purchase histories testing multi-lag transition graphs vs. Markov/CF.",
+      "dataset_desc": "Amazon Digital Music 5-Core sequential purchase histories testing multi-lag transition graphs vs. Markov/CF (unfitted fit_scorer algorithms).",
       "latency_unit": "ms (fit)",
       "lit_links": [
         {
@@ -196,7 +196,7 @@
       "primary_label": "Test NDCG@10",
       "metric_format": "dec4",
       "split_protocol": "Per-User 70/10/20 + Zero-Leakage Tag Filter · Full-Catalog 4,614 Artists",
-      "dataset_desc": "HetRec 2011 Last.fm tri-modal implicit play counts + 24,870 social friend edges + 1,623 artist folksonomy tags.",
+      "dataset_desc": "HetRec 2011 Last.fm tri-modal implicit play counts + 24,870 social edges + 1,623 artist tags. Pure-code fits a 4614×4614 inverse in RAM (~170 MB, 5.2s vs 0.34s Item-kNN).",
       "latency_unit": "ms (fit)",
       "lit_links": [
         {

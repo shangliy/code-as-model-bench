@@ -9,8 +9,11 @@ Measures exact held-out test metrics, 95% CIs, serialized model size (pickle byt
 
 from __future__ import annotations
 
+import argparse
+import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import pickle
 import sys
@@ -24,26 +27,34 @@ from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassif
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
 
-sys.path.insert(0, "/home/antigravity/ml-code-studio/cv_task")
-sys.path.insert(0, "/home/antigravity/ml-code-studio/cv_hard_task")
-sys.path.insert(0, "/home/antigravity/ml-code-studio/recsys_task")
-sys.path.insert(0, "/home/antigravity/ml-code-studio/recsys_ml1m_task")
-
-import importlib.util
+REPO_ROOT = Path(__file__).resolve().parent.parent
+BENCH_DIR = REPO_ROOT / "benchmarks"
 
 
-def _load_mod(name: str, path: str):
-    spec = importlib.util.spec_from_file_location(name, path)
+def _load_mod(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, str(path))
     assert spec and spec.loader
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
 
 
-cv_mnist_gate = _load_mod("cv_mnist_gate", "/home/antigravity/ml-code-studio/cv_task/eval_gate.py")
-cv_hard_gate = _load_mod("cv_hard_gate", "/home/antigravity/ml-code-studio/cv_hard_task/eval_gate.py")
-rec100k_gate = _load_mod("rec100k_gate", "/home/antigravity/ml-code-studio/recsys_task/eval_gate.py")
-rec1m_gate = _load_mod("rec1m_gate", "/home/antigravity/ml-code-studio/recsys_ml1m_task/eval_gate.py")
+cv_mnist_gate = None
+cv_hard_gate = None
+rec100k_gate = None
+rec1m_gate = None
+
+
+def _init_gates() -> None:
+    global cv_mnist_gate, cv_hard_gate, rec100k_gate, rec1m_gate
+    for sub in ("cv_mnist", "cv_hard", "recsys_ml100k", "recsys_ml1m"):
+        p = str(BENCH_DIR / sub)
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    cv_mnist_gate = _load_mod("cv_mnist_gate", BENCH_DIR / "cv_mnist/eval_gate.py")
+    cv_hard_gate = _load_mod("cv_hard_gate", BENCH_DIR / "cv_hard/eval_gate.py")
+    rec100k_gate = _load_mod("rec100k_gate", BENCH_DIR / "recsys_ml100k/eval_gate.py")
+    rec1m_gate = _load_mod("rec1m_gate", BENCH_DIR / "recsys_ml1m/eval_gate.py")
 
 
 def wilson_ci(k: int, n: int) -> list[float]:
@@ -252,12 +263,31 @@ def eval_recsys_extra_baselines() -> list[dict]:
 
 
 def main() -> None:
-    out_dir = Path("/home/antigravity/ml-code-studio/leaderboard")
+    ap = argparse.ArgumentParser(
+        description="Run Traditional ML baselines (scikit-learn / classic CF) on the exact zero-leakage splits."
+    )
+    ap.add_argument(
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="Root dataset directory (default: $CODEASMODEL_DATA_DIR or ./data)",
+    )
+    ap.add_argument(
+        "--out-dir",
+        type=Path,
+        default=REPO_ROOT / "leaderboard",
+        help="Output directory for traditional_baselines.json",
+    )
+    args = ap.parse_args()
+    if args.data_dir is not None:
+        os.environ["CODEASMODEL_DATA_DIR"] = str(args.data_dir)
+    _init_gates()
+    out_dir = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     all_rows: list[dict] = []
 
     # 1. MNIST sklearn baselines
-    x_tr, y_tr, x_val, y_val, x_te, y_te = cv_mnist_gate.load_mnist_splits()
+    x_tr, y_tr, x_val, y_val, x_te, y_te = cv_mnist_gate.load_mnist_splits(args.data_dir)
     all_rows.extend(eval_sklearn_cv(
         "mnist", x_tr, y_tr, x_val, y_val, x_te, y_te,
         [
@@ -269,7 +299,7 @@ def main() -> None:
     ))
 
     # 2. Fashion-MNIST sklearn baselines
-    x_tr, y_tr, x_val, y_val, x_te, y_te = cv_hard_gate.load_fmnist_splits()
+    x_tr, y_tr, x_val, y_val, x_te, y_te = cv_hard_gate.load_fmnist_splits(args.data_dir)
     all_rows.extend(eval_sklearn_cv(
         "fmnist", x_tr, y_tr, x_val, y_val, x_te, y_te,
         [
@@ -281,7 +311,7 @@ def main() -> None:
     ))
 
     # 3. CIFAR-10 sklearn baselines (use fast, representative traditional ML models on 3,072 raw RGB pixels)
-    x_tr, y_tr, x_val, y_val, x_te, y_te = cv_hard_gate.load_cifar10_splits()
+    x_tr, y_tr, x_val, y_val, x_te, y_te = cv_hard_gate.load_cifar10_splits(args.data_dir)
     all_rows.extend(eval_sklearn_cv(
         "cifar10", x_tr, y_tr, x_val, y_val, x_te, y_te,
         [

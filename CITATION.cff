@@ -34,6 +34,8 @@ abstract: >-
   benchmark comprises 101 verified entries (89 locally verified models plus 12
   same-test-set online published references), with all 28/28 standalone
   pure-NumPy/SciPy models independently re-executed and SHA-256 verified against
-  held-out test splits (max absolute delta 0.000005). Code-as-Model wins #1
-  overall on 8/13 benchmarks at up to 47,975x smaller footprint while accounting
-  for 26/37 (70%) of local Pareto-optimal entries.
+  held-out test splits (max absolute delta 0.000005). Code-as-Model ranks #1
+  against locally evaluated Traditional ML baselines on 8/13 benchmarks, with up
+  to 15,177x smaller serialized artifact footprint (CIFAR-10; 4 RecSys entries
+  are unfitted runtime-fit algorithms), while accounting for 26/37 (70%) of
+  local Pareto-optimal entries.

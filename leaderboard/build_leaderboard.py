@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """CodeAsModel-Bench v2.0 Leaderboard Generator.
 
-Aggregates all 13 verified benchmarks (CV Classification/Pose/Segmentation, RecSys CF/Sequential/Social-Graph,
+Aggregates all 13 verified benchmarks (CV Classification/Keypoints/Segmentation, RecSys CF/Sequential/Social-Graph,
 Tabular Classification/Regression, NLP, Time-Series), merges verified online published references
 (`online_references.json`) and cryptographic re-verification receipts (`docs/verification_report.json`),
-and generates a flagship zero-CDN interactive HTML leaderboard for GitHub Pages (`--mode github`) or
-Antigravity semantic-token preview (`--mode antigravity`).
+and generates a self-contained zero-CDN interactive HTML leaderboard with SSR fallback and JSON-LD for GitHub Pages.
 """
 
 from __future__ import annotations
@@ -271,17 +270,17 @@ def collect_entries() -> dict[str, Any]:
          "lit_links": [{"label": "Zalando Official Benchmark", "url": "https://github.com/zalandoresearch/fashion-mnist"}]},
         {"id": "cifar10", "name": "CIFAR-10 (RGB)", "domain": "cv", "domain_group": "cv", "domain_label": "CV · Classification", "primary_label": "Test Accuracy", "metric_format": "pct", "split_protocol": "45k Train / 5k Val / 10k Official Held-Out Test (seed=42)", "dataset_desc": "32×32×3 natural RGB scenes; brutal stress test for zero-SGD pure-NumPy vision programs.", "latency_unit": "ms / 1k",
          "lit_links": [{"label": "ResNet-20 (He et al. 2016)", "url": "https://arxiv.org/abs/1512.03385"}, {"label": "cifar10-airbench94 (3.29s GPU)", "url": "https://github.com/KellerJordan/cifar10-airbench"}]},
-        {"id": "coco_pose", "name": "COCO-Pose (17-KP)", "domain": "cv_pose", "domain_group": "cv", "domain_label": "CV · 2D Pose Detection", "primary_label": "Test PCK@0.15", "metric_format": "pct", "split_protocol": "Image-Disjoint 70/10/20 (773 Train / 105 Val / 253 Held-Out Test Crops, 3,585 Visible Joints)", "dataset_desc": "Real MS COCO 2017 top-down 17-joint articulated human pose localization (48×48 RGB crops).", "latency_unit": "ms / 100",
+        {"id": "coco_pose", "name": "COCO-Pose (17-KP)", "domain": "cv_pose", "domain_group": "cv", "domain_label": "CV · Top-Down Crop Keypoints", "primary_label": "Test PCK@0.15", "metric_format": "pct", "split_protocol": "Image-Disjoint 70/10/20 (773 Train / 105 Val / 253 Held-Out Test Crops, 3,585 Visible Joints)", "dataset_desc": "MS COCO 2017 top-down 48×48 RGB person-crop 17-keypoint regression (136 B constant mean-pose baseline = 73.70% PCK@0.15).", "latency_unit": "ms / 100",
          "lit_links": [{"label": "COCO Keypoints Dataset (HF)", "url": "https://huggingface.co/datasets/rom1x38/COCO_keypoints"}, {"label": "HRNet (Sun et al., CVPR 2019)", "url": "https://arxiv.org/abs/1902.09212"}]},
         {"id": "pennfudan_seg", "name": "Penn-Fudan Seg", "domain": "cv_seg", "domain_group": "cv", "domain_label": "CV · Semantic Segmentation", "primary_label": "Test mIoU", "metric_format": "dec4", "split_protocol": "Image-Disjoint 119 Train / 17 Val / 34 Held-Out Test (139,264 Dense Test Pixels @ 64×64)", "dataset_desc": "Dense pixel-level pedestrian foreground/background segmentation on real UPenn/Fudan street scenes.", "latency_unit": "ms / img",
          "lit_links": [{"label": "Penn-Fudan Official Dataset", "url": "https://www.cis.upenn.edu/~jshi/ped_html/"}, {"label": "SegFormer on Penn-Fudan Ref", "url": "https://debuggercafe.com/training-segformer-for-person-segmentation/"}]},
-        {"id": "ml-100k", "name": "MovieLens-100K", "domain": "recsys", "domain_group": "recsys", "domain_label": "RecSys · Chronological CF", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 1,682 Items", "dataset_desc": "100K timestamped ratings (943 users × 1,682 movies + genres/years); zero future leakage.", "latency_unit": "ms (fit+score)",
+        {"id": "ml-100k", "name": "MovieLens-100K", "domain": "recsys", "domain_group": "recsys", "domain_label": "RecSys · Chronological CF", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 1,682 Items", "dataset_desc": "100K timestamped ratings (943 users × 1,682 movies + genres/years); zero future leakage. Pure-code entries are unfitted fit_scorer algorithms.", "latency_unit": "ms (fit+score)",
          "lit_links": [{"label": "EASE^R (Steck, WWW 2019)", "url": "https://arxiv.org/abs/1905.03375"}, {"label": "Dacrema et al. RecSys Reproducibility", "url": "https://arxiv.org/abs/1911.07698"}]},
-        {"id": "ml-1m", "name": "MovieLens-1M", "domain": "recsys", "domain_group": "recsys", "domain_label": "RecSys · Chronological CF", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 3,706 Items", "dataset_desc": "1,000,209 timestamped ratings (6,040 users × 3,706 movies); sparse scaling & horizon shift.", "latency_unit": "ms (fit)",
+        {"id": "ml-1m", "name": "MovieLens-1M", "domain": "recsys", "domain_group": "recsys", "domain_label": "RecSys · Chronological CF", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological 70/10/20 Per-User · Full-Catalog 3,706 Items", "dataset_desc": "1,000,209 timestamped ratings (6,040 users × 3,706 movies); pure-code entries are unfitted fit_scorer algorithms (+0.0012 vs Item-kNN has overlapping 95% CIs).", "latency_unit": "ms (fit)",
          "lit_links": [{"label": "EASE^R (Steck, WWW 2019)", "url": "https://arxiv.org/abs/1905.03375"}, {"label": "GroupLens MovieLens-1M", "url": "https://grouplens.org/datasets/movielens/1m/"}]},
-        {"id": "amazon_seq", "name": "Amazon Music Seq", "domain": "recsys_seq", "domain_group": "recsys", "domain_label": "RecSys · Sequential Next-Item", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological Leave-One-Out Next-Item · Full-Catalog 797 Items (98.85% Sparsity)", "dataset_desc": "Amazon Digital Music 5-Core sequential purchase histories testing multi-lag transition graphs vs. Markov/CF.", "latency_unit": "ms (fit)",
+        {"id": "amazon_seq", "name": "Amazon Music Seq", "domain": "recsys_seq", "domain_group": "recsys", "domain_label": "RecSys · Sequential Next-Item", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Strict Chronological Leave-One-Out Next-Item · Full-Catalog 797 Items (98.85% Sparsity)", "dataset_desc": "Amazon Digital Music 5-Core sequential purchase histories testing multi-lag transition graphs vs. Markov/CF (unfitted fit_scorer algorithms).", "latency_unit": "ms (fit)",
          "lit_links": [{"label": "UCSD Amazon Reviews v2", "url": "https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/"}, {"label": "SASRec (Kang & McAuley, ICDM 2018)", "url": "https://arxiv.org/abs/1808.09781"}]},
-        {"id": "lastfm_social", "name": "Last.fm-2K Social", "domain": "recsys_graph", "domain_group": "recsys", "domain_label": "RecSys · Social + Tag Graph", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Per-User 70/10/20 + Zero-Leakage Tag Filter · Full-Catalog 4,614 Artists", "dataset_desc": "HetRec 2011 Last.fm tri-modal implicit play counts + 24,870 social friend edges + 1,623 artist folksonomy tags.", "latency_unit": "ms (fit)",
+        {"id": "lastfm_social", "name": "Last.fm-2K Social", "domain": "recsys_graph", "domain_group": "recsys", "domain_label": "RecSys · Social + Tag Graph", "primary_label": "Test NDCG@10", "metric_format": "dec4", "split_protocol": "Per-User 70/10/20 + Zero-Leakage Tag Filter · Full-Catalog 4,614 Artists", "dataset_desc": "HetRec 2011 Last.fm tri-modal implicit play counts + 24,870 social edges + 1,623 artist tags. Pure-code fits a 4614×4614 inverse in RAM (~170 MB, 5.2s vs 0.34s Item-kNN).", "latency_unit": "ms (fit)",
          "lit_links": [{"label": "GroupLens HetRec 2011 Last.fm-2K", "url": "https://grouplens.org/datasets/hetrec-2011/"}, {"label": "RP3beta & Graph CF Study", "url": "https://arxiv.org/abs/1911.07698"}]},
         {"id": "adult", "name": "UCI Adult Census", "domain": "tabular_cls", "domain_group": "tabular", "domain_label": "Tabular Classification", "primary_label": "Test ROC-AUC", "metric_format": "dec4", "split_protocol": "Official adult.data (27.6k Train / 5k Val) + adult.test (16,281 Held-Out Test)", "dataset_desc": "48,842 mixed numeric & categorical census records (>50K income); classic GBDT stronghold.", "latency_unit": "ms / 1k",
          "lit_links": [{"label": "UCI Adult Census Dataset", "url": "https://archive.ics.uci.edu/dataset/2/adult"}, {"label": "TabPFN-2.5 (2025)", "url": "https://arxiv.org/abs/2407.04491"}]},
@@ -323,7 +322,9 @@ def _fmt_delta(delta: float, fmt: str) -> str:
     return f"{delta * 100:+.2f} pp" if fmt == "pct" else f"{delta:+.4f}"
 
 
-def _fmt_ratio(ratio: float) -> str:
+def _fmt_ratio(ratio: float, *, is_recsys: bool = False) -> str:
+    if is_recsys:
+        return "runtime-fit code*"
     return f"{round(ratio):,}× smaller" if ratio >= 10 else f"{ratio:.1f}× smaller"
 
 
@@ -349,6 +350,7 @@ def _compute_summary_stats(payload: dict[str, Any]) -> dict[str, Any]:
         delta = (best_code["primary_metric"] - best_trad["primary_metric"]) if (best_code and best_trad) else 0.0
         ratio = (best_trad["size_bytes"] / max(best_code["size_bytes"], 1)) if (best_code and best_trad) else 1.0
         code_wins = bool(best_code and best_trad and best_code["primary_metric"] >= best_trad["primary_metric"])
+        is_recsys = b.get("domain_group") == "recsys"
         rows.append({
             "bench": b,
             "best_code": best_code,
@@ -356,12 +358,14 @@ def _compute_summary_stats(payload: dict[str, Any]) -> dict[str, Any]:
             "best_online": best_online,
             "delta": delta,
             "ratio": ratio,
+            "is_recsys": is_recsys,
             "code_wins": code_wins,
         })
 
     wins = [r for r in rows if r["code_wins"]]
     losses = [r for r in rows if not r["code_wins"]]
-    peak_ratio_row = max(rows, key=lambda r: r["ratio"]) if rows else None
+    ser_rows = [r for r in rows if not r["is_recsys"]]
+    peak_serialized_row = max(ser_rows, key=lambda r: r["ratio"]) if ser_rows else None
     exact_file_entries = [e for e in code_all if e.get("byte_mode") == "exact_file"]
     core_slice_entries = [e for e in code_all if e.get("byte_mode") == "core_slice"]
     online_bench_names = [r["bench"]["name"] for r in rows if r["best_online"] is not None]
@@ -379,12 +383,13 @@ def _compute_summary_stats(payload: dict[str, Any]) -> dict[str, Any]:
         "rows": rows,
         "wins": wins,
         "losses": losses,
-        "peak_ratio_row": peak_ratio_row,
+        "peak_serialized_row": peak_serialized_row,
         "exact_file_entries": exact_file_entries,
         "core_slice_entries": core_slice_entries,
         "online_bench_names": online_bench_names,
         "max_code_bytes": max((e["size_bytes"] for e in code_all), default=0),
         "min_code_bytes": min((e["size_bytes"] for e in code_all), default=0),
+        "min_exact_file_bytes": min((e["size_bytes"] for e in exact_file_entries), default=0),
     }
 
 
@@ -398,18 +403,18 @@ def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tup
     n_online = stats["n_online"]
 
     win_parts = [
-        f"{r['bench']['name']} ({_fmt_delta(r['delta'], r['bench']['metric_format'])}, {_fmt_ratio(r['ratio'])})"
+        f"{r['bench']['name']} ({_fmt_delta(r['delta'], r['bench']['metric_format'])}, {_fmt_ratio(r['ratio'], is_recsys=r['is_recsys'])})"
         for r in stats["wins"]
     ]
-    peak = stats["peak_ratio_row"]
-    peak_str = f"{round(peak['ratio']):,}× smaller on {peak['bench']['name']}" if peak else "N/A"
+    peak = stats["peak_serialized_row"]
+    peak_str = f"{round(peak['ratio']):,}× smaller serialized artifact on {peak['bench']['name']}" if peak else "N/A"
 
     loss_parts = [
         (
             f"{r['bench']['name']}: {r['best_trad']['name']} "
             f"({_fmt_metric(r['best_trad']['primary_metric'], r['bench']['metric_format'])} vs "
             f"{_fmt_metric(r['best_code']['primary_metric'], r['bench']['metric_format'])}, "
-            f"code is {_fmt_ratio(r['ratio'])})"
+            f"code is {_fmt_ratio(r['ratio'], is_recsys=r['is_recsys'])})"
         )
         for r in stats["losses"]
         if r["best_trad"] and r["best_code"]
@@ -437,22 +442,23 @@ def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tup
             (
                 f"CodeAsModel-Bench (v2.0.0) is an open, zero-leakage benchmark suite comparing Traditional Machine Learning "
                 f"against self-contained, zero-PyTorch / zero-SGD pure-NumPy/SciPy Code-as-Model programs across "
-                f"{n_benches} real datasets in 5 ML domains (Computer Vision Classification/Pose/Segmentation, Recommender "
-                f"Systems CF/Sequential/Social-Graph, Tabular Classification/Regression, NLP, and Time-Series). It contains "
-                f"{n_entries} verified entries: {n_local} locally verified models ({n_code} standalone pure-code programs "
-                f"and {n_trad} Traditional ML baselines) plus {n_online} same-test-set online published references, plotting "
-                f"held-out primary metrics against exact byte footprint."
+                f"{n_benches} real datasets in 5 ML domains (Computer Vision Classification/Crop Keypoints/Segmentation, "
+                f"Recommender Systems CF/Sequential/Social-Graph, Tabular Classification/Regression, NLP, and Time-Series). "
+                f"It contains {n_entries} entries: {n_local} locally verified models ({n_code} standalone pure-code programs "
+                f"and {n_trad} Traditional ML baselines) plus {n_online} same-test-set online published references."
             ),
         ),
         (
-            f"Where does pure-NumPy Code-as-Model beat Traditional ML across the {n_benches} benchmarks?",
+            f"Where does pure-NumPy Code-as-Model beat locally evaluated Traditional ML across the {n_benches} benchmarks?",
             (
-                f"Pure-NumPy/SciPy Code-as-Model programs rank #1 overall against all locally evaluated Traditional ML "
+                f"Pure-NumPy/SciPy Code-as-Model programs rank #1 against all locally evaluated Traditional ML "
                 f"baselines on {len(stats['wins'])} of {n_benches} benchmarks: "
                 + "; ".join(win_parts)
                 + f". Across all {n_benches} tasks, pure-code models account for {stats['n_pareto_code']} of "
                 f"{stats['n_pareto_local']} ({stats['pareto_pct']}%) locally verified non-dominated Pareto-frontier points, "
-                f"reaching a peak footprint compression of {peak_str}."
+                f"reaching a peak of {peak_str}. Caveats: CV code models trade slower CPU inference (75× slower on CIFAR-10, "
+                f"522× on MNIST), ml-1m +0.0012 has overlapping 95% CIs, and on Last.fm-2K Item-kNN still leads on Recall@10, "
+                f"TailRecall, Coverage, and speed."
             ),
         ),
         (
@@ -470,9 +476,9 @@ def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tup
             "How are CodeAsModel-Bench results verified for purity and reproducibility?",
             (
                 f"Every standalone Code-as-Model file passes two automated verification stages: (1) static AST purity "
-                f"checking in scripts/validate_repo.py forbidding deep learning, traditional ML, vision, and network "
-                f"imports (torch, tensorflow, keras, jax, sklearn, xgboost, lightgbm, catboost, cv2, PIL, urllib, "
-                f"requests, http), and (2) independent end-to-end re-execution against real held-out test splits via "
+                f"and path-hygiene checking in scripts/validate_repo.py forbidding deep learning, traditional ML, vision, "
+                f"and network imports (torch, tensorflow, keras, jax, sklearn, xgboost, lightgbm, catboost, cv2, PIL, "
+                f"urllib, requests, http), and (2) independent end-to-end re-execution against real held-out test splits via "
                 f"scripts/verify_all_results.py. All {passed}/{total_standalone} standalone models pass with "
                 f"max |Δ| = {max_delta} and SHA-256 receipts published in verification_report.json (verified {verified_at})."
             ),
@@ -480,13 +486,17 @@ def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tup
         (
             "How is model byte footprint measured and compared fairly?",
             (
-                f"All sizes use binary units (1 KB = 1,024 B, 1 MB = 1,048,576 B), with standalone pure-code programs "
-                f"ranging from {_fmt_bytes(stats['min_code_bytes'])} to {_fmt_bytes(stats['max_code_bytes'])}. "
-                f"Specifically, {len(stats['exact_file_entries'])} of {n_code} standalone Code-as-Model entries report "
-                f"exact on-disk .py file bytes via os.path.getsize, while {len(stats['core_slice_entries'])} ultra-compact "
-                f"Track A golf entries report their executable core slice alongside full annotated file_bytes: {core_desc}. "
-                f"Online published references are plotted strictly on the {len(stats['online_bench_names'])} benchmarks "
-                f"evaluating on the exact same official held-out test split ({online_benches_str})."
+                f"All sizes use binary units (1 KB = 1,024 B, 1 MB = 1,048,576 B) and exclude Python/NumPy/SciPy runtime "
+                f"binaries. Standalone pure-code sizes span {_fmt_bytes(stats['min_code_bytes'])} executable core "
+                f"({_fmt_bytes(stats['min_exact_file_bytes'])} min exact file) to {_fmt_bytes(stats['max_code_bytes'])}. "
+                f"Crucially, the 9 CV/Tabular/NLP/Sensor benchmarks are serialized inference artifacts (~72% of bytes are "
+                f"4-bit zlib+base85 quantized weights; peak {peak_str}), whereas the 4 RecSys benchmarks are unfitted "
+                f"fit_scorer algorithms (1.7-2.7 KB source code) that materialize CF matrices in RAM at runtime. "
+                f"Specifically, {len(stats['exact_file_entries'])} of {n_code} standalone entries (all 8 local winners) "
+                f"report exact on-disk .py file bytes, while {len(stats['core_slice_entries'])} Track A golf entries "
+                f"report core slice bytes alongside full file_bytes: {core_desc}. Online published references are plotted "
+                f"strictly on the {len(stats['online_bench_names'])} benchmarks sharing the exact official held-out test "
+                f"split ({online_benches_str})."
             ),
         ),
     ]
@@ -501,7 +511,7 @@ def _build_json_ld(payload: dict[str, Any], stats: dict[str, Any], faq_items: li
     passed = vs.get("passed", stats["n_code"])
     total_standalone = vs.get("total_standalone_models", stats["n_code"])
     max_delta = vs.get("max_abs_delta", 0.0)
-    peak = stats["peak_ratio_row"]
+    peak = stats["peak_serialized_row"]
     peak_ratio = round(peak["ratio"]) if peak else 1
 
     graph = {
@@ -533,8 +543,9 @@ def _build_json_ld(payload: dict[str, Any], stats: dict[str, Any], faq_items: li
                     f"Verified benchmark dataset spanning {stats['n_benches']} real ML datasets and {stats['n_entries']} "
                     f"entries ({stats['n_local']} locally verified: {stats['n_code']} standalone pure-NumPy/SciPy "
                     f"Code-as-Model programs + {stats['n_trad']} Traditional ML baselines; {stats['n_online']} "
-                    f"same-test-set online published references). Code-as-Model ranks #1 overall on "
-                    f"{len(stats['wins'])}/{stats['n_benches']} tasks with up to {peak_ratio:,}× footprint compression; "
+                    f"same-test-set online published references). Code-as-Model ranks #1 against locally evaluated "
+                    f"Traditional ML baselines on {len(stats['wins'])}/{stats['n_benches']} tasks, with up to "
+                    f"{peak_ratio:,}× smaller serialized inference artifact footprint (CIFAR-10); "
                     f"{passed}/{total_standalone} standalone models are SHA-256 re-verified (max |Δ| = {max_delta})."
                 ),
                 "url": base_url,
@@ -578,7 +589,7 @@ def _build_json_ld(payload: dict[str, Any], stats: dict[str, Any], faq_items: li
                     "Pareto Frontier",
                     "Model Compression",
                     "Computer Vision",
-                    "2D Pose Detection",
+                    "Keypoint Regression",
                     "Semantic Segmentation",
                     "Recommender Systems",
                     "Sequential Recommendation",
@@ -621,7 +632,7 @@ def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_item
     passed = vs.get("passed", stats["n_code"])
     total_standalone = vs.get("total_standalone_models", stats["n_code"])
     max_delta = vs.get("max_abs_delta", 0.0)
-    peak = stats["peak_ratio_row"]
+    peak = stats["peak_serialized_row"]
     peak_txt = f"{round(peak['ratio']):,}× on {peak['bench']['name']}" if peak else "N/A"
 
     tr_list: list[str] = []
@@ -637,13 +648,14 @@ def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_item
             f"<span class=\"muted font-mono\">({esc(_fmt_bytes(bt['size_bytes']))})</span>"
             if bt else "—"
         )
+        code_sz = f"{_fmt_bytes(bc['size_bytes'])} src*" if r["is_recsys"] else _fmt_bytes(bc["size_bytes"])
         code_cell = (
             f"{esc(bc['name'])} — <strong>{esc(_fmt_metric(bc['primary_metric'], fmt))}</strong> "
-            f"<span class=\"muted font-mono\">({esc(_fmt_bytes(bc['size_bytes']))})</span>"
+            f"<span class=\"muted font-mono\">({esc(code_sz)})</span>"
             if bc else "—"
         )
         delta_cell = esc(_fmt_delta(r["delta"], fmt))
-        ratio_cell = esc(_fmt_ratio(r["ratio"]))
+        ratio_cell = esc(_fmt_ratio(r["ratio"], is_recsys=r["is_recsys"]))
         online_cell = (
             f"{esc(bo['name'])} — <strong>{esc(_fmt_metric(bo['primary_metric'], fmt))}</strong> "
             f"<span class=\"muted font-mono\">({esc(_fmt_bytes(bo['size_bytes']))})</span>"
@@ -676,7 +688,7 @@ def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_item
           <h2 style="margin:0 0 4px; font-size:16px; font-weight:700;">13-Benchmark Verified Summary: Traditional ML vs. Code-as-Model</h2>
           <p class="muted" style="margin:0; font-size:12.5px;">
             {stats['n_benches']} real datasets · {stats['n_entries']} total entries ({stats['n_local']} locally verified + {stats['n_online']} same-test-set online refs) ·
-            Code-as-Model ranks #1 overall on <strong>{len(stats['wins'])}/{stats['n_benches']}</strong> benchmarks ({stats['n_pareto_code']}/{stats['n_pareto_local']}, {stats['pareto_pct']}% of local Pareto frontier; peak compression {esc(peak_txt)}) ·
+            Code-as-Model ranks #1 vs. local Traditional ML on <strong>{len(stats['wins'])}/{stats['n_benches']}</strong> benchmarks ({stats['n_pareto_code']}/{stats['n_pareto_local']}, {stats['pareto_pct']}% of local Pareto frontier; peak serialized compression {esc(peak_txt)}) ·
             {passed}/{total_standalone} standalone pure-NumPy/SciPy programs SHA-256 re-verified (max |Δ| = {esc(max_delta)}).
           </p>
         </div>
@@ -687,10 +699,10 @@ def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_item
                 <th>Benchmark</th>
                 <th>Domain</th>
                 <th>Primary Metric</th>
-                <th>Best Traditional ML</th>
+                <th>Best Local Traditional ML</th>
                 <th>Best Code-as-Model (Pure NumPy)</th>
                 <th>Metric Δ</th>
-                <th>Footprint Ratio</th>
+                <th>Footprint Note</th>
                 <th>Top Online Published Ref</th>
               </tr>
             </thead>
@@ -699,16 +711,19 @@ def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_item
             </tbody>
           </table>
         </div>
+        <p class="muted" style="margin:0; font-size:11.5px;">
+          *RecSys pure-code entries (<code>ml-100k</code>, <code>ml-1m</code>, <code>amazon_seq</code>, <code>lastfm_social</code>) are unfitted <code>fit_scorer</code> algorithms (zero stored weights; fit CF matrices in RAM at runtime). Non-RecSys entries embed 4-bit quantized weights (~72% of file bytes) and exclude Python/NumPy runtime.
+        </p>
       </section>
       <section class="card" id="ssr-faq" style="display:flex; flex-direction:column; gap:10px;">
-        <h2 style="margin:0; font-size:16px; font-weight:700;">Frequently Asked Questions</h2>
+        <h2 style="margin:0 0 4px; font-size:16px; font-weight:700;">Frequently Asked Questions</h2>
         <div style="display:flex; flex-direction:column; gap:8px;">
 {faq_blocks}
         </div>
       </section>"""
 
 
-def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
+def render_html(payload: dict[str, Any]) -> str:
     safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     stats = _compute_summary_stats(payload)
     faq_items = _build_faq_items(payload, stats)
@@ -719,20 +734,19 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
         if vs else "✓ SHA-256 Re-Verified"
     )
 
-    if mode == "github":
-        json_ld = _build_json_ld(payload, stats, faq_items)
-        head_extra = f"""
+    json_ld = _build_json_ld(payload, stats, faq_items)
+    head_extra = f"""
   <link rel="canonical" href="https://shangliy.github.io/code-as-model-bench/" />
   <link rel="alternate" type="text/markdown" title="CodeAsModel-Bench LLMs.txt" href="llms.txt" />
-  <meta name="description" content="13-Benchmark Pareto Leaderboard comparing Traditional ML vs. Pure-Code Models (zero PyTorch/SGD) across CV Cls/Pose/Seg, RecSys CF/Seq/Social, Tabular, NLP, and Time-Series." />
+  <meta name="description" content="13-Benchmark Pareto Leaderboard comparing Traditional ML vs. Pure-Code Models (zero PyTorch/SGD) across CV Cls/Keypoints/Seg, RecSys CF/Seq/Social, Tabular, NLP, and Time-Series." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="CodeAsModel-Bench — 13-Benchmark Traditional ML vs. Pure-Code Leaderboard" />
-  <meta property="og:description" content="Can <30KB pure-NumPy programs beat 332MB Random Forests, GBDTs &amp; 85MB CF? 13 real benchmarks incl. COCO-Pose, Penn-Fudan Seg, Amazon Seq &amp; Last.fm-2K. 28/28 SHA-256 verified." />
+  <meta property="og:description" content="13 real ML benchmarks comparing sklearn/CF/published refs vs. <30KB pure-NumPy Code-as-Model programs. Up to 15,177x smaller serialized artifacts (CIFAR-10), #1 vs. local Trad ML on 8/13 tasks, 28/28 SHA-256 verified." />
   <meta property="og:url" content="https://shangliy.github.io/code-as-model-bench/" />
   <meta property="og:image" content="https://shangliy.github.io/code-as-model-bench/og-banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CodeAsModel-Bench — Traditional ML vs. Code-as-Model (13 Benchmarks)" />
-  <meta name="twitter:description" content="13 real ML benchmarks comparing sklearn/CF/published SOTA vs. <30KB pure-NumPy Code-as-Model programs. Up to 47,975x smaller, #1 overall on 8/13 tasks." />
+  <meta name="twitter:description" content="13 real ML benchmarks comparing sklearn/CF/published refs vs. <30KB pure-NumPy Code-as-Model programs. Up to 15,177x smaller serialized artifacts (CIFAR-10), #1 vs. local Trad ML on 8/13 tasks." />
   <meta name="twitter:image" content="https://shangliy.github.io/code-as-model-bench/og-banner.png" />
   <script type="application/ld+json">
 {json_ld}
@@ -835,63 +849,15 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
     .bench-card { transition: transform 0.14s ease, border-color 0.14s ease; }
     .bench-card:hover { transform: translateY(-1px); border-color: var(--primary); }
   </style>"""
-        theme_btn = (
-            '<button id="btn-theme" class="btn">🌓 Theme</button>'
-            '<a class="btn btn-primary" href="https://github.com/shangliy/code-as-model-bench" target="_blank" rel="noopener">★ Star on GitHub</a>'
-        )
-        theme_js = """
+    theme_btn = (
+        '<button id="btn-theme" class="btn">🌓 Theme</button>'
+        '<a class="btn btn-primary" href="https://github.com/shangliy/code-as-model-bench" target="_blank" rel="noopener">★ Star on GitHub</a>'
+    )
+    theme_js = """
     const root = document.documentElement;
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
     document.getElementById('btn-theme').addEventListener('click', () => root.classList.toggle('dark'));
 """
-    else:
-        head_extra = """
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 0; background: var(--background); color: var(--foreground); font-size: 14px; line-height: 1.5; }
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 44px; }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .between { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .hero-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; }
-    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--foreground); text-decoration: none; }
-    .btn:hover { background: var(--accent); border-color: var(--primary); }
-    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); font-weight: 600; }
-    .tab-active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); font-weight: 600; }
-    .chip-active { background: var(--accent); color: var(--foreground); border-color: var(--primary); font-weight: 600; }
-    .tabs-strip { display: flex; gap: 7px; overflow-x: auto; white-space: nowrap; padding: 4px 2px 8px; }
-    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: var(--background); }
-    .badge-ok { color: var(--success); border: 1px solid var(--border); background: var(--background); border-radius: 6px; padding: 2px 6px; font-size: 11.5px; font-weight: 600; }
-    .badge-warn { color: var(--warning); border: 1px solid var(--border); background: var(--background); border-radius: 6px; padding: 2px 6px; font-size: 11.5px; font-weight: 600; }
-    .badge-ext { color: var(--chart-3); border: 1px solid var(--border); background: var(--background); border-radius: 6px; padding: 2px 6px; font-size: 11.5px; font-weight: 600; }
-    .badge-muted { color: var(--muted-foreground); border: 1px solid var(--border); background: var(--background); border-radius: 6px; padding: 2px 6px; font-size: 11.5px; }
-    .badge-pareto { color: var(--primary); border: 1px solid var(--primary); background: var(--accent); border-radius: 6px; padding: 1px 6px; font-size: 11.5px; font-weight: 700; }
-    .muted { color: var(--muted-foreground); }
-    .tbl-wrap { overflow-x: auto; width: 100%; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; min-width: 740px; }
-    th { color: var(--muted-foreground); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    th.sortable { cursor: pointer; }
-    td { padding: 10px; border-top: 1px solid var(--border); vertical-align: middle; }
-    tbody tr:hover { background: var(--accent); }
-    .bar-bg { height: 8px; border-radius: 999px; background: var(--background); border: 1px solid var(--border); overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; }
-    .pareto-line { stroke: var(--chart-1); stroke-dasharray: 5 4; stroke-width: 2; fill: none; opacity: 0.85; }
-    .dot-interactive { cursor: pointer; }
-    .hidden { display: none !important; }
-    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.58); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; max-width: 760px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px; }
-    #tooltip { position: fixed; z-index: 40; pointer-events: none; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); font-size: 12px; max-width: 300px; }
-    input[type="search"], select { padding: 6px 10px; border-radius: 8px; font-size: 12px; background: var(--background); color: var(--foreground); border: 1px solid var(--border); }
-    pre { background: var(--background); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 12px; color: var(--code-foreground); margin: 0; }
-    a { color: var(--link); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-  </style>"""
-        theme_btn = '<a class="btn btn-primary" href="https://github.com/shangliy/code-as-model-bench" target="_blank" rel="noopener">GitHub Repo ↗</a>'
-        theme_js = ""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -914,7 +880,7 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
             Traditional ML vs. Code-as-Model Arena
           </h1>
           <p class="muted" style="margin:0; font-size:13.5px;">
-            Can self-contained <strong>pure-NumPy programs (&lt;30 KB, zero PyTorch / zero SGD)</strong> rival megabyte-scale Random Forests, GBDTs, Collaborative Filtering &amp; published online baselines? Compare accuracy vs. exact byte footprint across <strong>Classification, 2D Pose Detection, Semantic Segmentation, Sequential &amp; Social Graph RecSys, Tabular, NLP, and Time-Series</strong>.
+            Comparing self-contained <strong>pure-NumPy/SciPy programs (&lt;30 KB, zero PyTorch / zero SGD)</strong> against local scikit-learn / CF baselines and same-test-set published references across <strong>Classification, Top-Down Crop Keypoints, Semantic Segmentation, Sequential &amp; Social Graph RecSys, Tabular, NLP, and Time-Series</strong>.
           </p>
         </div>
         <div class="row">
@@ -926,7 +892,7 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
       </div>
       <div class="row" style="padding-top:10px; border-top:1px solid var(--border); font-size:12px;">
         <span class="muted" style="font-weight:600;">Quick Jump to Hard Tasks:</span>
-        <button data-jump="coco_pose" class="btn" style="padding:4px 10px;">🏃 2D Pose (COCO-17)</button>
+        <button data-jump="coco_pose" class="btn" style="padding:4px 10px;">🏃 Crop Keypoints (COCO-17)</button>
         <button data-jump="pennfudan_seg" class="btn" style="padding:4px 10px;">🧩 Segmentation (Penn-Fudan)</button>
         <button data-jump="amazon_seq" class="btn" style="padding:4px 10px;">🛒 Sequential RecSys (Amazon)</button>
         <button data-jump="lastfm_social" class="btn" style="padding:4px 10px;">🎵 Social+Tag RecSys (Last.fm)</button>
@@ -947,8 +913,9 @@ def render_html(payload: dict[str, Any], *, mode: str = "github") -> str:
       <p class="muted" style="margin:0; font-size:12.5px;">
         1) Verify AST purity (no <code>torch</code>/<code>sklearn</code>/<code>xgboost</code>) &amp; zero-leakage split, 2) add your JSON row to <code>leaderboard/custom_submissions.json</code>, 3) run the verifier &amp; rebuild:
       </p>
-      <pre><code>python3 scripts/verify_all_results.py   # Independently re-verifies all 28 standalone pure-NumPy models
-python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds docs/index.html</code></pre>
+      <pre><code>python3 scripts/demo.py                             # Zero-download live pure-NumPy demo (&lt;100 ms)
+python3 scripts/verify_all_results.py /path/to/data  # Re-verifies all 28 standalone pure-NumPy models
+python3 scripts/validate_repo.py                     # AST purity + path hygiene + rebuilds docs/index.html</code></pre>
     </section>
 
     <section id="bibtex-panel" class="card hidden" style="display:flex; flex-direction:column; gap:10px;">
@@ -1073,25 +1040,28 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
         const online = DATA.entries.filter(e => e.verification === "external_ref");
         const paretoLocal = local.filter(e => e.is_pareto);
         const paretoCode = paretoLocal.filter(e => e.paradigm === "code_as_model");
-        let wins = 0, maxRatio = 1, maxRatioBench = "";
+        let wins = 0, maxSerRatio = 1, maxSerBench = "";
         for (const b of DATA.benchmarks) {{
           const bestC = local.filter(e => e.benchmark === b.id && e.paradigm === "code_as_model").sort((x, y) => y.primary_metric - x.primary_metric)[0];
           const bestT = local.filter(e => e.benchmark === b.id && e.paradigm === "traditional_ml").sort((x, y) => y.primary_metric - x.primary_metric)[0];
           if (bestC && bestT) {{
             if (bestC.primary_metric >= bestT.primary_metric) wins++;
-            const r = bestT.size_bytes / Math.max(bestC.size_bytes, 1);
-            if (r > maxRatio) {{ maxRatio = r; maxRatioBench = b.name; }}
+            if (b.domain_group !== "recsys") {{
+              const r = bestT.size_bytes / Math.max(bestC.size_bytes, 1);
+              if (r > maxSerRatio) {{ maxSerRatio = r; maxSerBench = b.name; }}
+            }}
           }}
         }}
         el.innerHTML = [
           {{ k: "Benchmarks & Entries", v: `${{DATA.benchmarks.length}} / ${{DATA.entries.length}}`, sub: `${{local.length}} locally verified + ${{online.length}} online published refs` }},
-          {{ k: "Code-as-Model #1 Overall", v: `${{wins}} / ${{DATA.benchmarks.length}}`, sub: "Strict #1 on MNIST, CIFAR-10, Pose, Seg & all 4 RecSys" }},
+          {{ k: "#1 vs. Local Trad ML", v: `${{wins}} / ${{DATA.benchmarks.length}}`, sub: "Beats local sklearn/CF on MNIST, CIFAR-10, Keypoints, Seg & 4 RecSys" }},
           {{ k: "Pareto Frontier Share", v: `${{Math.round(100 * paretoCode.length / Math.max(paretoLocal.length, 1))}}%`, sub: `${{paretoCode.length}} / ${{paretoLocal.length}} non-dominated local points are Pure-Code` }},
-          {{ k: "Peak Size Compression", v: `${{Math.round(maxRatio).toLocaleString()}}×`, sub: `Best Code vs. Best Trad ML (${{maxRatioBench}})` }},
+          {{ k: "Peak Serialized Compression", v: `${{Math.round(maxSerRatio).toLocaleString()}}×`, sub: `9 serialized tasks (${{maxSerBench}}; 4 RecSys fit in RAM)` }},
         ].map(c => `<div class="card"><div class="muted" style="font-size:12px;">${{c.k}}</div><div class="font-mono" style="font-size:22px; font-weight:800; margin:4px 0; color:var(--foreground);">${{c.v}}</div><div class="muted" style="font-size:12px;">${{c.sub}}</div></div>`).join("");
         return;
       }}
       const b = getBench(state.activeBench);
+      const isRecSys = b.domain_group === "recsys";
       const local = DATA.entries.filter(e => e.benchmark === b.id && e.verification !== "external_ref");
       const bestC = local.filter(e => e.paradigm === "code_as_model").sort((x, y) => y.primary_metric - x.primary_metric)[0];
       const bestT = local.filter(e => e.paradigm === "traditional_ml").sort((x, y) => y.primary_metric - x.primary_metric)[0];
@@ -1099,18 +1069,21 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
       const d = (bestC && bestT) ? bestC.primary_metric - bestT.primary_metric : 0;
       const dStr = b.metric_format === "pct" ? `${{d >= 0 ? "+" : ""}}${{(d * 100).toFixed(2)}} pp` : `${{d >= 0 ? "+" : ""}}${{d.toFixed(4)}}`;
       const ratio = (bestC && bestT && bestC.size_bytes) ? bestT.size_bytes / bestC.size_bytes : 1;
+      const ratioSub = isRecSys
+        ? "Unfitted fit_scorer source (fits CF matrix in RAM)"
+        : (ratio >= 1 ? `Code winner is ${{ratio >= 10 ? Math.round(ratio).toLocaleString() : ratio.toFixed(1)}}× smaller (serialized)` : `Trad ML is ${{(1 / ratio).toFixed(1)}}× smaller`);
       el.innerHTML = [
-        {{ k: `Best Code-as-Model (${{b.primary_label}})`, v: fmtMetric(bestC?.primary_metric, b.metric_format), sub: `${{bestC?.name}} (${{fmtBytes(bestC?.size_bytes)}})` }},
-        {{ k: `Best Traditional ML (${{b.primary_label}})`, v: fmtMetric(bestT?.primary_metric, b.metric_format), sub: `${{bestT?.name}} (${{fmtBytes(bestT?.size_bytes)}})` }},
-        {{ k: "Code vs. Traditional Δ", v: dStr, sub: ratio >= 1 ? `Code winner is ${{ratio.toFixed(1)}}× smaller` : `Trad ML is ${{(1 / ratio).toFixed(1)}}× smaller` }},
+        {{ k: `Best Code-as-Model (${{b.primary_label}})`, v: fmtMetric(bestC?.primary_metric, b.metric_format), sub: `${{bestC?.name}} (${{fmtBytes(bestC?.size_bytes)}}${{isRecSys ? " src" : ""}})` }},
+        {{ k: `Best Local Trad ML (${{b.primary_label}})`, v: fmtMetric(bestT?.primary_metric, b.metric_format), sub: `${{bestT?.name}} (${{fmtBytes(bestT?.size_bytes)}})` }},
+        {{ k: "Code vs. Local Trad Δ", v: dStr, sub: ratioSub }},
         bestO
           ? {{ k: "Top Online Published Ref", v: fmtMetric(bestO.primary_metric, b.metric_format), sub: `${{bestO.name}} (${{fmtBytes(bestO.size_bytes)}})` }}
-          : {{ k: "Smallest Pure-Code Model", v: fmtBytes(local.filter(e => e.paradigm === "code_as_model").sort((x, y) => x.size_bytes - y.size_bytes)[0]?.size_bytes), sub: "100% self-contained pure NumPy / SciPy" }},
+          : {{ k: "Smallest Pure-Code Model", v: fmtBytes(local.filter(e => e.paradigm === "code_as_model").sort((x, y) => x.size_bytes - y.size_bytes)[0]?.size_bytes), sub: "Self-contained pure NumPy / SciPy" }},
       ].map(c => `<div class="card"><div class="muted" style="font-size:12px;">${{c.k}}</div><div class="font-mono" style="font-size:21px; font-weight:800; margin:4px 0;">${{c.v}}</div><div class="muted" style="font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${{c.sub}}">${{c.sub}}</div></div>`).join("");
     }}
 
     function buildGlobalOverviewSVG(benches) {{
-      const rowH = 29, padL = 152, padR = 138, padT = 26, padB = 26;
+      const rowH = 29, padL = 152, padR = 148, padT = 26, padB = 26;
       const W = 820, H = padT + padB + benches.length * rowH;
       const innerW = W - padL - padR;
       const local = DATA.entries.filter(e => e.verification !== "external_ref");
@@ -1126,6 +1099,8 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
         const xC = sx(bestC.primary_metric), xT = sx(bestT.primary_metric);
         const ratio = bestT.size_bytes / Math.max(bestC.size_bytes, 1);
         const codeWins = bestC.primary_metric >= bestT.primary_metric;
+        const isRecSys = b.domain_group === "recsys";
+        const ratioTxt = isRecSys ? "runtime-fit code*" : (ratio >= 10 ? Math.round(ratio).toLocaleString() + "× smaller" : ratio.toFixed(1) + "× smaller");
         const bg = i % 2 === 0 ? `<rect x="0" y="${{(padT + i * rowH).toFixed(1)}}" width="${{W}}" height="${{rowH}}" fill="var(--background)" opacity="0.45" />` : "";
         const oDot = bestO ? `<polygon points="${{sx(bestO.primary_metric).toFixed(1)}},${{(y-5).toFixed(1)}} ${{(sx(bestO.primary_metric)+5).toFixed(1)}},${{y.toFixed(1)}} ${{sx(bestO.primary_metric).toFixed(1)}},${{(y+5).toFixed(1)}} ${{(sx(bestO.primary_metric)-5).toFixed(1)}},${{y.toFixed(1)}}" fill="var(--chart-3)" opacity="0.9" />` : "";
         rowsSvg += `
@@ -1137,7 +1112,7 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
             <rect x="${{(xT - 5).toFixed(1)}}" y="${{(y - 5).toFixed(1)}}" width="10" height="10" rx="2" fill="var(--chart-2)" />
             <circle cx="${{xC.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="5.5" fill="var(--chart-1)" />
             ${{oDot}}
-            <text x="${{W - padR + 10}}" y="${{(y + 4).toFixed(1)}}" fill="${{codeWins ? "var(--success)" : "var(--muted-foreground)"}}" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">${{ratio >= 10 ? Math.round(ratio).toLocaleString() + "× smaller" : ratio.toFixed(1) + "× smaller"}}</text>
+            <text x="${{W - padR + 10}}" y="${{(y + 4).toFixed(1)}}" fill="${{isRecSys ? "var(--chart-3)" : (codeWins ? "var(--success)" : "var(--muted-foreground)")}}" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">${{ratioTxt}}</text>
           </g>
         `;
       }});
@@ -1145,7 +1120,7 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
       return `
         <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; min-width:580px;" role="img" aria-label="Global 13-Benchmark Dumbbell Comparison">
           <text x="${{padL}}" y="15" fill="var(--muted-foreground)" font-size="11.5" font-weight="600">Normalized Primary Metric Scale (Right = Better →)</text>
-          <text x="${{W - padR + 10}}" y="15" fill="var(--muted-foreground)" font-size="11.5" font-weight="600">Code Footprint Ratio</text>
+          <text x="${{W - padR + 10}}" y="15" fill="var(--muted-foreground)" font-size="11.5" font-weight="600">Footprint Note</text>
           ${{rowsSvg}}
         </svg>
       `;
@@ -1155,10 +1130,10 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
       const cnt = g => g === "all" ? DATA.benchmarks.length : DATA.benchmarks.filter(b => b.domain_group === g).length;
       const domains = [
         {{ id: "all", label: `All Domains (${{cnt("all")}})` }},
-        {{ id: "cv", label: `CV: Cls / Pose / Seg (${{cnt("cv")}})` }},
+        {{ id: "cv", label: `CV: Cls / Keypoints / Seg (${{cnt("cv")}})` }},
         {{ id: "recsys", label: `RecSys: CF / Seq / Graph (${{cnt("recsys")}})` }},
         {{ id: "tabular", label: `Tabular (${{cnt("tabular")}})` }},
-        {{ id: "nlp", label: `NLP Text (${{cnt("nlp")}})` }},
+        {{ id: "nlp", label: `NLP (${{cnt("nlp")}})` }},
         {{ id: "timeseries", label: `Time-Series (${{cnt("timeseries")}})` }},
       ];
       const shownBenches = state.domainFilter === "all" ? DATA.benchmarks : DATA.benchmarks.filter(b => b.domain_group === state.domainFilter);
@@ -1169,10 +1144,14 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
         const bestC = local.filter(e => e.paradigm === "code_as_model").sort((x, y) => y.primary_metric - x.primary_metric)[0];
         const bestT = local.filter(e => e.paradigm === "traditional_ml").sort((x, y) => y.primary_metric - x.primary_metric)[0];
         const ratio = (bestT && bestC) ? bestT.size_bytes / bestC.size_bytes : 1;
+        const isRecSys = b.domain_group === "recsys";
         const maxVal = b.metric_format === "pct" ? 1.0 : Math.max(bestC?.primary_metric || 0.2, bestT?.primary_metric || 0.2) * 1.15;
         const pctC = Math.min(100, Math.round(100 * (bestC?.primary_metric || 0) / maxVal));
         const pctT = Math.min(100, Math.round(100 * (bestT?.primary_metric || 0) / maxVal));
         const codeWins = (bestC?.primary_metric || 0) >= (bestT?.primary_metric || 0);
+        const footerLeft = isRecSys
+          ? `Mode: <strong style="color:var(--chart-3);">Runtime-Fit*</strong>`
+          : `Serialized: <strong style="color:var(--foreground);">${{ratio >= 10 ? Math.round(ratio).toLocaleString() + "×" : ratio.toFixed(1) + "×"}}</strong>`;
         return `
           <div class="card bench-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
             <div>
@@ -1180,7 +1159,7 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
                 <span class="muted" style="font-size:11.5px; font-weight:600; text-transform:uppercase;">${{b.domain_label}}</span>
                 <div class="row" style="gap:5px;">
                   ${{onlineCnt > 0 ? `<span class="badge-ext">+${{onlineCnt}} Online</span>` : ""}}
-                  <span class="${{codeWins ? "badge-ok" : "badge-warn"}}">${{codeWins ? "Code #1 Overall" : "Pareto Compact"}}</span>
+                  <span class="${{codeWins ? "badge-ok" : "badge-warn"}}">${{codeWins ? "Code Local #1" : "Pareto Compact"}}</span>
                 </div>
               </div>
               <h3 style="margin:0 0 4px; font-size:16px; font-weight:700;">${{b.name}}</h3>
@@ -1193,7 +1172,7 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
                   <strong class="font-mono">${{fmtMetric(bestC?.primary_metric, b.metric_format)}}</strong>
                 </div>
                 <div class="bar-bg"><div class="bar-fill" style="width:${{pctC}}%; background:var(--chart-1);"></div></div>
-                <div class="muted font-mono" style="font-size:11.5px; margin-top:2px;">Footprint: ${{fmtBytes(bestC?.size_bytes)}}</div>
+                <div class="muted font-mono" style="font-size:11.5px; margin-top:2px;">Footprint: ${{fmtBytes(bestC?.size_bytes)}}${{isRecSys ? " (unfitted src)" : ""}}</div>
               </div>
               <div>
                 <div class="between" style="font-size:12px; margin-bottom:3px;">
@@ -1205,7 +1184,7 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
               </div>
             </div>
             <div class="between" style="align-items:center; padding-top:8px; border-top:1px solid var(--border); font-size:12px;">
-              <span class="muted font-mono">Compression: <strong style="color:var(--foreground);">${{ratio >= 10 ? Math.round(ratio).toLocaleString() + "×" : ratio.toFixed(1) + "×"}}</strong></span>
+              <span class="muted font-mono">${{footerLeft}}</span>
               <button data-open-bench="${{b.id}}" class="btn" style="color:var(--link); padding:4px 10px;">Inspect Pareto →</button>
             </div>
           </div>
@@ -1218,16 +1197,18 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
         const bestT = local.filter(e => e.paradigm === "traditional_ml").sort((x, y) => y.primary_metric - x.primary_metric)[0];
         const bestO = DATA.entries.filter(e => e.benchmark === b.id && e.paradigm === "external_ref").sort((x, y) => y.primary_metric - x.primary_metric)[0];
         const ratio = (bestT && bestC) ? bestT.size_bytes / bestC.size_bytes : 1;
+        const isRecSys = b.domain_group === "recsys";
         const d = bestC.primary_metric - bestT.primary_metric;
         const dStr = b.metric_format === "pct" ? `${{d >= 0 ? "+" : ""}}${{(d * 100).toFixed(2)}} pp` : `${{d >= 0 ? "+" : ""}}${{d.toFixed(4)}}`;
+        const ratioCell = isRecSys ? "runtime-fit code*" : (ratio >= 10 ? Math.round(ratio).toLocaleString() + "× smaller" : ratio.toFixed(1) + "× smaller");
         return `
           <tr style="cursor:pointer;" data-open-bench="${{b.id}}">
             <td><strong>${{b.name}}</strong></td>
             <td class="muted">${{b.domain_label}}</td>
             <td class="font-mono">${{fmtMetric(bestT.primary_metric, b.metric_format)}} <span class="muted">(${{fmtBytes(bestT.size_bytes)}})</span></td>
-            <td class="font-mono" style="color:var(--chart-1); font-weight:700;">${{fmtMetric(bestC.primary_metric, b.metric_format)}} <span class="muted" style="font-weight:400;">(${{fmtBytes(bestC.size_bytes)}})</span></td>
+            <td class="font-mono" style="color:var(--chart-1); font-weight:700;">${{fmtMetric(bestC.primary_metric, b.metric_format)}} <span class="muted" style="font-weight:400;">(${{fmtBytes(bestC.size_bytes)}}${{isRecSys ? " src" : ""}})</span></td>
             <td class="font-mono" style="color:${{d >= 0 ? "var(--success)" : "var(--warning)"}}; font-weight:700;">${{dStr}}</td>
-            <td class="font-mono" style="font-weight:700;">${{ratio >= 10 ? Math.round(ratio).toLocaleString() + "× smaller" : ratio.toFixed(1) + "× smaller"}}</td>
+            <td class="font-mono" style="font-weight:700;">${{ratioCell}}</td>
             <td class="font-mono muted">${{bestO ? fmtMetric(bestO.primary_metric, b.metric_format) + " (" + fmtBytes(bestO.size_bytes) + ")" : "—"}}</td>
           </tr>
         `;
@@ -1593,7 +1574,6 @@ python3 scripts/validate_repo.py        # AST purity + schema check + rebuilds d
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Build 13-Benchmark CodeAsModel-Bench Leaderboard v2.0")
-    ap.add_argument("--mode", choices=["github", "antigravity"], default="github")
     ap.add_argument("--html-out", type=Path, default=DOCS_DIR / "index.html")
     ap.add_argument("--json-out", type=Path, default=DOCS_DIR / "entries.json")
     args = ap.parse_args()
@@ -1602,11 +1582,11 @@ def main() -> None:
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.json_out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    html = render_html(payload, mode=args.mode)
+    html = render_html(payload)
     args.html_out.parent.mkdir(parents=True, exist_ok=True)
     args.html_out.write_text(html, encoding="utf-8")
     print(f"[build_leaderboard] Wrote {args.json_out} ({len(payload['entries'])} entries across {len(payload['benchmarks'])} benchmarks)")
-    print(f"[build_leaderboard] Wrote {args.html_out} ({len(html.encode('utf-8')):,} bytes, mode={args.mode})")
+    print(f"[build_leaderboard] Wrote {args.html_out} ({len(html.encode('utf-8')):,} bytes)")
 
 
 if __name__ == "__main__":

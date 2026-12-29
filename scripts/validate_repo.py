@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Repository integrity & Code-as-Model AST hygiene validator for CodeAsModel-Bench."""
+"""Repository integrity, path hygiene & Code-as-Model AST purity validator for CodeAsModel-Bench."""
 
 from __future__ import annotations
 
+import argparse
 import ast
 import json
 import subprocess
@@ -15,6 +16,14 @@ FORBIDDEN_IMPORTS = {
     "torch", "tensorflow", "keras", "jax", "flax", "sklearn", "scikit-learn",
     "xgboost", "lightgbm", "catboost", "cv2", "PIL", "urllib", "requests", "http",
 }
+
+# Patterns that must never leak into tracked Python source files.
+FORBIDDEN_PATH_TOKENS = (
+    "/home/",
+    "/Users/",
+    "ml-code-studio",
+    "gstatic.com/antigravity",
+)
 
 STANDALONE_CODE_MODELS = [
     "benchmarks/cv_mnist/candidate_a_spectral.py",
@@ -69,6 +78,22 @@ def check_ast_purity() -> list[str]:
     return errors
 
 
+def check_path_hygiene() -> list[str]:
+    """Fail CI if author machine paths or internal dev URLs leak into Python source files."""
+    errors: list[str] = []
+    self_path = Path(__file__).resolve()
+    for p in sorted(REPO_ROOT.rglob("*.py")):
+        if p.resolve() == self_path:
+            continue
+        rel = p.relative_to(REPO_ROOT)
+        text = p.read_text(encoding="utf-8", errors="replace")
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            for tok in FORBIDDEN_PATH_TOKENS:
+                if tok in line:
+                    errors.append(f"{rel}:{lineno}: forbidden machine/internal token '{tok}'")
+    return errors
+
+
 def check_entries_and_sources() -> list[str]:
     errors: list[str] = []
     entries_path = REPO_ROOT / "docs/entries.json"
@@ -105,23 +130,31 @@ def check_entries_and_sources() -> list[str]:
 
 
 def main() -> None:
-    # 1. Verify leaderboard builds cleanly with zero external dependencies
-    cmd = [
-        sys.executable,
-        str(REPO_ROOT / "leaderboard/build_leaderboard.py"),
-        "--mode", "github",
-        "--html-out", str(REPO_ROOT / "docs/index.html"),
-        "--json-out", str(REPO_ROOT / "docs/entries.json"),
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if res.returncode != 0:
-        print(res.stdout)
-        print(res.stderr, file=sys.stderr)
-        sys.exit(res.returncode)
-    print(res.stdout.strip())
+    ap = argparse.ArgumentParser(
+        description="Rebuild docs/index.html + docs/entries.json and verify AST purity, path hygiene, and schema integrity."
+    )
+    ap.add_argument(
+        "--check-only",
+        action="store_true",
+        help="Run AST, path-hygiene, and schema checks without rebuilding docs/index.html.",
+    )
+    args = ap.parse_args()
 
-    # 2. Validate AST purity & schema integrity
-    errs = check_ast_purity() + check_entries_and_sources()
+    if not args.check_only:
+        cmd = [
+            sys.executable,
+            str(REPO_ROOT / "leaderboard/build_leaderboard.py"),
+            "--html-out", str(REPO_ROOT / "docs/index.html"),
+            "--json-out", str(REPO_ROOT / "docs/entries.json"),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if res.returncode != 0:
+            print(res.stdout)
+            print(res.stderr, file=sys.stderr)
+            sys.exit(res.returncode)
+        print(res.stdout.strip())
+
+    errs = check_ast_purity() + check_path_hygiene() + check_entries_and_sources()
     if errs:
         for err in errs:
             print(f"[ERROR] {err}", file=sys.stderr)
@@ -134,7 +167,7 @@ def main() -> None:
 
     print(
         f"[validate_repo] PASS | standalone_code_models={len(STANDALONE_CODE_MODELS)} "
-        f"| AST-clean | all source_file links verified | docs/index.html ready"
+        f"| AST-clean | path-hygiene clean | all source_file links verified | docs/index.html ready"
     )
 
 

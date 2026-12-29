@@ -19,21 +19,35 @@ import ast
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
+import sys
 import time
 from typing import Any
 
 import numpy as np
 
-DATA_PATH = Path("/home/antigravity/ml-code-studio/data/mnist.npz")
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 FORBIDDEN_IMPORTS = frozenset({
     "torch", "tensorflow", "keras", "sklearn", "jax", "flax", "onnxruntime",
     "urllib", "requests", "http", "socket", "subprocess", "os", "pathlib",
 })
 
 
-def load_mnist_splits() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    d = np.load(DATA_PATH)
+def resolve_data_dir(data_dir: Path | None = None) -> Path:
+    if data_dir is not None:
+        return Path(data_dir)
+    env_dir = os.environ.get("CODEASMODEL_DATA_DIR")
+    return Path(env_dir) if env_dir else REPO_ROOT / "data"
+
+
+def load_mnist_splits(data_dir: Path | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    data_path = resolve_data_dir(data_dir) / "mnist.npz"
+    if not data_path.is_file():
+        raise FileNotFoundError(
+            f"MNIST dataset not found at {data_path}. Pass --data-dir <dir> or set CODEASMODEL_DATA_DIR (see docs/DATASETS.md)."
+        )
+    d = np.load(data_path)
     x_tr_full = d["x_train"].astype(np.float32) / 255.0
     y_tr_full = d["y_train"].astype(np.int64)
     x_test = d["x_test"].astype(np.float32) / 255.0
@@ -88,10 +102,12 @@ def load_candidate_module(path: Path):
     return mod
 
 
-def evaluate_candidate(candidate_path: Path, *, min_acc: float = 0.90) -> dict[str, Any]:
+def evaluate_candidate(candidate_path: Path, *, min_acc: float = 0.90, data_dir: Path | None = None) -> dict[str, Any]:
+    if not candidate_path.is_file():
+        raise FileNotFoundError(f"Candidate file not found: {candidate_path}")
     src = candidate_path.read_text(encoding="utf-8")
     audit_issues = ast_audit(src)
-    _, _, x_val, y_val, x_test, y_test = load_mnist_splits()
+    _, _, x_val, y_val, x_test, y_test = load_mnist_splits(data_dir=data_dir)
 
     mod = load_candidate_module(candidate_path)
     if not hasattr(mod, "predict_batch"):
@@ -157,11 +173,16 @@ def evaluate_candidate(candidate_path: Path, *, min_acc: float = 0.90) -> dict[s
 def main() -> int:
     ap = argparse.ArgumentParser(description="Deterministic MNIST Code-as-Model Eval Gate")
     ap.add_argument("--candidate", type=Path, required=True)
+    ap.add_argument("--data-dir", type=Path, default=None, help="Root dataset directory (default: $CODEASMODEL_DATA_DIR or ./data)")
     ap.add_argument("--output", type=Path, default=None)
     ap.add_argument("--min-acc", type=float, default=0.90)
     args = ap.parse_args()
 
-    report = evaluate_candidate(args.candidate, min_acc=args.min_acc)
+    try:
+        report = evaluate_candidate(args.candidate, min_acc=args.min_acc, data_dir=args.data_dir)
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     out_text = json.dumps(report, indent=2, ensure_ascii=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

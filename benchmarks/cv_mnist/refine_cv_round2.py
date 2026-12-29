@@ -27,7 +27,7 @@ import numpy as np
 from eval_gate import load_mnist_splits
 from search_and_evolve import extract_track_a_features, extract_track_b_features
 
-OUT_DIR = Path("/home/antigravity/ml-code-studio/cv_task")
+OUT_DIR = Path(__file__).resolve().parent
 
 
 def refine_track_a(x_tr: np.ndarray, y_tr: np.ndarray, x_val: np.ndarray, y_val: np.ndarray) -> dict:

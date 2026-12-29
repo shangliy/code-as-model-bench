@@ -21,7 +21,7 @@ from scipy.sparse.linalg import svds
 
 from eval_gate import load_ml1m_chronological, rank_metrics_batched
 
-OUT_DIR = Path("/home/antigravity/ml-code-studio/recsys_ml1m_task")
+OUT_DIR = Path(__file__).resolve().parent
 
 
 def build_sparse_temporal(train_arrays, n_users: int, n_items: int):

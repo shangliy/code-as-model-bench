@@ -22,7 +22,7 @@ import numpy as np
 
 from eval_gate import load_ml100k_chronological, rank_metrics_at_k
 
-OUT_DIR = Path("/home/antigravity/ml-code-studio/recsys_task")
+OUT_DIR = Path(__file__).resolve().parent
 
 
 def build_temporal_matrices(train_rows, n_users: int, n_items: int):

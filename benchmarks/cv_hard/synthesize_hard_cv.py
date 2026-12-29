@@ -18,7 +18,7 @@ import numpy as np
 
 from eval_gate import load_cifar10_splits, load_fmnist_splits
 
-OUT_DIR = Path("/home/antigravity/ml-code-studio/cv_hard_task")
+OUT_DIR = Path(__file__).resolve().parent
 
 
 def pack_q4_payload(mu: np.ndarray, sd: np.ndarray, W: np.ndarray) -> tuple[str, np.ndarray]:
