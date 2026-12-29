@@ -1,0 +1,38 @@
+{
+  "gate": "cv_fmnist_eval_gate",
+  "dataset": "fmnist",
+  "candidate": "fmnist_track_a_compact.py",
+  "strategy": "FMNIST Track-A: Ultra-Compact Pool7+FFT2D 4-bit Nibble",
+  "passed": true,
+  "audit_issues": [],
+  "deterministic": true,
+  "metrics": {
+    "val_accuracy": 0.7957,
+    "val_ci95": [
+      0.78768,
+      0.80349
+    ],
+    "test_accuracy": 0.7888,
+    "test_ci95": [
+      0.78069,
+      0.79669
+    ],
+    "val_test_gap": 0.0069,
+    "core_bytes": 2016,
+    "file_bytes": 2016,
+    "latency_ms_per_1k": 19.97,
+    "min_class_recall": 0.346,
+    "per_class_recall": {
+      "0": 0.783,
+      "1": 0.91,
+      "2": 0.669,
+      "3": 0.853,
+      "4": 0.685,
+      "5": 0.866,
+      "6": 0.346,
+      "7": 0.868,
+      "8": 0.947,
+      "9": 0.961
+    }
+  }
+}

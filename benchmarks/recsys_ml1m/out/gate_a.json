@@ -1,0 +1,39 @@
+{
+  "gate": "recsys_ml1m_eval_gate",
+  "dataset": "ml-1m (1,000,209 ratings, 6,040 users, 3,706 items)",
+  "candidate": "candidate_a_ease_ml1m.py",
+  "strategy": "ML-1M Track-A (R2): Non-Starving Sparse EASE^R (142B core)",
+  "passed": true,
+  "audit_issues": [],
+  "deterministic": true,
+  "metrics": {
+    "val": {
+      "ndcg@10": 0.10395,
+      "ndcg@10_ci95": [
+        0.1001,
+        0.1078
+      ],
+      "recall@10": 0.102,
+      "hit_rate@10": 0.48361,
+      "tail_recall@10": 0.00951,
+      "catalog_coverage@10": 0.29493,
+      "unique_items_recommended": 1093
+    },
+    "test": {
+      "ndcg@10": 0.11981,
+      "ndcg@10_ci95": [
+        0.11552,
+        0.1241
+      ],
+      "recall@10": 0.05895,
+      "hit_rate@10": 0.51954,
+      "tail_recall@10": 0.00412,
+      "catalog_coverage@10": 0.30491,
+      "unique_items_recommended": 1130
+    },
+    "core_bytes": 142,
+    "file_bytes": 1299,
+    "fit_ms": 3123.88,
+    "eval_both_splits_ms": 2233.15
+  }
+}

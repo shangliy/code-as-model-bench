@@ -1,0 +1,509 @@
+[
+  {
+    "id": "adult_trad_logreg",
+    "benchmark": "adult",
+    "domain": "tabular_cls",
+    "name": "Logistic Regression (L-BFGS)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "L2 Logistic Regression with StandardScaler + OneHotEncoder.",
+    "primary_metric": 0.90547,
+    "primary_ci95": null,
+    "val_metric": 0.90861,
+    "secondary_metrics": {
+      "accuracy": 0.8524,
+      "f1": 0.6567,
+      "val_test_gap": 0.00314
+    },
+    "size_bytes": 3567,
+    "latency_ms": 0.07,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "adult_trad_rf",
+    "benchmark": "adult",
+    "domain": "tabular_cls",
+    "name": "Random Forest (100 trees)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "100 CART trees on one-hot encoded Adult census features.",
+    "primary_metric": 0.91366,
+    "primary_ci95": null,
+    "val_metric": 0.91673,
+    "secondary_metrics": {
+      "accuracy": 0.8633,
+      "f1": 0.6734,
+      "val_test_gap": 0.00307
+    },
+    "size_bytes": 44024684,
+    "latency_ms": 4.34,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "adult_trad_hgb",
+    "benchmark": "adult",
+    "domain": "tabular_cls",
+    "name": "HistGradientBoosting (GBDT)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Histogram GBDT (LightGBM-style) on Adult census features.",
+    "primary_metric": 0.92624,
+    "primary_ci95": null,
+    "val_metric": 0.92954,
+    "secondary_metrics": {
+      "accuracy": 0.8728,
+      "f1": 0.7069,
+      "val_test_gap": 0.0033
+    },
+    "size_bytes": 347307,
+    "latency_ms": 2.74,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "adult_trad_mlp",
+    "benchmark": "adult",
+    "domain": "tabular_cls",
+    "name": "MLP Neural Net (64 hidden, Adam)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "1-hidden-layer MLP trained via Adam on Adult census features.",
+    "primary_metric": 0.90779,
+    "primary_ci95": null,
+    "val_metric": 0.91357,
+    "secondary_metrics": {
+      "accuracy": 0.8552,
+      "f1": 0.6617,
+      "val_test_gap": 0.00577
+    },
+    "size_bytes": 122891,
+    "latency_ms": 0.76,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "adult_code_track_a",
+    "benchmark": "adult",
+    "domain": "tabular_cls",
+    "name": "Track A: Empirical-Bayes TE + Log-Skew Linear",
+    "paradigm": "code_as_model",
+    "verification": "porg_gate_pass",
+    "description": "Zero-sklearn pure-NumPy smoothed target encoding + log-capital transforms + domain ratios packed in int8.",
+    "primary_metric": 0.90124,
+    "primary_ci95": null,
+    "val_metric": 0.90232,
+    "secondary_metrics": {
+      "accuracy": 0.8482,
+      "f1": 0.6232,
+      "val_test_gap": 0.00107
+    },
+    "size_bytes": 3028,
+    "latency_ms": 1.31,
+    "framework": "pure-numpy",
+    "code_snippet": "Z = (build_te_logskew_ratios(X) - _MU) / _SD\np = sigmoid(2.0 * (Z @ _W_int8 + _BIAS))",
+    "source_file": "extra_benchmarks/adult_track_a_compact.py"
+  },
+  {
+    "id": "adult_code_hybrid",
+    "benchmark": "adult",
+    "domain": "tabular_cls",
+    "name": "Final Hybrid: TE + Log-Skew + Zero-Byte RFF-1400",
+    "paradigm": "code_as_model",
+    "verification": "porg_gate_pass",
+    "description": "Pure-NumPy Empirical-Bayes target encoding + log-skew interactions + multi-scale zero-byte RFF (D=1400) + closed-form Ridge.",
+    "primary_metric": 0.90688,
+    "primary_ci95": null,
+    "val_metric": 0.90942,
+    "secondary_metrics": {
+      "accuracy": 0.8565,
+      "f1": 0.6664,
+      "val_test_gap": 0.00254
+    },
+    "size_bytes": 4758,
+    "latency_ms": 25.49,
+    "framework": "pure-numpy",
+    "code_snippet": "H = cos(((build_te_logskew_ratios(X) - _MU)/_SD) @ _R_seed2029 + _B)\np = sigmoid(2.5 * (H @ _W_int8 + _BIAS))",
+    "source_file": "extra_benchmarks/adult_final_hybrid.py"
+  },
+  {
+    "id": "cal_trad_ridge",
+    "benchmark": "cal_housing",
+    "domain": "tabular_reg",
+    "name": "Linear Ridge Regression",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "L2 Linear Ridge on standardized 9 California Housing features.",
+    "primary_metric": 0.62155,
+    "primary_ci95": null,
+    "val_metric": 0.67496,
+    "secondary_metrics": {
+      "rmse_100k": 0.7009,
+      "val_test_gap": 0.0534
+    },
+    "size_bytes": 1100,
+    "latency_ms": 0.03,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "cal_trad_rf",
+    "benchmark": "cal_housing",
+    "domain": "tabular_reg",
+    "name": "Random Forest Regressor (100 trees)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "100 CART regression trees on California Housing.",
+    "primary_metric": 0.81158,
+    "primary_ci95": null,
+    "val_metric": 0.84036,
+    "secondary_metrics": {
+      "rmse_100k": 0.4946,
+      "val_test_gap": 0.02877
+    },
+    "size_bytes": 176255334,
+    "latency_ms": 13.63,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "cal_trad_hgb",
+    "benchmark": "cal_housing",
+    "domain": "tabular_reg",
+    "name": "HistGradientBoosting Regressor (GBDT)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Histogram GBDT regressor on California Housing.",
+    "primary_metric": 0.82877,
+    "primary_ci95": null,
+    "val_metric": 0.85766,
+    "secondary_metrics": {
+      "rmse_100k": 0.4715,
+      "val_test_gap": 0.02888
+    },
+    "size_bytes": 720641,
+    "latency_ms": 2.32,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "cal_trad_mlp",
+    "benchmark": "cal_housing",
+    "domain": "tabular_reg",
+    "name": "MLP Regressor (64 hidden, Adam)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "1-hidden-layer 64-unit neural regressor trained via Adam.",
+    "primary_metric": 0.7532,
+    "primary_ci95": null,
+    "val_metric": 0.78614,
+    "secondary_metrics": {
+      "rmse_100k": 0.566,
+      "val_test_gap": 0.03293
+    },
+    "size_bytes": 19752,
+    "latency_ms": 0.11,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "cal_code_track_a",
+    "benchmark": "cal_housing",
+    "domain": "tabular_reg",
+    "name": "Track A: Geo-Anchor Coastal Symbolic Linear",
+    "paradigm": "code_as_model",
+    "verification": "porg_gate_pass",
+    "description": "Pure-NumPy coastal hub distances (SF/SJ/LA/SD/Sac/SB) + log-ratios packed in int8 (~1.7KB total).",
+    "primary_metric": 0.71481,
+    "primary_ci95": null,
+    "val_metric": 0.74667,
+    "secondary_metrics": {
+      "rmse_100k": 0.6085,
+      "val_test_gap": 0.03186
+    },
+    "size_bytes": 1588,
+    "latency_ms": 0.22,
+    "framework": "pure-numpy",
+    "code_snippet": "dists = geo_dist(lon, lat, CA_HUBS)\ny_hat = clip(((build_geo_ratios(X) - _MU)/_SD) @ _W_int8 + _BIAS, 0.15, 5.05)",
+    "source_file": "extra_benchmarks/cal_track_a_geo_compact.py"
+  },
+  {
+    "id": "cal_code_hybrid",
+    "benchmark": "cal_housing",
+    "domain": "tabular_reg",
+    "name": "Final Hybrid: Geo-Anchors + Multi-Scale Zero-Byte RFF-1800",
+    "paradigm": "code_as_model",
+    "verification": "porg_gate_pass",
+    "description": "Pure-NumPy coastal hub distances + log-ratios + zero-byte multi-scale RFF (D=1800) + closed-form Ridge in ~4.6KB.",
+    "primary_metric": 0.79805,
+    "primary_ci95": null,
+    "val_metric": 0.82379,
+    "secondary_metrics": {
+      "rmse_100k": 0.512,
+      "val_test_gap": 0.02574
+    },
+    "size_bytes": 3913,
+    "latency_ms": 4.52,
+    "framework": "pure-numpy",
+    "code_snippet": "H = cos(((build_geo_ratios(X) - _MU)/_SD) @ _R_seed2030 + _B)\ny_hat = clip(H @ _W_int8 + _BIAS, 0.15, 5.05)",
+    "source_file": "extra_benchmarks/cal_final_hybrid.py"
+  },
+  {
+    "id": "ag_trad_mnb",
+    "benchmark": "ag_news",
+    "domain": "nlp",
+    "name": "Multinomial Naive Bayes (TF-IDF 1-2g)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Classic MultinomialNB on 60k-vocab TF-IDF word unigrams+bigrams.",
+    "primary_metric": 0.89974,
+    "primary_ci95": [
+      0.89278,
+      0.90629
+    ],
+    "val_metric": 0.905,
+    "secondary_metrics": {
+      "macro_f1": 0.8994,
+      "val_test_gap": 0.00526
+    },
+    "size_bytes": 6215867,
+    "latency_ms": 0.38,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "ag_trad_logreg",
+    "benchmark": "ag_news",
+    "domain": "nlp",
+    "name": "Logistic Regression (TF-IDF 1-2g)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Multinomial L2 Logistic Regression on 60k-vocab TF-IDF features.",
+    "primary_metric": 0.91987,
+    "primary_ci95": [
+      0.91355,
+      0.92576
+    ],
+    "val_metric": 0.9208,
+    "secondary_metrics": {
+      "macro_f1": 0.9197,
+      "val_test_gap": 0.00093
+    },
+    "size_bytes": 4295982,
+    "latency_ms": 0.37,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "ag_trad_linsvc",
+    "benchmark": "ag_news",
+    "domain": "nlp",
+    "name": "LinearSVC (TF-IDF 1-2g)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "L2-regularized Linear SVM on 60k-vocab TF-IDF features.",
+    "primary_metric": 0.92434,
+    "primary_ci95": [
+      0.91818,
+      0.93008
+    ],
+    "val_metric": 0.9258,
+    "secondary_metrics": {
+      "macro_f1": 0.9242,
+      "val_test_gap": 0.00146
+    },
+    "size_bytes": 4295870,
+    "latency_ms": 0.35,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "ag_code_track_a",
+    "benchmark": "ag_news",
+    "domain": "nlp",
+    "name": "Track A: Zero-Vocab 2K Hash Complement-NB (4-bit)",
+    "paradigm": "code_as_model",
+    "verification": "porg_gate_pass",
+    "description": "Stores ZERO word dictionary — hashes tokens into 2,048 buckets with closed-form Complement-NB log-ratios packed in 4-bit nibbles (~4.8KB total!).",
+    "primary_metric": 0.83,
+    "primary_ci95": [
+      0.82139,
+      0.83828
+    ],
+    "val_metric": 0.834,
+    "secondary_metrics": {
+      "macro_f1": 0.8289,
+      "val_test_gap": 0.004
+    },
+    "size_bytes": 4626,
+    "latency_ms": 44.72,
+    "framework": "pure-numpy",
+    "code_snippet": "for w in tok(text): s += _W_q4[blake2b(w) & 2047]\ny_hat = argmax(s)",
+    "source_file": "extra_benchmarks/agnews_track_a_hash_cnb.py"
+  },
+  {
+    "id": "ag_code_hybrid",
+    "benchmark": "ag_news",
+    "domain": "nlp",
+    "name": "Final Hybrid: Zero-Vocab 16K Word+Bigram Hash Ridge (4-bit)",
+    "paradigm": "code_as_model",
+    "verification": "porg_gate_pass",
+    "description": "Zero stored vocabulary! Signed 16,384-bucket word+bigram feature hashing + closed-form sparse Ridge (lsqr) + 4-bit nibble packing (~36KB vs 4MB+ TF-IDF).",
+    "primary_metric": 0.89592,
+    "primary_ci95": [
+      0.88885,
+      0.90259
+    ],
+    "val_metric": 0.8952,
+    "secondary_metrics": {
+      "macro_f1": 0.8955,
+      "val_test_gap": -0.00072
+    },
+    "size_bytes": 23309,
+    "latency_ms": 106.44,
+    "framework": "pure-numpy",
+    "code_snippet": "for tok in words_and_bigrams(text):\n  h = blake2b(tok); s += (1 if h>>31==0 else -1) * _W_q4[h & 16383]",
+    "source_file": "extra_benchmarks/agnews_final_hybrid.py"
+  },
+  {
+    "id": "har_trad_logreg",
+    "benchmark": "uci_har",
+    "domain": "timeseries",
+    "name": "Logistic Regression (L-BFGS)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Multinomial L2 Logistic Regression on 561 sensor time-series features.",
+    "primary_metric": 0.95589,
+    "primary_ci95": [
+      0.94786,
+      0.96273
+    ],
+    "val_metric": 0.967,
+    "secondary_metrics": {
+      "min_class_recall": 0.8798,
+      "val_test_gap": 0.01112
+    },
+    "size_bytes": 14198,
+    "latency_ms": 0.55,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "har_trad_rf",
+    "benchmark": "uci_har",
+    "domain": "timeseries",
+    "name": "Random Forest (100 trees)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "100 CART trees on 561 smartphone accelerometer/gyroscope features.",
+    "primary_metric": 0.91754,
+    "primary_ci95": [
+      0.90706,
+      0.92694
+    ],
+    "val_metric": 0.95286,
+    "secondary_metrics": {
+      "min_class_recall": 0.8333,
+      "val_test_gap": 0.03532
+    },
+    "size_bytes": 6868539,
+    "latency_ms": 19.18,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "har_trad_hgb",
+    "benchmark": "uci_har",
+    "domain": "timeseries",
+    "name": "HistGradientBoosting (GBDT)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Histogram GBDT on 561 sensor features (subject-disjoint split).",
+    "primary_metric": 0.9301,
+    "primary_ci95": [
+      0.92032,
+      0.93876
+    ],
+    "val_metric": 0.94882,
+    "secondary_metrics": {
+      "min_class_recall": 0.8473,
+      "val_test_gap": 0.01872
+    },
+    "size_bytes": 2691681,
+    "latency_ms": 12.29,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "har_trad_mlp",
+    "benchmark": "uci_har",
+    "domain": "timeseries",
+    "name": "MLP Neural Net (128 hidden, Adam)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "1-hidden-layer MLP trained via Adam on 561 sensor features.",
+    "primary_metric": 0.93655,
+    "primary_ci95": [
+      0.92716,
+      0.94479
+    ],
+    "val_metric": 0.94882,
+    "secondary_metrics": {
+      "min_class_recall": 0.8859,
+      "val_test_gap": 0.01228
+    },
+    "size_bytes": 1171383,
+    "latency_ms": 0.9,
+    "framework": "scikit-learn",
+    "source_file": "extra_benchmarks/run_all_extra_benchmarks.py"
+  },
+  {
+    "id": "har_code_track_a",
+    "benchmark": "uci_har",
+    "domain": "timeseries",
+    "name": "Track A: Top-64 Sensor Channels 4-bit Nibble",
+    "paradigm": "code_as_model",
+    "verification": "porg_gate_pass",
+    "description": "ANOVA-selected top 64 discriminative sensor channels + closed-form Ridge packed in 4-bit nibbles (~1.1KB total!).",
+    "primary_metric": 0.78521,
+    "primary_ci95": [
+      0.77001,
+      0.79966
+    ],
+    "val_metric": 0.73199,
+    "secondary_metrics": {
+      "min_class_recall": 0.0204,
+      "val_test_gap": -0.05322
+    },
+    "size_bytes": 1024,
+    "latency_ms": 0.27,
+    "framework": "pure-numpy",
+    "code_snippet": "y_hat = np.argmax(X[:, _TOP64_IDX] @ _W_q4, axis=1)",
+    "source_file": "extra_benchmarks/har_track_a_top64_nibble.py"
+  },
+  {
+    "id": "har_code_hybrid",
+    "benchmark": "uci_har",
+    "domain": "timeseries",
+    "name": "Final Hybrid: L2-Norm Sensors + Zero-Byte RFF-1800 + Skip",
+    "paradigm": "code_as_model",
+    "verification": "porg_gate_pass",
+    "description": "Subject-generalizing L2-normalized smartphone signals + multi-scale zero-byte RFF (D=1800) + linear skip + 4-bit nibble packing (~8KB).",
+    "primary_metric": 0.92772,
+    "primary_ci95": [
+      0.91781,
+      0.93653
+    ],
+    "val_metric": 0.96094,
+    "secondary_metrics": {
+      "min_class_recall": 0.8262,
+      "val_test_gap": 0.03322
+    },
+    "size_bytes": 5920,
+    "latency_ms": 14.77,
+    "framework": "pure-numpy",
+    "code_snippet": "Z = X / norm(X); H = hstack([cos(Z @ _R_seed2031 + _B), Z])\ny_hat = np.argmax(H @ _W_q4, axis=1)",
+    "source_file": "extra_benchmarks/har_final_hybrid.py"
+  }
+]

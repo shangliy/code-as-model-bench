@@ -1,0 +1,351 @@
+[
+  {
+    "id": "mnist_trad_logreg",
+    "benchmark": "mnist",
+    "domain": "cv",
+    "name": "Logistic Regression (L-BFGS)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Multinomial L2 Logistic Regression on 784 raw pixels.",
+    "primary_metric": 0.9262,
+    "primary_ci95": [
+      0.92091,
+      0.93116
+    ],
+    "val_metric": 0.9197,
+    "secondary_metrics": {
+      "min_class_recall": 0.8756,
+      "val_test_gap": -0.0065,
+      "fit_sec": 12.63
+    },
+    "size_bytes": 32141,
+    "latency_ms": 0.65,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "mnist_trad_rf",
+    "benchmark": "mnist",
+    "domain": "cv",
+    "name": "Random Forest (100 trees)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Ensemble of 100 CART decision trees on raw pixels.",
+    "primary_metric": 0.9679,
+    "primary_ci95": [
+      0.96426,
+      0.97118
+    ],
+    "val_metric": 0.9684,
+    "secondary_metrics": {
+      "min_class_recall": 0.9495,
+      "val_test_gap": 0.0005,
+      "fit_sec": 6.35
+    },
+    "size_bytes": 150865250,
+    "latency_ms": 10.94,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "mnist_trad_hgb",
+    "benchmark": "mnist",
+    "domain": "cv",
+    "name": "HistGradientBoosting (GBDT)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Histogram-based Gradient Boosted Decision Trees (LightGBM-style) on raw pixels.",
+    "primary_metric": 0.9757,
+    "primary_ci95": [
+      0.97249,
+      0.97854
+    ],
+    "val_metric": 0.9758,
+    "secondary_metrics": {
+      "min_class_recall": 0.965,
+      "val_test_gap": 0.0001,
+      "fit_sec": 59.84
+    },
+    "size_bytes": 4054111,
+    "latency_ms": 49.22,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "mnist_trad_mlp",
+    "benchmark": "mnist",
+    "domain": "cv",
+    "name": "MLP Neural Net (128 hidden, SGD/Adam)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "1-hidden-layer 128-unit neural network trained via Adam backpropagation.",
+    "primary_metric": 0.9788,
+    "primary_ci95": [
+      0.97579,
+      0.98144
+    ],
+    "val_metric": 0.9751,
+    "secondary_metrics": {
+      "min_class_recall": 0.9689,
+      "val_test_gap": -0.0037,
+      "fit_sec": 13.26
+    },
+    "size_bytes": 1635992,
+    "latency_ms": 1.12,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "fmnist_trad_logreg",
+    "benchmark": "fmnist",
+    "domain": "cv",
+    "name": "Logistic Regression (L-BFGS)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Multinomial L2 Logistic Regression on 784 raw clothing pixels.",
+    "primary_metric": 0.8441,
+    "primary_ci95": [
+      0.83686,
+      0.85108
+    ],
+    "val_metric": 0.8576,
+    "secondary_metrics": {
+      "min_class_recall": 0.558,
+      "val_test_gap": 0.0135,
+      "fit_sec": 12.58
+    },
+    "size_bytes": 32141,
+    "latency_ms": 1.46,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "fmnist_trad_rf",
+    "benchmark": "fmnist",
+    "domain": "cv",
+    "name": "Random Forest (100 trees)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Ensemble of 100 CART decision trees on raw Fashion-MNIST pixels.",
+    "primary_metric": 0.8736,
+    "primary_ci95": [
+      0.86694,
+      0.87997
+    ],
+    "val_metric": 0.8826,
+    "secondary_metrics": {
+      "min_class_recall": 0.588,
+      "val_test_gap": 0.009,
+      "fit_sec": 12.8
+    },
+    "size_bytes": 142929762,
+    "latency_ms": 9.05,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "fmnist_trad_hgb",
+    "benchmark": "fmnist",
+    "domain": "cv",
+    "name": "HistGradientBoosting (GBDT)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Histogram Gradient Boosted Decision Trees on raw Fashion-MNIST pixels.",
+    "primary_metric": 0.8916,
+    "primary_ci95": [
+      0.88536,
+      0.89754
+    ],
+    "val_metric": 0.9004,
+    "secondary_metrics": {
+      "min_class_recall": 0.651,
+      "val_test_gap": 0.0088,
+      "fit_sec": 56.76
+    },
+    "size_bytes": 4441749,
+    "latency_ms": 59.77,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "fmnist_trad_mlp",
+    "benchmark": "fmnist",
+    "domain": "cv",
+    "name": "MLP Neural Net (128 hidden, Adam)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "1-hidden-layer 128-unit neural network trained via Adam backpropagation.",
+    "primary_metric": 0.8874,
+    "primary_ci95": [
+      0.88106,
+      0.89345
+    ],
+    "val_metric": 0.8912,
+    "secondary_metrics": {
+      "min_class_recall": 0.678,
+      "val_test_gap": 0.0038,
+      "fit_sec": 13.09
+    },
+    "size_bytes": 1635992,
+    "latency_ms": 1.78,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "cifar10_trad_logreg",
+    "benchmark": "cifar10",
+    "domain": "cv",
+    "name": "Logistic Regression (L-BFGS)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Multinomial L2 Logistic Regression on 3,072 raw RGB pixels.",
+    "primary_metric": 0.3954,
+    "primary_ci95": [
+      0.38586,
+      0.40502
+    ],
+    "val_metric": 0.4006,
+    "secondary_metrics": {
+      "min_class_recall": 0.261,
+      "val_test_gap": 0.0052,
+      "fit_sec": 16.28
+    },
+    "size_bytes": 123670,
+    "latency_ms": 4.86,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "cifar10_trad_rf",
+    "benchmark": "cifar10",
+    "domain": "cv",
+    "name": "Random Forest (100 trees)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Ensemble of 100 CART decision trees on 3,072 raw RGB pixels.",
+    "primary_metric": 0.4646,
+    "primary_ci95": [
+      0.45484,
+      0.47439
+    ],
+    "val_metric": 0.4584,
+    "secondary_metrics": {
+      "min_class_recall": 0.26,
+      "val_test_gap": -0.0062,
+      "fit_sec": 39.42
+    },
+    "size_bytes": 332217058,
+    "latency_ms": 19.43,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "cifar10_trad_mlp",
+    "benchmark": "cifar10",
+    "domain": "cv",
+    "name": "MLP Neural Net (128 hidden, Adam)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "1-hidden-layer 128-unit neural network trained via Adam on raw RGB pixels.",
+    "primary_metric": 0.455,
+    "primary_ci95": [
+      0.44526,
+      0.46478
+    ],
+    "val_metric": 0.4606,
+    "secondary_metrics": {
+      "min_class_recall": 0.253,
+      "val_test_gap": 0.0056,
+      "fit_sec": 30.16
+    },
+    "size_bytes": 6321743,
+    "latency_ms": 8.68,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "ml100k_trad_user_knn",
+    "benchmark": "ml-100k",
+    "domain": "recsys",
+    "name": "User-kNN (Cosine CF)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Classic user-based collaborative filtering via cosine user-user similarity matrix.",
+    "primary_metric": 0.14474,
+    "primary_ci95": [
+      0.1338,
+      0.15568
+    ],
+    "val_metric": 0.10494,
+    "secondary_metrics": {
+      "recall@10": 0.08554,
+      "hit_rate@10": 0.61824,
+      "tail_recall@10": 0.0,
+      "catalog_coverage@10": 0.06599
+    },
+    "size_bytes": 3556996,
+    "latency_ms": 17.03,
+    "framework": "numpy/classic-cf"
+  },
+  {
+    "id": "ml100k_trad_nmf",
+    "benchmark": "ml-100k",
+    "domain": "recsys",
+    "name": "NMF Matrix Factorization (k=24)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Non-negative Matrix Factorization (sklearn NMF, 24 latent factors) on chronological train split.",
+    "primary_metric": 0.15714,
+    "primary_ci95": [
+      0.14541,
+      0.16888
+    ],
+    "val_metric": 0.12856,
+    "secondary_metrics": {
+      "recall@10": 0.09439,
+      "hit_rate@10": 0.61188,
+      "tail_recall@10": 0.00967,
+      "catalog_coverage@10": 0.27586
+    },
+    "size_bytes": 252180,
+    "latency_ms": 415.75,
+    "framework": "scikit-learn"
+  },
+  {
+    "id": "ml1m_trad_user_knn",
+    "benchmark": "ml-1m",
+    "domain": "recsys",
+    "name": "User-kNN (Cosine CF)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Classic user-based cosine collaborative filtering on 6,040 x 3,706 MovieLens-1M matrix.",
+    "primary_metric": 0.12156,
+    "primary_ci95": [
+      0.11714,
+      0.12598
+    ],
+    "val_metric": 0.07845,
+    "secondary_metrics": {
+      "recall@10": 0.04543,
+      "hit_rate@10": 0.49669,
+      "tail_recall@10": 0.0,
+      "catalog_coverage@10": 0.03535
+    },
+    "size_bytes": 145926400,
+    "latency_ms": 3051.24,
+    "framework": "scipy/classic-cf"
+  },
+  {
+    "id": "ml1m_trad_nmf",
+    "benchmark": "ml-1m",
+    "domain": "recsys",
+    "name": "NMF Matrix Factorization (k=32)",
+    "paradigm": "traditional_ml",
+    "verification": "local_verified",
+    "description": "Non-negative Matrix Factorization (sklearn NMF, 32 latent factors) on MovieLens-1M chronological train.",
+    "primary_metric": 0.10808,
+    "primary_ci95": [
+      0.10403,
+      0.11213
+    ],
+    "val_metric": 0.08122,
+    "secondary_metrics": {
+      "recall@10": 0.05175,
+      "hit_rate@10": 0.4851,
+      "tail_recall@10": 0.00205,
+      "catalog_coverage@10": 0.24798
+    },
+    "size_bytes": 1247668,
+    "latency_ms": 1560.73,
+    "framework": "scikit-learn"
+  }
+]

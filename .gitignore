@@ -1,0 +1,26 @@
+# Raw datasets (downloaded on demand by benchmark scripts)
+data/
+*.npz
+*.gz
+*.zip
+*.tar.gz
+*.csv
+
+# Python / caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# persona-org local runtime state
+.team/
+.memory_fts.sqlite3*
+personas/
+people/
+teams/
+
+# OS / editors
+.DS_Store
+*.swp

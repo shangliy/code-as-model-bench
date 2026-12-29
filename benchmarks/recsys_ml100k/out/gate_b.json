@@ -1,0 +1,16 @@
+{
+  "gate": "gate_recsys_track_b",
+  "ok": true,
+  "verdict": "GATE_PASS",
+  "cwd": ".",
+  "diff_bytes": 0,
+  "diff_sha256": "",
+  "failures": [],
+  "cmd_result": {
+    "cmd": "python3 eval_gate.py --candidate candidate_b_symbolic_ranker.py --output out/gate_b.json --min-ndcg10 0.14",
+    "returncode": 0,
+    "elapsed_s": 1.76,
+    "output_tail": "{\n  \"gate\": \"recsys_ml100k_eval_gate\",\n  \"candidate\": \"candidate_b_symbolic_ranker.py\",\n  \"strategy\": \"Track-B (R2): Symbolic Asymmetric Temporal Co-Occurrence + IUF + Content Prior\",\n  \"passed\": true,\n  \"audit_issues\": [],\n  \"deterministic\": true,\n  \"metrics\": {\n    \"val\": {\n      \"ndcg@10\": 0.18833,\n      \"ndcg@10_ci95\": [\n        0.17571,\n        0.20095\n      ],\n      \"recall@10\": 0.1854,\n      \"hit_rate@10\": 0.66066,\n      \"tail_recall@10\": 0.02471,\n      \"catalog_coverage@10\": 0.3151,\n      \"unique_items_recommended\": 530\n    },\n    \"test\": {\n      \"ndcg@10\": 0.18509,\n      \"ndcg@10_ci95\": [\n        0.17246,\n        0.19772\n      ],\n      \"recall@10\": 0.11246,\n      \"hit_rate@10\": 0.67975,\n      \"tail_recall@10\": 0.01478,\n      \"catalog_coverage@10\": 0.3258,\n      \"unique_items_recommended\": 548\n    },\n    \"core_bytes\": 2182,\n    \"file_bytes\": 2182,\n    \"fit_and_score_ms\": 908.49\n  }\n}"
+  },
+  "checked_at": "2026-12-29T02:16:23.757196+00:00"
+}

@@ -1,0 +1,39 @@
+{
+  "gate": "recsys_ml1m_eval_gate",
+  "dataset": "ml-1m (1,000,209 ratings, 6,040 users, 3,706 items)",
+  "candidate": "candidate_b_symbolic_ml1m.py",
+  "strategy": "ML-1M Track-B (R2): Non-Starving Mild-IUF Co-Occurrence + Content Prior",
+  "passed": false,
+  "audit_issues": [],
+  "deterministic": true,
+  "metrics": {
+    "val": {
+      "ndcg@10": 0.10216,
+      "ndcg@10_ci95": [
+        0.09826,
+        0.10606
+      ],
+      "recall@10": 0.0832,
+      "hit_rate@10": 0.45348,
+      "tail_recall@10": 0.00211,
+      "catalog_coverage@10": 0.13492,
+      "unique_items_recommended": 500
+    },
+    "test": {
+      "ndcg@10": 0.13388,
+      "ndcg@10_ci95": [
+        0.12937,
+        0.13839
+      ],
+      "recall@10": 0.05713,
+      "hit_rate@10": 0.55199,
+      "tail_recall@10": 0.00098,
+      "catalog_coverage@10": 0.13519,
+      "unique_items_recommended": 501
+    },
+    "core_bytes": 1916,
+    "file_bytes": 1916,
+    "fit_ms": 1866.45,
+    "eval_both_splits_ms": 6532.95
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "most_popular": {
+    "val": {
+      "ndcg@10": 0.0659,
+      "ndcg@10_ci95": [
+        0.05821,
+        0.07358
+      ],
+      "recall@10": 0.06715,
+      "hit_rate@10": 0.33934,
+      "tail_recall@10": 0.0,
+      "catalog_coverage@10": 0.03924,
+      "unique_items_recommended": 66
+    },
+    "test": {
+      "ndcg@10": 0.11038,
+      "ndcg@10_ci95": [
+        0.10054,
+        0.12021
+      ],
+      "recall@10": 0.05848,
+      "hit_rate@10": 0.52386,
+      "tail_recall@10": 0.0,
+      "catalog_coverage@10": 0.0434,
+      "unique_items_recommended": 73
+    }
+  },
+  "cosine_item_knn": {
+    "val": {
+      "ndcg@10": 0.14462,
+      "ndcg@10_ci95": [
+        0.13326,
+        0.15598
+      ],
+      "recall@10": 0.14851,
+      "hit_rate@10": 0.56628,
+      "tail_recall@10": 0.00034,
+      "catalog_coverage@10": 0.12128,
+      "unique_items_recommended": 204
+    },
+    "test": {
+      "ndcg@10": 0.17253,
+      "ndcg@10_ci95": [
+        0.1602,
+        0.18486
+      ],
+      "recall@10": 0.10401,
+      "hit_rate@10": 0.65642,
+      "tail_recall@10": 0.00131,
+      "catalog_coverage@10": 0.12485,
+      "unique_items_recommended": 210
+    }
+  },
+  "truncated_svd_k24": {
+    "val": {
+      "ndcg@10": 0.13661,
+      "ndcg@10_ci95": [
+        0.12545,
+        0.14778
+      ],
+      "recall@10": 0.14316,
+      "hit_rate@10": 0.55143,
+      "tail_recall@10": 0.00818,
+      "catalog_coverage@10": 0.24732,
+      "unique_items_recommended": 416
+    },
+    "test": {
+      "ndcg@10": 0.16188,
+      "ndcg@10_ci95": [
+        0.15012,
+        0.17363
+      ],
+      "recall@10": 0.09548,
+      "hit_rate@10": 0.62778,
+      "tail_recall@10": 0.00516,
+      "catalog_coverage@10": 0.261,
+      "unique_items_recommended": 439
+    }
+  }
+}

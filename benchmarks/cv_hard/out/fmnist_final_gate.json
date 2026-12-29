@@ -1,0 +1,38 @@
+{
+  "gate": "cv_fmnist_eval_gate",
+  "dataset": "fmnist",
+  "candidate": "fmnist_final_hybrid.py",
+  "strategy": "FMNIST Final-Hybrid: HOG + Texture-Std + Zero-Byte Conv + Multi-Scale RFF (4-bit)",
+  "passed": true,
+  "audit_issues": [],
+  "deterministic": true,
+  "metrics": {
+    "val_accuracy": 0.8881,
+    "val_ci95": [
+      0.88177,
+      0.89413
+    ],
+    "test_accuracy": 0.8838,
+    "test_ci95": [
+      0.87737,
+      0.88993
+    ],
+    "val_test_gap": 0.0043,
+    "core_bytes": 15667,
+    "file_bytes": 15667,
+    "latency_ms_per_1k": 271.81,
+    "min_class_recall": 0.678,
+    "per_class_recall": {
+      "0": 0.861,
+      "1": 0.964,
+      "2": 0.743,
+      "3": 0.908,
+      "4": 0.845,
+      "5": 0.951,
+      "6": 0.678,
+      "7": 0.96,
+      "8": 0.972,
+      "9": 0.956
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "gate": "gate_recsys_final",
+  "ok": true,
+  "verdict": "GATE_PASS",
+  "cwd": ".",
+  "diff_bytes": 0,
+  "diff_sha256": "",
+  "failures": [],
+  "cmd_result": {
+    "cmd": "python3 eval_gate.py --candidate final_solution.py --output out/final_gate.json --min-ndcg10 0.16",
+    "returncode": 0,
+    "elapsed_s": 3.584,
+    "output_tail": "{\n  \"gate\": \"recsys_ml100k_eval_gate\",\n  \"candidate\": \"final_solution.py\",\n  \"strategy\": \"Final-Hybrid (R2): Temporal-EASE^R + Asymmetric IUF Co-Occurrence + Content Prior\",\n  \"passed\": true,\n  \"audit_issues\": [],\n  \"deterministic\": true,\n  \"metrics\": {\n    \"val\": {\n      \"ndcg@10\": 0.19604,\n      \"ndcg@10_ci95\": [\n        0.18322,\n        0.20887\n      ],\n      \"recall@10\": 0.18687,\n      \"hit_rate@10\": 0.66384,\n      \"tail_recall@10\": 0.02341,\n      \"catalog_coverage@10\": 0.31629,\n      \"unique_items_recommended\": 532\n    },\n    \"test\": {\n      \"ndcg@10\": 0.18696,\n      \"ndcg@10_ci95\": [\n        0.17462,\n        0.19931\n      ],\n      \"recall@10\": 0.11526,\n      \"hit_rate@10\": 0.69141,\n      \"tail_recall@10\": 0.01389,\n      \"catalog_coverage@10\": 0.33294,\n      \"unique_items_recommended\": 560\n    },\n    \"core_bytes\": 2775,\n    \"file_bytes\": 2775,\n    \"fit_and_score_ms\": 1965.59\n  }\n}"
+  },
+  "checked_at": "2026-12-29T02:16:59.572981+00:00"
+}

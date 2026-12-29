@@ -1,0 +1,16 @@
+{
+  "gate": "gate_cv_track_a",
+  "ok": true,
+  "verdict": "GATE_PASS",
+  "cwd": ".",
+  "diff_bytes": 0,
+  "diff_sha256": "",
+  "failures": [],
+  "cmd_result": {
+    "cmd": "python3 eval_gate.py --candidate candidate_a_spectral.py --output out/gate_a.json --min-acc 0.90",
+    "returncode": 0,
+    "elapsed_s": 5.581,
+    "output_tail": "{\n  \"gate\": \"cv_mnist_eval_gate\",\n  \"candidate\": \"candidate_a_spectral.py\",\n  \"strategy\": \"Track-A (R2): Ultra-Compact Spectral-Curvature 4-bit Nibble (654B core)\",\n  \"passed\": true,\n  \"audit_issues\": [],\n  \"deterministic\": true,\n  \"metrics\": {\n    \"val_accuracy\": 0.9112,\n    \"val_ci95\": [\n      0.905466,\n      0.916618\n    ],\n    \"test_accuracy\": 0.9136,\n    \"test_ci95\": [\n      0.907933,\n      0.918949\n    ],\n    \"val_test_gap\": -0.0024,\n    \"core_bytes\": 654,\n    \"file_bytes\": 2090,\n    \"latency_ms_per_1k\": 163.93,\n    \"min_class_recall\": 0.7413,\n    \"per_class_recall\": {\n      \"0\": 0.9704,\n      \"1\": 0.9771,\n      \"2\": 0.9099,\n      \"3\": 0.9812,\n      \"4\": 0.9593,\n      \"5\": 0.8386,\n      \"6\": 0.952,\n      \"7\": 0.9553,\n      \"8\": 0.7413,\n      \"9\": 0.8325\n    }\n  }\n}"
+  },
+  "checked_at": "2026-12-29T02:17:43.209334+00:00"
+}

@@ -1,0 +1,12 @@
+{
+  "nearest_centroid_raw784": {
+    "val_accuracy": 0.8085,
+    "test_accuracy": 0.8204,
+    "weight_bytes_fp32": 31360
+  },
+  "linear_ridge_raw784": {
+    "val_accuracy": 0.8479,
+    "test_accuracy": 0.8537,
+    "weight_bytes_fp32": 31360
+  }
+}

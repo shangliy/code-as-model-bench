@@ -1,0 +1,16 @@
+{
+  "gate": "gate_cv_track_b",
+  "ok": true,
+  "verdict": "GATE_PASS",
+  "cwd": ".",
+  "diff_bytes": 0,
+  "diff_sha256": "",
+  "failures": [],
+  "cmd_result": {
+    "cmd": "python3 eval_gate.py --candidate candidate_b_compact_ml.py --output out/gate_b.json --min-acc 0.95",
+    "returncode": 0,
+    "elapsed_s": 6.679,
+    "output_tail": "{\n  \"gate\": \"cv_mnist_eval_gate\",\n  \"candidate\": \"candidate_b_compact_ml.py\",\n  \"strategy\": \"Track-B: Deskewed Micro-HOG + Spectral + Zero-Byte-Seed RFF (Closed-Form Ridge)\",\n  \"passed\": true,\n  \"audit_issues\": [],\n  \"deterministic\": true,\n  \"metrics\": {\n    \"val_accuracy\": 0.973,\n    \"val_ci95\": [\n      0.969637,\n      0.976\n    ],\n    \"test_accuracy\": 0.9777,\n    \"test_ci95\": [\n      0.974617,\n      0.980416\n    ],\n    \"val_test_gap\": -0.0047,\n    \"core_bytes\": 11261,\n    \"file_bytes\": 11261,\n    \"latency_ms_per_1k\": 168.96,\n    \"min_class_recall\": 0.9564,\n    \"per_class_recall\": {\n      \"0\": 0.9898,\n      \"1\": 0.9912,\n      \"2\": 0.9748,\n      \"3\": 0.9861,\n      \"4\": 0.9684,\n      \"5\": 0.9742,\n      \"6\": 0.9791,\n      \"7\": 0.9737,\n      \"8\": 0.9815,\n      \"9\": 0.9564\n    }\n  }\n}"
+  },
+  "checked_at": "2026-12-29T02:17:50.269011+00:00"
+}

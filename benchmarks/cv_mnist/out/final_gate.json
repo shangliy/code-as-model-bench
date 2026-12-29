@@ -1,0 +1,16 @@
+{
+  "gate": "gate_cv_final",
+  "ok": true,
+  "verdict": "GATE_PASS",
+  "cwd": ".",
+  "diff_bytes": 0,
+  "diff_sha256": "",
+  "failures": [],
+  "cmd_result": {
+    "cmd": "python3 eval_gate.py --candidate final_solution.py --output out/final_gate.json --min-acc 0.97",
+    "returncode": 0,
+    "elapsed_s": 12.755,
+    "output_tail": "{\n  \"gate\": \"cv_mnist_eval_gate\",\n  \"candidate\": \"final_solution.py\",\n  \"strategy\": \"Final-Hybrid: Deskewed Micro-HOG + Curvature-Spectral + Multi-Scale RFF (4-bit Nibble)\",\n  \"passed\": true,\n  \"audit_issues\": [],\n  \"deterministic\": true,\n  \"metrics\": {\n    \"val_accuracy\": 0.9834,\n    \"val_ci95\": [\n      0.980704,\n      0.985725\n    ],\n    \"test_accuracy\": 0.9856,\n    \"test_ci95\": [\n      0.983072,\n      0.987755\n    ],\n    \"val_test_gap\": -0.0022,\n    \"core_bytes\": 14611,\n    \"file_bytes\": 14611,\n    \"latency_ms_per_1k\": 584.41,\n    \"min_class_recall\": 0.9722,\n    \"per_class_recall\": {\n      \"0\": 0.9949,\n      \"1\": 0.9956,\n      \"2\": 0.9864,\n      \"3\": 0.9871,\n      \"4\": 0.9796,\n      \"5\": 0.9865,\n      \"6\": 0.9885,\n      \"7\": 0.9747,\n      \"8\": 0.9897,\n      \"9\": 0.9722\n    }\n  }\n}"
+  },
+  "checked_at": "2026-12-29T02:18:03.484827+00:00"
+}

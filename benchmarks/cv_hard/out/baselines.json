@@ -1,0 +1,14 @@
+{
+  "fmnist": {
+    "nearest_centroid_test": 0.6771,
+    "linear_ridge_raw784_test": 0.8075,
+    "track_a_val": 0.7957,
+    "hybrid_q4_val": 0.8882
+  },
+  "cifar10": {
+    "nearest_centroid_test": 0.2772,
+    "linear_ridge_raw3072_test": 0.3973,
+    "track_a_val": 0.6206,
+    "hybrid_q4_val": 0.6454
+  }
+}
