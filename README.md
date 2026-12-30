@@ -134,13 +134,16 @@ See [`docs/DATASETS.md`](docs/DATASETS.md) for the exact expected directory tree
 
 ---
 
-## Multi-Agent Synthesis & Audit Blueprints (`persona-org`)
+## Multi-Agent Synthesis & Algorithm-Discovery Blueprints (`persona-org`)
 
-The benchmark synthesis and GEO audit workflows are captured as reusable `persona-org` blueprints in [`blueprints/`](blueprints/):
+The benchmark synthesis, GEO audit, and v3 Automated Algorithm Discovery teams are shipped as zero-copy reusable `persona-org` blueprints in [`blueprints/`](blueprints/):
 
 - [`blueprints/cv-code-classifier.org.py`](blueprints/cv-code-classifier.org.py) — Track A (sub-KB spectral) vs. Track B (analytic HOG+RFF) + blind leak auditor + Pareto judge
 - [`blueprints/recsys-code-ranker.org.py`](blueprints/recsys-code-ranker.org.py) — Track A (closed-form EASE^R) vs. Track B (symbolic IUF+content) + chronological zero-leakage gate
 - [`blueprints/repo-geo-optimizer.org.py`](blueprints/repo-geo-optimizer.org.py) — 6-role cross-squad GEO & launch audit pipeline (`geo_crawler_eng`, `geo_semantic_eng`, `brand_lead`, `gtm_operator`, `rev_code`, `skeptic_dev`)
+- [`blueprints/sys-heuristic-bench.org.py`](blueprints/sys-heuristic-bench.org.py) — *(v3)* Systems Heuristic Discovery Studio: zero-weight $O(1)$ cache eviction & scheduling policies across multi-workload traces
+- [`blueprints/edge-signal-c99.org.py`](blueprints/edge-signal-c99.org.py) — *(v3)* Edge Signal C99/WASM 3D-Pareto Studio: `<16 KB` zero-malloc ANSI C99 biomedical/industrial DSP compiled with `-Werror` + UBSan
+- [`blueprints/algo-discovery-ood.org.py`](blueprints/algo-discovery-ood.org.py) — *(v3)* Online Bandit & OOD Symbolic Physics Studio: causal non-stationary regret & out-of-distribution equation extrapolation
 
 ---
 
