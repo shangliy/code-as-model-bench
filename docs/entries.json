@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-29",
+  "generated_at": "2026-12-30",
   "repo_url": "https://github.com/shangliy/code-as-model-bench",
   "gh_blob_base": "https://github.com/shangliy/code-as-model-bench/blob/main",
   "verification_summary": {
-    "verified_at": "2026-12-29",
-    "total_standalone_models": 28,
-    "passed": 28,
+    "verified_at": "2026-12-30",
+    "total_standalone_models": 40,
+    "passed": 40,
     "failed": 0,
     "max_abs_delta": 5e-06,
-    "elapsed_seconds": 122.07
+    "elapsed_seconds": 135.43
   },
   "benchmarks": [
     {
@@ -290,6 +290,90 @@
         {
           "label": "Separable CNN-GRU HAR (PMC 2022)",
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9712670/"
+        }
+      ]
+    },
+    {
+      "id": "cache_eviction",
+      "name": "Cache Eviction (5 Regimes)",
+      "domain": "systems_cache",
+      "domain_group": "systems",
+      "domain_label": "Systems · Cache Policy",
+      "primary_label": "Mean Hit Ratio",
+      "metric_format": "pct",
+      "split_protocol": "Held-Out Test Seed=2026 (100k ops across 5 Regimes: Zipf, Scan, Loop, Phase-Shift, Burst; C=256)",
+      "dataset_desc": "Zero-weight O(1) cache eviction algorithm discovery vs. FIFO, LRU, LFU, ARC, and S3-FIFO (SOSP'23); Belady MIN offline oracle = 73.99%.",
+      "latency_unit": "µs / op",
+      "lit_links": [
+        {
+          "label": "S3-FIFO (Yang et al., SOSP 2023)",
+          "url": "https://s3fifo.com/"
+        },
+        {
+          "label": "ARC (Megiddo & Modha, FAST 2003)",
+          "url": "https://www.usenix.org/conference/fast-03/arc-self-tuning-low-overhead-replacement-cache"
+        }
+      ]
+    },
+    {
+      "id": "edge_imu_c99",
+      "name": "Edge IMU C99 (Raw 9×128)",
+      "domain": "edge_dsp_c99",
+      "domain_group": "edge_c99",
+      "domain_label": "Edge · Bare-Metal ANSI C99",
+      "primary_label": "Test Accuracy",
+      "metric_format": "pct",
+      "split_protocol": "Official Subject-Disjoint Raw 9×128 50Hz Waveforms (17 Train / 4 Val / 9 Unseen Test Subjects, N=2,947)",
+      "dataset_desc": "Raw 9-channel 50Hz IMU waveforms (zero pre-engineered features). Single-file zero-malloc ANSI C99 (-Werror, UBSan+ASan PASS) beats sklearn on accuracy, size (315× smaller), AND speed (10.3× faster).",
+      "latency_unit": "µs / win",
+      "lit_links": [
+        {
+          "label": "UCI HAR Raw Inertial Signals",
+          "url": "https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones"
+        }
+      ]
+    },
+    {
+      "id": "bandit_drift",
+      "name": "Non-Stationary Bandit",
+      "domain": "online_bandit",
+      "domain_group": "algo_ood",
+      "domain_label": "Online · Contextual Bandit",
+      "primary_label": "Reward Efficiency",
+      "metric_format": "dec4",
+      "split_protocol": "Causal Held-Out Test Stream Seed=2026 (T=10,000 steps, K=8 arms, d=12, 3 Abrupt Shifts + Continuous Drift)",
+      "dataset_desc": "Zero-static-weight streaming bandit discovery (1 - CumRegret / RandomRegret). D-LinUCB + Page-Hinkley cuts regret -24.8% vs. Sliding-Window LinUCB at 6.4× less RAM & 1.5× faster.",
+      "latency_unit": "µs / step",
+      "lit_links": [
+        {
+          "label": "LinUCB (Li et al., WWW 2010)",
+          "url": "https://arxiv.org/abs/1003.0146"
+        },
+        {
+          "label": "Discounted Linear Bandits (Russac et al., NeurIPS 2019)",
+          "url": "https://arxiv.org/abs/1909.09146"
+        }
+      ]
+    },
+    {
+      "id": "ood_physics",
+      "name": "OOD Symbolic Physics",
+      "domain": "ood_symbolic",
+      "domain_group": "algo_ood",
+      "domain_label": "SciML · OOD Extrapolation",
+      "primary_label": "OOD Test R²",
+      "metric_format": "dec4",
+      "split_protocol": "Strict Regime-Boundary Split Across 4 Nonlinear Laws (Train Low Regime -> Test 2.5–5× Unseen High Regime, 1% Noise)",
+      "dataset_desc": "Generic data-driven symbolic regression (zero hardcoded formulas; passes column-permutation + scaling + random-constant audit at 0.9992) where GBDT (-5.20), RF (-5.19), and MLP (-3.82) collapse.",
+      "latency_unit": "ms (fit+pred)",
+      "lit_links": [
+        {
+          "label": "SINDy (Brunton et al., PNAS 2016)",
+          "url": "https://www.pnas.org/doi/10.1073/pnas.1517384113"
+        },
+        {
+          "label": "SRBench (La Cava et al., NeurIPS 2021)",
+          "url": "https://arxiv.org/abs/2107.14351"
         }
       ]
     }
@@ -1883,6 +1967,1071 @@
       "file_bytes": 1775,
       "byte_mode": "exact_file",
       "is_pareto": true
+    },
+    {
+      "id": "cache_trad_fifo",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "FIFO (First-In First-Out)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Classic O(1) First-In First-Out ring-buffer eviction baseline.",
+      "primary_metric": 0.4656,
+      "primary_ci95": [
+        0.46251,
+        0.46869
+      ],
+      "val_metric": 0.46418,
+      "secondary_metrics": {
+        "zipf_heavy": 0.57815,
+        "scan_pollution": 0.481,
+        "looping_ws": 0.0,
+        "phase_shift": 0.78665,
+        "correlated_burst": 0.4822,
+        "worst_regime_delta_vs_s3fifo": -0.674,
+        "max_tracked_entries": 256,
+        "est_metadata_bytes_per_entry": 4.03
+      },
+      "size_bytes": 490,
+      "latency_ms": 0.1689,
+      "framework": "python-stdlib",
+      "code_snippet": "if key in q: return True; if len(q)>=C: q.popitem(last=False); q[key]=None",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_trad_lru",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "LRU (Least Recently Used)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Classic O(1) recency-ordered doubly-linked-list eviction policy.",
+      "primary_metric": 0.4906,
+      "primary_ci95": [
+        0.4875,
+        0.4937
+      ],
+      "val_metric": 0.48804,
+      "secondary_metrics": {
+        "zipf_heavy": 0.6282,
+        "scan_pollution": 0.5034,
+        "looping_ws": 0.0,
+        "phase_shift": 0.8176,
+        "correlated_burst": 0.5038,
+        "worst_regime_delta_vs_s3fifo": -0.674,
+        "max_tracked_entries": 256,
+        "est_metadata_bytes_per_entry": 4.03
+      },
+      "size_bytes": 526,
+      "latency_ms": 0.1826,
+      "framework": "python-stdlib",
+      "code_snippet": "if key in q: q.move_to_end(key); return True; if len(q)>=C: q.popitem(last=False); q[key]=None",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_trad_lfu",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "LFU (Exact O(1) Least Frequently Used)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Exact O(1) frequency-bucket LFU with LRU tie-breaking (no aging).",
+      "primary_metric": 0.48499,
+      "primary_ci95": [
+        0.48189,
+        0.48809
+      ],
+      "val_metric": 0.48551,
+      "secondary_metrics": {
+        "zipf_heavy": 0.692,
+        "scan_pollution": 0.5602,
+        "looping_ws": 0.0,
+        "phase_shift": 0.6047,
+        "correlated_burst": 0.56805,
+        "worst_regime_delta_vs_s3fifo": -0.674,
+        "max_tracked_entries": 256,
+        "est_metadata_bytes_per_entry": 10.94
+      },
+      "size_bytes": 1418,
+      "latency_ms": 0.4803,
+      "framework": "python-stdlib",
+      "code_snippet": "buckets[min_freq].popitem(last=False); key_freq[key]=1; min_freq=1",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "cache_trad_arc",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "ARC (Megiddo & Modha, FAST 2003)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Self-tuning Adaptive Replacement Cache balancing T1/T2 recency vs frequency via B1/B2 ghost lists.",
+      "primary_metric": 0.52682,
+      "primary_ci95": [
+        0.52372,
+        0.52991
+      ],
+      "val_metric": 0.52638,
+      "secondary_metrics": {
+        "zipf_heavy": 0.6874,
+        "scan_pollution": 0.56415,
+        "looping_ws": 0.0,
+        "phase_shift": 0.8071,
+        "correlated_burst": 0.57545,
+        "worst_regime_delta_vs_s3fifo": -0.674,
+        "max_tracked_entries": 512,
+        "est_metadata_bytes_per_entry": 12.06
+      },
+      "size_bytes": 2282,
+      "latency_ms": 0.3336,
+      "framework": "python-stdlib",
+      "code_snippet": "b1 hit -> p=min(c,p+max(1,|b2|/|b1|)); b2 hit -> p=max(0,p-max(1,|b1|/|b2|)); replace(key)",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_trad_s3fifo",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "S3-FIFO (Yang et al., SOSP 2023)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Modern static 3-queue FIFO (10% Small + 90% Main + 90% Ghost) with 2-bit promotion counters.",
+      "primary_metric": 0.66174,
+      "primary_ci95": [
+        0.6588,
+        0.66467
+      ],
+      "val_metric": 0.66074,
+      "secondary_metrics": {
+        "zipf_heavy": 0.6937,
+        "scan_pollution": 0.5656,
+        "looping_ws": 0.674,
+        "phase_shift": 0.7964,
+        "correlated_burst": 0.579,
+        "worst_regime_delta_vs_s3fifo": 0.0,
+        "max_tracked_entries": 487,
+        "est_metadata_bytes_per_entry": 11.31
+      },
+      "size_bytes": 2375,
+      "latency_ms": 0.302,
+      "framework": "python-stdlib",
+      "code_snippet": "Small(10%) + Main(90%) + Ghost(90%) FIFO; 2-bit freq counters (0..3), no hit reordering",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_code_track_a",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "Track A (sys_heuristic_eng): Lazy-Decay Adaptive S3-FIFO (LDA-S3FIFO)",
+      "paradigm": "code_as_model",
+      "verification": "local_verified",
+      "description": "Zero-weight O(1) structural multi-queue policy (no sketch): adaptive probation FIFO, 2-bit lazy-decay Clock-FIFO main packed as (epoch<<2)|freq, isolated cold/warm ghosts, and non-stripping cold-ghost probes pinning loops near Belady MIN.",
+      "primary_metric": 0.69108,
+      "primary_ci95": [
+        0.68821,
+        0.69394
+      ],
+      "val_metric": 0.69096,
+      "secondary_metrics": {
+        "zipf_heavy": 0.68615,
+        "scan_pollution": 0.5632,
+        "looping_ws": 0.8355,
+        "phase_shift": 0.793,
+        "correlated_burst": 0.57755,
+        "worst_regime_delta_vs_s3fifo": -0.00755,
+        "max_tracked_entries": 768,
+        "est_metadata_bytes_per_entry": 20.25
+      },
+      "size_bytes": 7059,
+      "file_bytes": 7059,
+      "latency_ms": 0.5367,
+      "framework": "python-stdlib",
+      "code_snippet": "eff = (packed & 3) >> age; cold miss -> small only; g_small hit -> probe 4 eff==0 main tail",
+      "source_file": "benchmarks/v3_cache_eviction/candidate_a_policy.py",
+      "verified_sha256": "7cd2cc7f22e09ff9",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_code_track_b",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "Track B (ml_synth_compact): Doorkeeper-Gated HeavyKeeper Sketch (DG-HK)",
+      "paradigm": "code_as_model",
+      "verification": "local_verified",
+      "description": "Zero-weight O(1) compact frequency-sketch + Doorkeeper policy (zero ghost dict): 4-way set-associative HeavyKeeper (fp24|c8) + 1,536-bit Bloom Doorkeeper + exact 32-bucket min-frequency main cache and adaptive probation window.",
+      "primary_metric": 0.6807,
+      "primary_ci95": [
+        0.6778,
+        0.68358
+      ],
+      "val_metric": 0.68007,
+      "secondary_metrics": {
+        "zipf_heavy": 0.7005,
+        "scan_pollution": 0.5675,
+        "looping_ws": 0.829,
+        "phase_shift": 0.7301,
+        "correlated_burst": 0.5764,
+        "worst_regime_delta_vs_s3fifo": -0.0663,
+        "max_tracked_entries": 960,
+        "est_metadata_bytes_per_entry": 17.16
+      },
+      "size_bytes": 7791,
+      "file_bytes": 7791,
+      "latency_ms": 2.0808,
+      "framework": "python-stdlib",
+      "code_snippet": "hh[set+way] = (fp24<<8)|c8; exact min-bucket duel: (dk_seen or c>=2) and c > vic_c",
+      "source_file": "benchmarks/v3_cache_eviction/candidate_b_sketch.py",
+      "verified_sha256": "9b1097dbdf6e2399",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
+      "is_pareto": false
+    },
+    {
+      "id": "cache_code_hybrid",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "Final Hybrid (auto_researcher): Regret-Guided HeavyKeeper-Ghost (RHG-Cache)",
+      "paradigm": "code_as_model",
+      "verification": "local_verified",
+      "description": "Fuses Track A reuse-distance ghost telemetry & adaptive burst probation with Track B 4-way HeavyKeeper sketch & exact O(1) 32-bucket min-frequency main cache; 256-op sliding regret triggers clean phase-shift decay with zero scan/loop false positives.",
+      "primary_metric": 0.69318,
+      "primary_ci95": [
+        0.69031,
+        0.69603
+      ],
+      "val_metric": 0.70035,
+      "secondary_metrics": {
+        "zipf_heavy": 0.7006,
+        "scan_pollution": 0.56795,
+        "looping_ws": 0.84175,
+        "phase_shift": 0.78905,
+        "correlated_burst": 0.56655,
+        "worst_regime_delta_vs_s3fifo": -0.01245,
+        "max_tracked_entries": 1024,
+        "est_metadata_bytes_per_entry": 24.53
+      },
+      "size_bytes": 7613,
+      "file_bytes": 7613,
+      "latency_ms": 1.792,
+      "framework": "python-stdlib",
+      "code_snippet": "hh[4-way]=(fp24<<8)|c8; bsig=wh+short_g; if trh>=24 and 3*trh>tmh: decay(8); if c>vic_c: pop_min()",
+      "source_file": "benchmarks/v3_cache_eviction/final_policy.py",
+      "verified_sha256": "7e30759e4507224e",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
+      "is_pareto": true
+    },
+    {
+      "id": "edge_trad_logreg",
+      "benchmark": "edge_imu_c99",
+      "domain": "edge_dsp_c99",
+      "name": "Logistic Regression (L-BFGS, Raw 1152D)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "StandardScaler + Multinomial L2 Logistic Regression directly on raw 9x128=1,152 IMU waveform samples.",
+      "primary_metric": 0.56702,
+      "primary_ci95": [
+        0.54905,
+        0.58481
+      ],
+      "val_metric": 0.60696,
+      "secondary_metrics": {
+        "macro_f1": 0.53646,
+        "min_class_recall": 0.2238,
+        "val_test_gap": 0.03994,
+        "per_class_recall": {
+          "0": 0.2238,
+          "1": 0.4246,
+          "2": 0.2524,
+          "3": 0.7597,
+          "4": 0.6466,
+          "5": 1.0
+        },
+        "latency_unit": "us / win",
+        "fit_seconds": 5.19
+      },
+      "size_bytes": 56475,
+      "latency_ms": 2.178,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_edge_c99/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "edge_trad_rf",
+      "benchmark": "edge_imu_c99",
+      "domain": "edge_dsp_c99",
+      "name": "Random Forest (100 trees, Raw 1152D)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "100 CART trees fit directly on raw 9x128=1,152 IMU waveform samples (single-threaded inference).",
+      "primary_metric": 0.83135,
+      "primary_ci95": [
+        0.81741,
+        0.84444
+      ],
+      "val_metric": 0.85889,
+      "secondary_metrics": {
+        "macro_f1": 0.83001,
+        "min_class_recall": 0.707,
+        "val_test_gap": 0.02754,
+        "per_class_recall": {
+          "0": 0.9274,
+          "1": 0.707,
+          "2": 0.8524,
+          "3": 0.7699,
+          "4": 0.7218,
+          "5": 1.0
+        },
+        "latency_unit": "us / win",
+        "fit_seconds": 8.0
+      },
+      "size_bytes": 11452923,
+      "latency_ms": 17.597,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_edge_c99/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "edge_trad_hgb",
+      "benchmark": "edge_imu_c99",
+      "domain": "edge_dsp_c99",
+      "name": "HistGradientBoosting (GBDT, Raw 1152D)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Histogram GBDT fit directly on raw 9x128=1,152 IMU waveform samples (subject-disjoint).",
+      "primary_metric": 0.87784,
+      "primary_ci95": [
+        0.86552,
+        0.88918
+      ],
+      "val_metric": 0.89884,
+      "secondary_metrics": {
+        "macro_f1": 0.87725,
+        "min_class_recall": 0.7801,
+        "val_test_gap": 0.021,
+        "per_class_recall": {
+          "0": 0.9859,
+          "1": 0.7919,
+          "2": 0.9,
+          "3": 0.8045,
+          "4": 0.7801,
+          "5": 1.0
+        },
+        "latency_unit": "us / win",
+        "fit_seconds": 139.77
+      },
+      "size_bytes": 5142554,
+      "latency_ms": 175.517,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_edge_c99/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "edge_trad_mlp",
+      "benchmark": "edge_imu_c99",
+      "domain": "edge_dsp_c99",
+      "name": "MLP Neural Net (128-64, Adam, Raw 1152D)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "StandardScaler + 2-hidden-layer MLP (128-64 ReLU, Adam) directly on raw 9x128=1,152 IMU waveforms.",
+      "primary_metric": 0.86597,
+      "primary_ci95": [
+        0.85319,
+        0.87779
+      ],
+      "val_metric": 0.83956,
+      "secondary_metrics": {
+        "macro_f1": 0.86819,
+        "min_class_recall": 0.7882,
+        "val_test_gap": -0.0264,
+        "per_class_recall": {
+          "0": 0.8851,
+          "1": 0.8811,
+          "2": 0.819,
+          "3": 0.7882,
+          "4": 0.859,
+          "5": 0.9497
+        },
+        "latency_unit": "us / win",
+        "fit_seconds": 5.68
+      },
+      "size_bytes": 1911324,
+      "latency_ms": 6.521,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_edge_c99/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "edge_code_track_a",
+      "benchmark": "edge_imu_c99",
+      "domain": "edge_dsp_c99",
+      "name": "Track A: Pure-NumPy Spectral DSP + Closed-Form Ridge (int8)",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Pure-NumPy vectorized DSP on raw 9x128 IMU waveforms (morphology, IQR/MAD, jerk, gravity tilt, cross-axis corr, FFT dB-log bands) + closed-form L2 Ridge packed in int8.",
+      "primary_metric": 0.94842,
+      "primary_ci95": [
+        0.93984,
+        0.95584
+      ],
+      "val_metric": 0.95619,
+      "secondary_metrics": {
+        "macro_f1": 0.94865,
+        "min_class_recall": 0.9022,
+        "val_test_gap": 0.00776,
+        "per_class_recall": {
+          "0": 0.9839,
+          "1": 0.949,
+          "2": 0.9286,
+          "3": 0.9022,
+          "4": 0.9549,
+          "5": 0.9665
+        },
+        "latency_unit": "us / win",
+        "ubsan_pass": null,
+        "speedup_vs_best_sklearn": 1.71,
+        "speedup_vs_python_dsp": 1.0
+      },
+      "size_bytes": 6355,
+      "latency_ms": 102.38,
+      "framework": "pure-numpy",
+      "code_snippet": "F = _extract_dsp(X_raw); y = np.argmax(((F - _MU) * _INVS) @ _W.T + _B, axis=1)",
+      "source_file": "benchmarks/v3_edge_c99/candidate_a_spectral.py",
+      "verified_sha256": "bb302ddc4d5f61bc",
+      "file_bytes": 6355,
+      "byte_mode": "exact_file",
+      "is_pareto": true,
+      "verified_delta": 0.0
+    },
+    {
+      "id": "edge_code_track_b",
+      "benchmark": "edge_imu_c99",
+      "domain": "edge_dsp_c99",
+      "name": "Track B: Bare-Metal ANSI C99 Goertzel + Morphology (Zero-Malloc)",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Zero-dependency stack-only ANSI C99 (<8KB source, 0 malloc, -Werror + UBSan clean): interleaved 6-bin Goertzel + morphology/jerk/gravity/correlations + 6-bit linear readout.",
+      "primary_metric": 0.95521,
+      "primary_ci95": [
+        0.94713,
+        0.9621
+      ],
+      "val_metric": 0.98131,
+      "secondary_metrics": {
+        "macro_f1": 0.95464,
+        "min_class_recall": 0.9124,
+        "val_test_gap": 0.02611,
+        "per_class_recall": {
+          "0": 0.9738,
+          "1": 0.9406,
+          "2": 0.9595,
+          "3": 0.9124,
+          "4": 0.9436,
+          "5": 0.9981
+        },
+        "latency_unit": "us / win",
+        "ubsan_pass": true,
+        "speedup_vs_best_sklearn": 11.09,
+        "speedup_vs_python_dsp": 6.47,
+        "object_text_bytes": 6553,
+        "object_data_bytes": 0,
+        "object_bss_bytes": 0,
+        "object_dec_bytes": 6553,
+        "object_file_bytes": 10680,
+        "parity_max_abs_logit_diff": 0.065917,
+        "parity_pred_match_rate": 1.0
+      },
+      "size_bytes": 8609,
+      "latency_ms": 15.832,
+      "framework": "pure-c99",
+      "code_snippet": "for(t=0;t<128;++t)for(k=0;k<6;++k){s0=u[t]+BG[k]*s1[k]-s2[k];s2[k]=s1[k];s1[k]=s0;}",
+      "source_file": "benchmarks/v3_edge_c99/candidate_b_edge.c",
+      "verified_sha256": "3ed7b474fab5c61f",
+      "file_bytes": 8609,
+      "byte_mode": "exact_file",
+      "is_pareto": true,
+      "verified_delta": 0.0
+    },
+    {
+      "id": "edge_code_final",
+      "benchmark": "edge_imu_c99",
+      "domain": "edge_dsp_c99",
+      "name": "Final Hybrid: Bare-Metal ANSI C99 Paired-Real 128-pt FFT + Residual MLP(12)",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Single-file <=16KB zero-malloc ANSI C99 (-Werror + UBSan clean): paired-real 128-pt Radix-2 FFT + dB-log bands & ratios + acc-gyro cross-corr + Residual ReLU MLP(12) + linear skip.",
+      "primary_metric": 0.96369,
+      "primary_ci95": [
+        0.95631,
+        0.96986
+      ],
+      "val_metric": 0.97938,
+      "secondary_metrics": {
+        "macro_f1": 0.96385,
+        "min_class_recall": 0.8839,
+        "val_test_gap": 0.01569,
+        "per_class_recall": {
+          "0": 0.9899,
+          "1": 0.9618,
+          "2": 0.9857,
+          "3": 0.8839,
+          "4": 0.9718,
+          "5": 0.9888
+        },
+        "latency_unit": "us / win",
+        "ubsan_pass": true,
+        "speedup_vs_best_sklearn": 10.32,
+        "speedup_vs_python_dsp": 6.02,
+        "object_text_bytes": 13541,
+        "object_data_bytes": 0,
+        "object_bss_bytes": 0,
+        "object_dec_bytes": 13541,
+        "object_file_bytes": 17744,
+        "parity_max_abs_logit_diff": 0.0507259,
+        "parity_pred_match_rate": 1.0
+      },
+      "size_bytes": 16347,
+      "latency_ms": 17.014,
+      "framework": "pure-c99",
+      "code_snippet": "fft128(re,im); h[i]=max(0,b1[i]+w1[i]*z); lg[k]=bt[k]+wl[k]*z+w2[k]*h;",
+      "source_file": "benchmarks/v3_edge_c99/final_edge.c",
+      "verified_sha256": "ebe51cfd659c33dc",
+      "file_bytes": 16347,
+      "byte_mode": "exact_file",
+      "is_pareto": true,
+      "verified_delta": 0.0
+    },
+    {
+      "id": "bandit_trad_static",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Static Ridge (Warmup-Only)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Learns linear Ridge weights over first 500 warmup steps, then freezes permanently (collapses after regime shifts).",
+      "primary_metric": 0.129117,
+      "primary_ci95": null,
+      "val_metric": 0.122431,
+      "secondary_metrics": {
+        "cum_regret": 3575.18,
+        "final_regime_regret": 895.26,
+        "regime_regrets": [
+          555.21,
+          1006.99,
+          1117.73,
+          895.26
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 3.1,
+        "state_ram_bytes": 11471,
+        "dev_efficiency": 0.122431
+      },
+      "size_bytes": 11471,
+      "latency_ms": 3.1,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_trad_epsgreedy",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Epsilon-Greedy (Linear)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Stationary online Sherman-Morrison Ridge per arm with epsilon=0.10 random exploration.",
+      "primary_metric": 0.405936,
+      "primary_ci95": null,
+      "val_metric": 0.344717,
+      "secondary_metrics": {
+        "cum_regret": 2438.77,
+        "final_regime_regret": 697.58,
+        "regime_regrets": [
+          276.8,
+          702.42,
+          761.97,
+          697.58
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 9.09,
+        "state_ram_bytes": 11653,
+        "dev_efficiency": 0.344717
+      },
+      "size_bytes": 11653,
+      "latency_ms": 9.09,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_trad_linucb",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Vanilla LinUCB",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Classic stationary disjoint LinUCB (Li et al., WWW 2010); strong in-regime, lags severely after abrupt & continuous drift.",
+      "primary_metric": 0.457179,
+      "primary_ci95": null,
+      "val_metric": 0.385224,
+      "secondary_metrics": {
+        "cum_regret": 2228.41,
+        "final_regime_regret": 647.47,
+        "regime_regrets": [
+          162.83,
+          654.31,
+          763.8,
+          647.47
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 18.54,
+        "state_ram_bytes": 11387,
+        "dev_efficiency": 0.385224
+      },
+      "size_bytes": 11387,
+      "latency_ms": 18.54,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_trad_ts",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Linear Thompson Sampling",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Stationary Bayesian Linear Thompson Sampling (Agrawal & Goyal, ICML 2013) with posterior variance sampling.",
+      "primary_metric": 0.435447,
+      "primary_ci95": null,
+      "val_metric": 0.369731,
+      "secondary_metrics": {
+        "cum_regret": 2317.62,
+        "final_regime_regret": 654.08,
+        "regime_regrets": [
+          222.48,
+          653.94,
+          787.12,
+          654.08
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 36.52,
+        "state_ram_bytes": 11657,
+        "dev_efficiency": 0.369731
+      },
+      "size_bytes": 11657,
+      "latency_ms": 36.52,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_trad_sw_linucb",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Sliding-Window LinUCB (W=500)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Non-stationary Sliding-Window LinUCB (W=500 ring buffer + exact matrix re-inversion on touched arms).",
+      "primary_metric": 0.883036,
+      "primary_ci95": null,
+      "val_metric": 0.872536,
+      "secondary_metrics": {
+        "cum_regret": 480.16,
+        "final_regime_regret": 132.06,
+        "regime_regrets": [
+          68.25,
+          128.96,
+          150.89,
+          132.06
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 76.6,
+        "state_ram_bytes": 76275,
+        "dev_efficiency": 0.872536
+      },
+      "size_bytes": 76275,
+      "latency_ms": 76.6,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_code_track_a",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Track A: Residual-CUSUM Reset LinUCB",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Pure-NumPy O(d^2) Sherman-Morrison LinUCB with standardized innovation CUSUM change-point soft resets and per-arm adaptive exploration.",
+      "primary_metric": 0.85771,
+      "primary_ci95": null,
+      "val_metric": 0.847722,
+      "secondary_metrics": {
+        "cum_regret": 584.13,
+        "final_regime_regret": 129.36,
+        "regime_regrets": [
+          122.62,
+          151.3,
+          180.86,
+          129.36
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 52.72,
+        "state_ram_bytes": 12783,
+        "source_bytes": 3994,
+        "dev_efficiency": 0.847722,
+        "ast_clean": true
+      },
+      "size_bytes": 3994,
+      "file_bytes": 3994,
+      "latency_ms": 52.72,
+      "framework": "pure-numpy",
+      "code_snippet": "z2 = err**2 / (obs_var + x @ P[a] @ x)\ncusum = max(0.0, cusum + min(z2, 14.0) - 1.0 - drift)\nif cusum > thresh: soft_reset_all()",
+      "source_file": "benchmarks/v3_algo_ood/candidate_a_adaptive.py",
+      "is_pareto": false,
+      "verified_sha256": "7c85624b985e6d1a",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file"
+    },
+    {
+      "id": "bandit_code_track_b",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Track B: Discounted Sherman-Morrison D-LinUCB",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Zero-inversion O(d^2) state-space stabilized exponential forgetting D-LinUCB (gamma=0.9945, strictly bounded PSD covariance).",
+      "primary_metric": 0.877024,
+      "primary_ci95": null,
+      "val_metric": 0.871944,
+      "secondary_metrics": {
+        "cum_regret": 504.85,
+        "final_regime_regret": 124.5,
+        "regime_regrets": [
+          118.5,
+          122.07,
+          139.77,
+          124.5
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 51.77,
+        "state_ram_bytes": 11076,
+        "source_bytes": 2186,
+        "dev_efficiency": 0.871944,
+        "ast_clean": true
+      },
+      "size_bytes": 2186,
+      "file_bytes": 2186,
+      "latency_ms": 51.77,
+      "framework": "pure-numpy",
+      "code_snippet": "gain = (P[a] @ x) / (obs_var + x @ P[a] @ x)\ntheta[a] += gain * err; P[a] -= outer(gain, P[a] @ x)\nP = gamma * P + (1 - gamma) * p0 * I",
+      "source_file": "benchmarks/v3_algo_ood/candidate_b_discounted.py",
+      "is_pareto": true,
+      "verified_sha256": "92d338db868f4642",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file"
+    },
+    {
+      "id": "bandit_code_hybrid",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Final Hybrid: D-LinUCB + Page-Hinkley/EWMA Soft Inflation",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Fused O(d^2) Discounted Sherman-Morrison D-LinUCB (high steady-state retention gamma=0.9985) + Page-Hinkley/EWMA drift-triggered soft covariance inflation.",
+      "primary_metric": 0.912074,
+      "primary_ci95": null,
+      "val_metric": 0.91284,
+      "secondary_metrics": {
+        "cum_regret": 360.96,
+        "final_regime_regret": 91.58,
+        "regime_regrets": [
+          84.45,
+          93.21,
+          91.71,
+          91.58
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 52.33,
+        "state_ram_bytes": 11861,
+        "source_bytes": 4619,
+        "dev_efficiency": 0.91284,
+        "ast_clean": true
+      },
+      "size_bytes": 4619,
+      "file_bytes": 4619,
+      "latency_ms": 52.33,
+      "framework": "pure-numpy",
+      "code_snippet": "if ph_stat > ph_thresh: P = (1-eta)*P + eta*p0*I; theta *= (1-eta)\ngamma = gamma_base - min(0.015, 0.004 * max(0, ewma_z2 - 1.25))",
+      "source_file": "benchmarks/v3_algo_ood/final_bandit.py",
+      "is_pareto": true,
+      "verified_sha256": "654a069a35ddea89",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file"
+    },
+    {
+      "id": "ood_trad_poly3",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Ridge (Poly-3)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "StandardScaler + Degree-3 PolynomialFeatures + L2 Ridge regression fit on noisy in-distribution data.",
+      "primary_metric": 0.153686,
+      "primary_ci95": null,
+      "val_metric": 0.999252,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": 0.025215,
+        "mean_ood_nrmse": 0.973793,
+        "mean_in_dist_r2": 0.999252,
+        "per_law_ood_r2": {
+          "kepler_gravity": -0.513886,
+          "relativistic_energy": 0.123823,
+          "pendulum_energy": 0.394313,
+          "aerodynamic_drag": 0.096609
+        },
+        "anti_hardcode_mean_r2_clipped": 0.153514,
+        "anti_hardcode_mean_r2_raw": -0.031168,
+        "anti_hardcode_pass": true
+      },
+      "size_bytes": 5324,
+      "latency_ms": 23.92,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "ood_trad_rf",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Random Forest (100 trees)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "100 CART decision trees fit on in-distribution data; predicts flat leaf constants outside training support (catastrophic OOD R²).",
+      "primary_metric": 0.0,
+      "primary_ci95": null,
+      "val_metric": 0.965741,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": -5.185312,
+        "mean_ood_nrmse": 2.475534,
+        "mean_in_dist_r2": 0.965741,
+        "per_law_ood_r2": {
+          "kepler_gravity": -4.718978,
+          "relativistic_energy": -4.039217,
+          "pendulum_energy": -7.272334,
+          "aerodynamic_drag": -4.710717
+        },
+        "anti_hardcode_mean_r2_clipped": 0.0,
+        "anti_hardcode_mean_r2_raw": -4.989654,
+        "anti_hardcode_pass": true
+      },
+      "size_bytes": 22997128,
+      "latency_ms": 1166.54,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "ood_trad_hgb",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "HistGradientBoosting (GBDT)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Histogram Gradient Boosted Trees (LightGBM-style); high in-distribution R² (~0.97) but collapses to deeply negative OOD R².",
+      "primary_metric": 0.0,
+      "primary_ci95": null,
+      "val_metric": 0.969595,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": -5.202061,
+        "mean_ood_nrmse": 2.479072,
+        "mean_in_dist_r2": 0.969595,
+        "per_law_ood_r2": {
+          "kepler_gravity": -4.722831,
+          "relativistic_energy": -4.079937,
+          "pendulum_energy": -7.283516,
+          "aerodynamic_drag": -4.721961
+        },
+        "anti_hardcode_mean_r2_clipped": 0.0,
+        "anti_hardcode_mean_r2_raw": -5.053727,
+        "anti_hardcode_pass": true
+      },
+      "size_bytes": 834784,
+      "latency_ms": 7433.79,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "ood_trad_mlp",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "MLP Neural Net (64×64, Adam)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "2-hidden-layer ReLU MLP trained via Adam with StandardScaler; smooth interpolation in-distribution, fails nonlinear regime extrapolation.",
+      "primary_metric": 0.0,
+      "primary_ci95": null,
+      "val_metric": 0.994117,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": -3.820848,
+        "mean_ood_nrmse": 2.18158,
+        "mean_in_dist_r2": 0.994117,
+        "per_law_ood_r2": {
+          "kepler_gravity": -3.160563,
+          "relativistic_energy": -2.643516,
+          "pendulum_energy": -5.605958,
+          "aerodynamic_drag": -3.873356
+        },
+        "anti_hardcode_mean_r2_clipped": 0.0,
+        "anti_hardcode_mean_r2_raw": -3.652113,
+        "anti_hardcode_pass": true
+      },
+      "size_bytes": 634372,
+      "latency_ms": 21048.23,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "ood_code_track_a",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Track A: Log-Space Sparse Power-Law + Rational",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Generic pure-NumPy log-space power-law discovery (half-integer exponent snapping + MLE amplitude refit) + compact rational STLSQ fallback.",
+      "primary_metric": 0.499724,
+      "primary_ci95": null,
+      "val_metric": 0.981545,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": -0.71311,
+        "mean_ood_nrmse": 0.894468,
+        "mean_in_dist_r2": 0.981545,
+        "per_law_ood_r2": {
+          "kepler_gravity": 0.99946,
+          "relativistic_energy": -0.463159,
+          "pendulum_energy": -4.388177,
+          "aerodynamic_drag": 0.999435
+        },
+        "anti_hardcode_per_law_r2": {
+          "kepler_gravity": 0.999222,
+          "relativistic_energy": -0.458962,
+          "pendulum_energy": -4.203864,
+          "aerodynamic_drag": 0.999373
+        },
+        "anti_hardcode_mean_r2_clipped": 0.499649,
+        "anti_hardcode_mean_r2_raw": -0.666058,
+        "anti_hardcode_pass": true,
+        "source_bytes": 5702,
+        "ast_clean": true
+      },
+      "size_bytes": 5702,
+      "file_bytes": 5702,
+      "latency_ms": 84.73,
+      "framework": "pure-numpy",
+      "code_snippet": "exps = lstsq([1, log(X)], log(y))[1:]\nexps = snap_half_int(exps); amp = mle_refit(X, y, exps)",
+      "source_file": "benchmarks/v3_algo_ood/candidate_a_powerlaw.py",
+      "is_pareto": true,
+      "verified_sha256": "319166909c9725c5",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file"
+    },
+    {
+      "id": "ood_code_track_b",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Track B: Pure-NumPy STLSQ Nonlinear SINDy Library",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Generic SINDy-style STLSQ nonlinear library (polynomials, inverse powers, trig, radicals, pairwise/triple & symmetric cross-terms) selected via 5-fold CV + BIC.",
+      "primary_metric": 0.81153,
+      "primary_ci95": null,
+      "val_metric": 0.999657,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": 0.81153,
+        "mean_ood_nrmse": 0.236178,
+        "mean_in_dist_r2": 0.999657,
+        "per_law_ood_r2": {
+          "kepler_gravity": 0.99946,
+          "relativistic_energy": 0.248161,
+          "pendulum_energy": 0.999063,
+          "aerodynamic_drag": 0.999435
+        },
+        "anti_hardcode_per_law_r2": {
+          "kepler_gravity": 0.999222,
+          "relativistic_energy": 0.801647,
+          "pendulum_energy": -12.430975,
+          "aerodynamic_drag": 0.999373
+        },
+        "anti_hardcode_mean_r2_clipped": 0.70006,
+        "anti_hardcode_mean_r2_raw": -2.407683,
+        "anti_hardcode_pass": true,
+        "source_bytes": 6743,
+        "ast_clean": true
+      },
+      "size_bytes": 6743,
+      "file_bytes": 6743,
+      "latency_ms": 103.04,
+      "framework": "pure-numpy",
+      "code_snippet": "Phi = build_sindy_library(X_tr)  # poly, inv, trig, radical, cross\nsup = select_min_bic(stlsq_supports(Phi, y, thresholds))",
+      "source_file": "benchmarks/v3_algo_ood/candidate_b_sindy.py",
+      "is_pareto": true,
+      "verified_sha256": "0bf5e65ce832ffa1",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file"
+    },
+    {
+      "id": "ood_code_hybrid",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Final Hybrid: Dual-Regime Parsimonious Symbolic Regressor",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Fuses log-space power-law discovery (arbitrary-arity monomials) + STLSQ/1-swap nonlinear SINDy library + BIC-gated 1D scale discovery; zero hardcoding, passes permuted/scaled audit (>0.999 OOD R²).",
+      "primary_metric": 0.999343,
+      "primary_ci95": null,
+      "val_metric": 0.999667,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": 0.999343,
+        "mean_ood_nrmse": 0.025497,
+        "mean_in_dist_r2": 0.999667,
+        "per_law_ood_r2": {
+          "kepler_gravity": 0.99946,
+          "relativistic_energy": 0.999369,
+          "pendulum_energy": 0.999109,
+          "aerodynamic_drag": 0.999435
+        },
+        "anti_hardcode_per_law_r2": {
+          "kepler_gravity": 0.999222,
+          "relativistic_energy": 0.998896,
+          "pendulum_energy": 0.999293,
+          "aerodynamic_drag": 0.999373
+        },
+        "anti_hardcode_mean_r2_clipped": 0.999196,
+        "anti_hardcode_mean_r2_raw": 0.999196,
+        "anti_hardcode_pass": true,
+        "source_bytes": 16583,
+        "ast_clean": true
+      },
+      "size_bytes": 16583,
+      "file_bytes": 16583,
+      "latency_ms": 225.14,
+      "framework": "pure-numpy",
+      "code_snippet": "best = min_bic(log_powerlaw(X, y), sindy_stlsq_1swap(X, y),\n               parametric_scale_golden_qr(X, y))",
+      "source_file": "benchmarks/v3_algo_ood/final_physics.py",
+      "is_pareto": true,
+      "verified_sha256": "e5574a922dbcb4e8",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file"
     },
     {
       "id": "mnist_trad_nc",

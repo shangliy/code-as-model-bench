@@ -1,41 +1,45 @@
 cff-version: 1.2.0
-title: "CodeAsModel-Bench: Traditional Machine Learning vs. Pure-Code Models Across 13 Benchmarks"
-message: "If you use CodeAsModel-Bench, its benchmark protocols, or standalone pure-NumPy/SciPy models, please cite this software using the metadata below."
+title: "CodeAsModel-Bench: Traditional Machine Learning vs. Pure-Code & ANSI C99 Models Across 17 Benchmarks"
+message: "If you use CodeAsModel-Bench, its benchmark protocols, or standalone pure-Python/NumPy/SciPy and ANSI C99 models, please cite this software using the metadata below."
 type: software
 authors:
   - alias: shangliy
     name: shangliy
-version: "2.0.0"
-date-released: "2026-12-29"
+version: "3.0.0"
+date-released: "2026-12-30"
 license: MIT
 repository-code: https://github.com/shangliy/code-as-model-bench
 url: https://shangliy.github.io/code-as-model-bench/
 keywords:
   - code-as-model
+  - algorithm-discovery
   - pure-numpy
+  - ansi-c99
+  - bare-metal-dsp
+  - cache-eviction
+  - contextual-bandits
+  - symbolic-regression
   - machine-learning-benchmark
   - pareto-frontier
   - model-compression
   - computer-vision
   - recommender-systems
-  - tabular-ml
-  - natural-language-processing
-  - time-series
   - reproducible-research
   - zero-leakage-evaluation
   - tinyml
-  - scikit-learn
 abstract: >-
-  CodeAsModel-Bench is a reproducible, zero-leakage benchmark suite comparing
-  Traditional Machine Learning (scikit-learn, collaborative filtering, Markov
-  chains, and TF-IDF baselines) against self-contained, AST-verified pure-NumPy
-  and SciPy Code-as-Model programs across 13 real datasets spanning 5 ML domains
-  (Computer Vision, Recommender Systems, Tabular, NLP, and Time-Series). The
-  benchmark comprises 101 verified entries (89 locally verified models plus 12
-  same-test-set online published references), with all 28/28 standalone
-  pure-NumPy/SciPy models independently re-executed and SHA-256 verified against
-  held-out test splits (max absolute delta 0.000005). Code-as-Model ranks #1
-  against locally evaluated Traditional ML baselines on 8/13 benchmarks, with up
-  to 15,177x smaller serialized artifact footprint (CIFAR-10; 4 RecSys entries
-  are unfitted runtime-fit algorithms), while accounting for 26/37 (70%) of
-  local Pareto-optimal entries.
+  CodeAsModel-Bench v3.0.0 is a reproducible, zero-leakage benchmark suite
+  comparing Traditional Machine Learning and classic systems/online baselines
+  against self-contained, AST-verified pure-Python/NumPy/SciPy and zero-malloc
+  bare-metal ANSI C99 Code-as-Model programs across 17 benchmarks spanning 8
+  domains (Computer Vision, Edge C99 Signal DSP, Systems Cache Eviction, Online
+  Non-Stationary Bandits, OOD Symbolic Physics, Recommender Systems, Tabular,
+  NLP, and Time-Series). The suite comprises 131 verified entries (119 locally
+  verified + 12 same-test-set online published references), with all 40/40
+  standalone models (38 Python + 2 ANSI C99 compiled with -Werror and UBSan+ASan)
+  independently re-executed and SHA-256 verified. Code-as-Model ranks #1 against
+  local baselines on 12/17 benchmarks, achieving up to 15,177x smaller
+  serialized footprint (CIFAR-10), 10.32x faster bare-metal C99 inference on
+  raw 50Hz smartphone IMU waveforms (+8.59 pp over HistGBDT), +3.14 pp mean hit
+  rate over S3-FIFO on 5-regime cache traces, -24.8% regret vs SW-LinUCB, and
+  0.9993 OOD R2 on nonlinear physics extrapolation.

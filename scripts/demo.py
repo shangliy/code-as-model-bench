@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Zero-download live inference demo for CodeAsModel-Bench standalone pure-NumPy models.
+"""Zero-download live inference & algorithm demo for CodeAsModel-Bench v3.
 
 Requires ONLY `numpy` (no datasets, no scikit-learn, no PyTorch).
-Runs 3 standalone pure-NumPy Code-as-Model files live in <100 ms:
+Runs 5 standalone Code-as-Model files live in <150 ms:
   1. AG News NLP Classifier (`agnews_final_hybrid.py`, 22.8 KB, zero vocabulary file)
   2. MNIST Digit Classifier (`final_solution.py`, 14.3 KB, deskewed HOG + RFF)
   3. California Housing Regressor (`cal_final_hybrid.py`, 3.82 KB, spatial RFF + linear)
+  4. Systems Cache Eviction (`final_policy.py`, 7.43 KB stdlib-only RHG-Cache vs LRU)
+  5. SciML OOD Kepler Physics (`final_physics.py`, 16.2 KB symbolic discovery vs Poly-3)
 
 Usage:
   python3 scripts/demo.py
@@ -17,6 +19,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import time
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -28,7 +31,7 @@ AG_LABELS = ["World", "Sports", "Business", "Sci/Tech"]
 
 def _load(rel_path: str):
     p = REPO_ROOT / rel_path
-    spec = importlib.util.spec_from_file_location(p.stem, p)
+    spec = importlib.util.spec_from_file_location(f"demo_{p.parent.name}_{p.stem}", p)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -57,9 +60,23 @@ def _make_digit_7() -> np.ndarray:
     return img
 
 
+def _run_lru(keys: list[int], cap: int) -> float:
+    od: OrderedDict[int, None] = OrderedDict()
+    hits = 0
+    for k in keys:
+        if k in od:
+            od.move_to_end(k)
+            hits += 1
+        else:
+            if len(od) >= cap:
+                od.popitem(last=False)
+            od[k] = None
+    return hits / max(len(keys), 1)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
-        description="Run live zero-download inference on 3 standalone pure-NumPy Code-as-Model programs."
+        description="Run live zero-download demos on 5 standalone Code-as-Model programs (v2 + v3)."
     )
     ap.add_argument(
         "--text",
@@ -69,8 +86,8 @@ def main() -> None:
     )
     args = ap.parse_args()
 
-    print("CodeAsModel-Bench — Zero-Download Pure-NumPy Live Inference Demo")
-    print("=" * 66)
+    print("CodeAsModel-Bench v3 — Zero-Download Pure-Python/NumPy Live Demo")
+    print("=" * 68)
 
     # 1. AG News NLP (22.8 KB, zero vocabulary file)
     ag_mod, ag_bytes = _load("benchmarks/tabular_nlp_timeseries/agnews_final_hybrid.py")
@@ -102,7 +119,6 @@ def main() -> None:
 
     # 3. California Housing Regression (3.82 KB)
     cal_mod, cal_bytes = _load("benchmarks/tabular_nlp_timeseries/cal_final_hybrid.py")
-    # Features: [lon, lat, med_age, total_rooms, total_bedrooms, population, households, med_income($10k), ocean_code]
     districts = [
         ("San Francisco Bay (high income, coastal)", [-122.42, 37.77, 42.0, 2400.0, 460.0, 1050.0, 440.0, 8.2, 3.0]),
         ("Los Angeles Basin (mid-high income, <1H ocean)", [-118.25, 34.05, 32.0, 2600.0, 520.0, 1400.0, 490.0, 5.1, 0.0]),
@@ -116,8 +132,56 @@ def main() -> None:
     for (label, _), pred in zip(districts, cal_preds):
         print(f"    -> ${float(pred) * 100_000:,.0f}  ({label})")
 
-    print("\nAll 3 models ran locally with pure NumPy only (zero PyTorch / TensorFlow / sklearn).")
-    print("Next: `python3 scripts/validate_repo.py` or see `docs/DATASETS.md` for full 13-benchmark verification.")
+    # 4. v3 Systems · Cache Eviction (7.43 KB stdlib-only RHG-Cache vs LRU)
+    cache_mod, cache_bytes = _load("benchmarks/v3_cache_eviction/final_policy.py")
+    cap = 64
+    # Deterministic looping working set (72 keys > cap=64) + one-hit-wonder scan bursts
+    trace: list[int] = []
+    scan_id = 10_000
+    for step in range(4_000):
+        if step % 10 < 7:
+            trace.append(step % 72)
+        else:
+            scan_id += 1
+            trace.append(scan_id)
+    lru_hr = _run_lru(trace, cap)
+    t0 = time.perf_counter()
+    pol = cache_mod.CachePolicy(cap)
+    rhg_hits = sum(1 for k in trace if pol.access(k))
+    rhg_hr = rhg_hits / len(trace)
+    cache_ms = (time.perf_counter() - t0) * 1000.0
+    print(f"\n[4] Sys · Cache Eviction (`final_policy.py`, {cache_bytes:,} B = {cache_bytes/1024:.2f} KB, stdlib-only) | {cache_ms:.1f} ms")
+    print(f"    -> 4,000-op loop(72)+scan trace (cap={cap}): RHG-Cache hit rate {rhg_hr*100:.2f}% vs. LRU {lru_hr*100:.2f}% (+{(rhg_hr - lru_hr)*100:.2f} pp)")
+
+    # 5. v3 SciML · OOD Symbolic Physics (16.2 KB pure NumPy, Kepler 1/r^2 extrapolation)
+    phys_mod, phys_bytes = _load("benchmarks/v3_algo_ood/final_physics.py")
+    rng = np.random.default_rng(2026)
+    m1_tr = rng.uniform(1.0, 4.0, 220)
+    m2_tr = rng.uniform(1.0, 4.0, 220)
+    r_tr = rng.uniform(1.8, 3.6, 220)
+    X_tr = np.column_stack([m1_tr, m2_tr, r_tr])
+    y_tr = (6.674 * m1_tr * m2_tr / (r_tr ** 2)) * (1.0 + rng.normal(0.0, 0.01, 220))
+    # Strict OOD regime: unseen near-field radius r in [0.7, 1.2] (up to 6x higher force!)
+    m1_te = rng.uniform(1.0, 4.0, 120)
+    m2_te = rng.uniform(1.0, 4.0, 120)
+    r_te = rng.uniform(0.7, 1.2, 120)
+    X_te = np.column_stack([m1_te, m2_te, r_te])
+    y_te = 6.674 * m1_te * m2_te / (r_te ** 2)
+    t0 = time.perf_counter()
+    y_hat = phys_mod.fit_and_predict(X_tr, y_tr, X_te)
+    phys_ms = (time.perf_counter() - t0) * 1000.0
+    r2_code = 1.0 - float(np.sum((y_te - y_hat) ** 2) / np.sum((y_te - np.mean(y_te)) ** 2))
+    # Compare against simple linear/quadratic polynomial fit on X_tr
+    A_tr = np.column_stack([np.ones(len(X_tr)), X_tr, X_tr ** 2])
+    A_te = np.column_stack([np.ones(len(X_te)), X_te, X_te ** 2])
+    w_poly = np.linalg.lstsq(A_tr, y_tr, rcond=None)[0]
+    y_poly = A_te @ w_poly
+    r2_poly = 1.0 - float(np.sum((y_te - y_poly) ** 2) / np.sum((y_te - np.mean(y_te)) ** 2))
+    print(f"\n[5] Sci · OOD Physics (`final_physics.py`, {phys_bytes:,} B = {phys_bytes/1024:.1f} KB, pure NumPy) | {phys_ms:.1f} ms")
+    print(f"    -> Kepler F=G*m1*m2/r^2 (train r∈[1.8,3.6] -> unseen OOD r∈[0.7,1.2]): Code OOD R²={r2_code:.4f} vs. Poly-2 R²={r2_poly:.4f}")
+
+    print("\nAll 5 models ran locally with pure Python/NumPy only (zero PyTorch / TensorFlow / sklearn).")
+    print("Next: `python3 scripts/verify_all_results.py --only cache_eviction,bandit_drift,ood_physics --no-write` (zero downloads!)")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Independent End-to-End Verification Audit for CodeAsModel-Bench.
+"""Independent End-to-End Verification Audit for CodeAsModel-Bench v3.
 
-Re-executes standalone pure-NumPy/SciPy Code-as-Model `.py` files across the 13 benchmarks
-directly against held-out test splits on disk, verifies exact numerical reproducibility
-(delta <= 1e-4) and exact byte accounting, computes SHA-256 receipts, and emits
-`docs/verification_report.json` when running the full 28-model suite.
+Re-executes ALL 40 standalone pure-Python/NumPy/SciPy & ANSI C99 Code-as-Model files across all
+17 benchmarks directly against real/deterministic held-out test splits, verifies exact numerical
+reproducibility (delta <= 1e-4) and exact byte accounting, computes SHA-256 receipts, and emits
+`docs/verification_report.json` when running the full 40-model suite.
 """
 
 from __future__ import annotations
@@ -44,6 +44,10 @@ ALL_BENCHMARKS = [
     "coco_pose",
     "amazon_seq",
     "lastfm_social",
+    "cache_eviction",
+    "edge_imu_c99",
+    "bandit_drift",
+    "ood_physics",
 ]
 
 REQUIRED_PATHS: dict[str, list[str]] = {
@@ -69,6 +73,14 @@ REQUIRED_PATHS: dict[str, list[str]] = {
         "lastfm2k/user_friends.dat",
         "lastfm2k/user_taggedartists.dat",
     ],
+    # v3 benchmarks: cache_eviction, bandit_drift, ood_physics require zero external downloads!
+    "cache_eviction": [],
+    "edge_imu_c99": [
+        "UCI HAR Dataset/train/Inertial Signals/body_acc_x_train.txt",
+        "UCI HAR Dataset/test/Inertial Signals/body_acc_x_test.txt",
+    ],
+    "bandit_drift": [],
+    "ood_physics": [],
 }
 
 
@@ -91,12 +103,16 @@ def _sha256(path: Path) -> str:
 
 def _run_gate_json(gate_py: Path, args: list[str]) -> dict[str, Any]:
     res = subprocess.run([sys.executable, str(gate_py), *args], capture_output=True, text=True, check=False)
-    if not res.stdout.strip().startswith("{"):
+    out = res.stdout.strip()
+    if not out.startswith("{"):
         raise RuntimeError(f"Gate {gate_py.name} failed (rc={res.returncode}): {res.stderr or res.stdout}")
-    return json.loads(res.stdout)
+    return json.loads(out)
 
 
 def _preflight_data_dir(data_dir: Path, selected: list[str]) -> list[str]:
+    needs_disk = any(REQUIRED_PATHS[bid] for bid in selected)
+    if not needs_disk:
+        return []
     if not data_dir.is_dir():
         return [f"Data directory does not exist: {data_dir}"]
     missing: list[str] = []
@@ -109,8 +125,8 @@ def _preflight_data_dir(data_dir: Path, selected: list[str]) -> list[str]:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
-        description="Independently re-execute standalone pure-NumPy Code-as-Model files against held-out test splits.",
-        epilog="See docs/DATASETS.md for the expected dataset directory layout and download URLs.",
+        description="Independently re-execute standalone pure-Python/NumPy & ANSI C99 models against held-out test splits.",
+        epilog="See docs/DATASETS.md for the expected dataset directory layout. Zero-download v3 suites can be run via `--only cache_eviction,bandit_drift,ood_physics`.",
     )
     ap.add_argument(
         "data_dir",
@@ -161,7 +177,7 @@ def main(argv: list[str] | None = None) -> None:
             print(f"  - {line}", file=sys.stderr)
         print(
             "\nNext step: download/stage datasets per docs/DATASETS.md, pass a valid DATA_DIR, "
-            "or verify a subset with --only <benchmark> (or run `python3 scripts/demo.py` with zero downloads).",
+            "or verify zero-download suites with `--only cache_eviction,bandit_drift,ood_physics` (or run `python3 scripts/demo.py`).",
             file=sys.stderr,
         )
         sys.exit(2)
@@ -194,12 +210,13 @@ def main(argv: list[str] | None = None) -> None:
         }
         report_rows.append(row)
         print(
-            f"  [{row['status']}] {e['benchmark']:13s} | {eid:24s} | rep={rep:.5f} rec={recomputed:.5f} "
-            f"Δ={delta:.6f} | bytes={e['size_bytes']:,}/{fbytes:,} | sha={row['sha256_16']}"
+            f"  [{row['status']}] {e['benchmark']:14s} | {eid:24s} | rep={rep:.5f} rec={recomputed:.5f} "
+            f"Δ={delta:.6f} | bytes={e['size_bytes']:,}/{fbytes:,} | sha={row['sha256_16']}",
+            flush=True,
         )
 
     print(f"=== Verifying Standalone Code-as-Model Files ({len(selected)}/{len(ALL_BENCHMARKS)} Benchmarks) ===")
-    print(f"    data_dir = {data_dir}")
+    print(f"    data_dir = {data_dir}", flush=True)
 
     # 1. MNIST (3 models via official eval_gate.py)
     if "mnist" in selected:
@@ -430,6 +447,50 @@ def main(argv: list[str] | None = None) -> None:
             m = _load_mod(REPO_ROOT / by_id[eid]["source_file"])
             sc = m.fit_scorer(X_tv_log, A_fr, Tag_tv)
             record(eid, rec_mod.eval_full_catalog_ranking(sc, U2, I2, seen_te2, te_gt2, set())["ndcg@10"])
+
+    # 13. v3 Cache Eviction (3 zero-weight stdlib policies)
+    if "cache_eviction" in selected:
+        for eid in ["cache_code_track_a", "cache_code_track_b", "cache_code_hybrid"]:
+            sf = REPO_ROOT / by_id[eid]["source_file"]
+            g = _run_gate_json(
+                REPO_ROOT / "benchmarks/v3_cache_eviction/eval_gate.py",
+                ["--candidate", str(sf), "--split", "test"],
+            )
+            mval = g.get("mean_hit_ratio", (g.get("metrics") or {}).get("mean_hit_ratio"))
+            record(eid, float(mval))
+
+    # 14. v3 Edge IMU C99 3D-Pareto (1 Python DSP ref + 2 ANSI C99 -Werror + UBSan models)
+    if "edge_imu_c99" in selected:
+        for eid in ["edge_code_track_a", "edge_code_track_b", "edge_code_final"]:
+            sf = REPO_ROOT / by_id[eid]["source_file"]
+            gargs = ["--candidate", str(sf), "--data-dir", str(data_dir)]
+            if sf.suffix == ".c":
+                gargs.append("--ubsan")
+            g = _run_gate_json(REPO_ROOT / "benchmarks/v3_edge_c99/eval_gate.py", gargs)
+            mval = g.get("test_accuracy", (g.get("metrics") or {}).get("test_accuracy"))
+            record(eid, float(mval))
+
+    # 15. v3 Non-Stationary Contextual Bandit (3 zero-static-weight online policies)
+    if "bandit_drift" in selected:
+        for eid in ["bandit_code_track_a", "bandit_code_track_b", "bandit_code_hybrid"]:
+            sf = REPO_ROOT / by_id[eid]["source_file"]
+            g = _run_gate_json(
+                REPO_ROOT / "benchmarks/v3_algo_ood/eval_gate_bandit.py",
+                [str(sf), "--split", "test"],
+            )
+            mval = g.get("reward_efficiency", (g.get("test") or g.get("metrics") or {}).get("reward_efficiency"))
+            record(eid, float(mval))
+
+    # 16. v3 OOD Symbolic Physics Extrapolation (3 generic symbolic/STLSQ solvers)
+    if "ood_physics" in selected:
+        for eid in ["ood_code_track_a", "ood_code_track_b", "ood_code_hybrid"]:
+            sf = REPO_ROOT / by_id[eid]["source_file"]
+            g = _run_gate_json(
+                REPO_ROOT / "benchmarks/v3_algo_ood/eval_gate_physics.py",
+                [str(sf)],
+            )
+            mval = g.get("mean_ood_r2_clipped", (g.get("canonical") or g.get("metrics") or {}).get("mean_ood_r2_clipped"))
+            record(eid, float(mval))
 
     n_pass = sum(1 for r in report_rows if r["status"] == "PASS")
     max_delta = max((r["abs_delta"] for r in report_rows), default=0.0)

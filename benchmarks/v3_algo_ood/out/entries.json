@@ -1,0 +1,562 @@
+{
+  "generated_at": "2026-12-30",
+  "benchmarks": [
+    {
+      "id": "bandit_drift",
+      "name": "Non-Stationary Bandit",
+      "domain": "bandit_online",
+      "domain_group": "algo_ood",
+      "domain_label": "Online RL \u00b7 Non-Stationary Bandit",
+      "primary_label": "Reward Efficiency",
+      "metric_format": "dec4",
+      "split_protocol": "Dev Stream (seed=101) / Held-Out Test Stream (seed=2026) \u00b7 T=10,000, K=8, d=12, 3 Abrupt Shifts + Continuous Drift",
+      "dataset_desc": "Zero-download deterministic causal contextual bandit with 3 regime permutations/rotations (t=2500, 5000, 7500) plus continuous geodesic drift. Pure online algorithms (zero static weights).",
+      "latency_unit": "ms / 1k steps",
+      "lit_links": [
+        {
+          "label": "LinUCB (Li et al., WWW 2010)",
+          "url": "https://arxiv.org/abs/1003.0146"
+        },
+        {
+          "label": "Sliding-Window LinUCB (Cheung et al., AISTATS 2019)",
+          "url": "https://arxiv.org/abs/1809.02266"
+        },
+        {
+          "label": "D-LinUCB (Russac et al., NeurIPS 2019)",
+          "url": "https://arxiv.org/abs/1909.09146"
+        }
+      ]
+    },
+    {
+      "id": "ood_physics",
+      "name": "OOD Physics Extrapolation",
+      "domain": "symbolic_ood",
+      "domain_group": "algo_ood",
+      "domain_label": "Scientific ML \u00b7 OOD Symbolic Laws",
+      "primary_label": "OOD R\u00b2 (Clipped)",
+      "metric_format": "dec4",
+      "split_protocol": "4 Nonlinear Physical Systems \u00b7 1% Rel Noise \u00b7 Disjoint Train/Val vs Extrapolation OOD Test + Permuted/Scaled Anti-Hardcode Audit",
+      "dataset_desc": "Out-of-distribution regime extrapolation across Kepler gravity, relativistic kinetic energy, nonlinear pendulum energy, and aerodynamic drag; trees/MLPs fail catastrophically while pure-code symbolic discovery extrapolates >0.999 R\u00b2.",
+      "latency_unit": "ms (fit+pred)",
+      "lit_links": [
+        {
+          "label": "SINDy / STLSQ (Brunton et al., PNAS 2016)",
+          "url": "https://www.pnas.org/doi/10.1073/pnas.1517384113"
+        },
+        {
+          "label": "AI Feynman (Udrescu & Tegmark, Sci Adv 2020)",
+          "url": "https://arxiv.org/abs/1905.11481"
+        }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "bandit_trad_static",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Static Ridge (Warmup-Only)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Learns linear Ridge weights over first 500 warmup steps, then freezes permanently (collapses after regime shifts).",
+      "primary_metric": 0.129117,
+      "primary_ci95": null,
+      "val_metric": 0.122431,
+      "secondary_metrics": {
+        "cum_regret": 3575.18,
+        "final_regime_regret": 895.26,
+        "regime_regrets": [
+          555.21,
+          1006.99,
+          1117.73,
+          895.26
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 3.1,
+        "state_ram_bytes": 11471,
+        "dev_efficiency": 0.122431
+      },
+      "size_bytes": 11471,
+      "latency_ms": 3.1,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_trad_epsgreedy",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Epsilon-Greedy (Linear)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Stationary online Sherman-Morrison Ridge per arm with epsilon=0.10 random exploration.",
+      "primary_metric": 0.405936,
+      "primary_ci95": null,
+      "val_metric": 0.344717,
+      "secondary_metrics": {
+        "cum_regret": 2438.77,
+        "final_regime_regret": 697.58,
+        "regime_regrets": [
+          276.8,
+          702.42,
+          761.97,
+          697.58
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 9.09,
+        "state_ram_bytes": 11653,
+        "dev_efficiency": 0.344717
+      },
+      "size_bytes": 11653,
+      "latency_ms": 9.09,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_trad_linucb",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Vanilla LinUCB",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Classic stationary disjoint LinUCB (Li et al., WWW 2010); strong in-regime, lags severely after abrupt & continuous drift.",
+      "primary_metric": 0.457179,
+      "primary_ci95": null,
+      "val_metric": 0.385224,
+      "secondary_metrics": {
+        "cum_regret": 2228.41,
+        "final_regime_regret": 647.47,
+        "regime_regrets": [
+          162.83,
+          654.31,
+          763.8,
+          647.47
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 18.54,
+        "state_ram_bytes": 11387,
+        "dev_efficiency": 0.385224
+      },
+      "size_bytes": 11387,
+      "latency_ms": 18.54,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_trad_ts",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Linear Thompson Sampling",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Stationary Bayesian Linear Thompson Sampling (Agrawal & Goyal, ICML 2013) with posterior variance sampling.",
+      "primary_metric": 0.435447,
+      "primary_ci95": null,
+      "val_metric": 0.369731,
+      "secondary_metrics": {
+        "cum_regret": 2317.62,
+        "final_regime_regret": 654.08,
+        "regime_regrets": [
+          222.48,
+          653.94,
+          787.12,
+          654.08
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 36.52,
+        "state_ram_bytes": 11657,
+        "dev_efficiency": 0.369731
+      },
+      "size_bytes": 11657,
+      "latency_ms": 36.52,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_trad_sw_linucb",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Sliding-Window LinUCB (W=500)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Non-stationary Sliding-Window LinUCB (W=500 ring buffer + exact matrix re-inversion on touched arms).",
+      "primary_metric": 0.883036,
+      "primary_ci95": null,
+      "val_metric": 0.872536,
+      "secondary_metrics": {
+        "cum_regret": 480.16,
+        "final_regime_regret": 132.06,
+        "regime_regrets": [
+          68.25,
+          128.96,
+          150.89,
+          132.06
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 76.6,
+        "state_ram_bytes": 76275,
+        "dev_efficiency": 0.872536
+      },
+      "size_bytes": 76275,
+      "latency_ms": 76.6,
+      "framework": "numpy/classic-bandit",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_code_track_a",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Track A: Residual-CUSUM Reset LinUCB",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Pure-NumPy O(d^2) Sherman-Morrison LinUCB with standardized innovation CUSUM change-point soft resets and per-arm adaptive exploration.",
+      "primary_metric": 0.85771,
+      "primary_ci95": null,
+      "val_metric": 0.847722,
+      "secondary_metrics": {
+        "cum_regret": 584.13,
+        "final_regime_regret": 129.36,
+        "regime_regrets": [
+          122.62,
+          151.3,
+          180.86,
+          129.36
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 52.72,
+        "state_ram_bytes": 12783,
+        "source_bytes": 3994,
+        "dev_efficiency": 0.847722,
+        "ast_clean": true
+      },
+      "size_bytes": 3994,
+      "file_bytes": 3994,
+      "latency_ms": 52.72,
+      "framework": "pure-numpy",
+      "code_snippet": "z2 = err**2 / (obs_var + x @ P[a] @ x)\ncusum = max(0.0, cusum + min(z2, 14.0) - 1.0 - drift)\nif cusum > thresh: soft_reset_all()",
+      "source_file": "benchmarks/v3_algo_ood/candidate_a_adaptive.py",
+      "is_pareto": false
+    },
+    {
+      "id": "bandit_code_track_b",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Track B: Discounted Sherman-Morrison D-LinUCB",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Zero-inversion O(d^2) state-space stabilized exponential forgetting D-LinUCB (gamma=0.9945, strictly bounded PSD covariance).",
+      "primary_metric": 0.877024,
+      "primary_ci95": null,
+      "val_metric": 0.871944,
+      "secondary_metrics": {
+        "cum_regret": 504.85,
+        "final_regime_regret": 124.5,
+        "regime_regrets": [
+          118.5,
+          122.07,
+          139.77,
+          124.5
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 51.77,
+        "state_ram_bytes": 11076,
+        "source_bytes": 2186,
+        "dev_efficiency": 0.871944,
+        "ast_clean": true
+      },
+      "size_bytes": 2186,
+      "file_bytes": 2186,
+      "latency_ms": 51.77,
+      "framework": "pure-numpy",
+      "code_snippet": "gain = (P[a] @ x) / (obs_var + x @ P[a] @ x)\ntheta[a] += gain * err; P[a] -= outer(gain, P[a] @ x)\nP = gamma * P + (1 - gamma) * p0 * I",
+      "source_file": "benchmarks/v3_algo_ood/candidate_b_discounted.py",
+      "is_pareto": true
+    },
+    {
+      "id": "bandit_code_hybrid",
+      "benchmark": "bandit_drift",
+      "domain": "bandit_online",
+      "name": "Final Hybrid: D-LinUCB + Page-Hinkley/EWMA Soft Inflation",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Fused O(d^2) Discounted Sherman-Morrison D-LinUCB (high steady-state retention gamma=0.9985) + Page-Hinkley/EWMA drift-triggered soft covariance inflation.",
+      "primary_metric": 0.912074,
+      "primary_ci95": null,
+      "val_metric": 0.91284,
+      "secondary_metrics": {
+        "cum_regret": 360.96,
+        "final_regime_regret": 91.58,
+        "regime_regrets": [
+          84.45,
+          93.21,
+          91.71,
+          91.58
+        ],
+        "random_policy_regret": 4105.23,
+        "us_per_step": 52.33,
+        "state_ram_bytes": 11861,
+        "source_bytes": 4619,
+        "dev_efficiency": 0.91284,
+        "ast_clean": true
+      },
+      "size_bytes": 4619,
+      "file_bytes": 4619,
+      "latency_ms": 52.33,
+      "framework": "pure-numpy",
+      "code_snippet": "if ph_stat > ph_thresh: P = (1-eta)*P + eta*p0*I; theta *= (1-eta)\ngamma = gamma_base - min(0.015, 0.004 * max(0, ewma_z2 - 1.25))",
+      "source_file": "benchmarks/v3_algo_ood/final_bandit.py",
+      "is_pareto": true
+    },
+    {
+      "id": "ood_trad_poly3",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Ridge (Poly-3)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "StandardScaler + Degree-3 PolynomialFeatures + L2 Ridge regression fit on noisy in-distribution data.",
+      "primary_metric": 0.153686,
+      "primary_ci95": null,
+      "val_metric": 0.999252,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": 0.025215,
+        "mean_ood_nrmse": 0.973793,
+        "mean_in_dist_r2": 0.999252,
+        "per_law_ood_r2": {
+          "kepler_gravity": -0.513886,
+          "relativistic_energy": 0.123823,
+          "pendulum_energy": 0.394313,
+          "aerodynamic_drag": 0.096609
+        },
+        "anti_hardcode_mean_r2_clipped": 0.153514,
+        "anti_hardcode_mean_r2_raw": -0.031168,
+        "anti_hardcode_pass": true
+      },
+      "size_bytes": 5324,
+      "latency_ms": 23.92,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "ood_trad_rf",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Random Forest (100 trees)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "100 CART decision trees fit on in-distribution data; predicts flat leaf constants outside training support (catastrophic OOD R\u00b2).",
+      "primary_metric": 0.0,
+      "primary_ci95": null,
+      "val_metric": 0.965741,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": -5.185312,
+        "mean_ood_nrmse": 2.475534,
+        "mean_in_dist_r2": 0.965741,
+        "per_law_ood_r2": {
+          "kepler_gravity": -4.718978,
+          "relativistic_energy": -4.039217,
+          "pendulum_energy": -7.272334,
+          "aerodynamic_drag": -4.710717
+        },
+        "anti_hardcode_mean_r2_clipped": 0.0,
+        "anti_hardcode_mean_r2_raw": -4.989654,
+        "anti_hardcode_pass": true
+      },
+      "size_bytes": 22997128,
+      "latency_ms": 1166.54,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "ood_trad_hgb",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "HistGradientBoosting (GBDT)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Histogram Gradient Boosted Trees (LightGBM-style); high in-distribution R\u00b2 (~0.97) but collapses to deeply negative OOD R\u00b2.",
+      "primary_metric": 0.0,
+      "primary_ci95": null,
+      "val_metric": 0.969595,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": -5.202061,
+        "mean_ood_nrmse": 2.479072,
+        "mean_in_dist_r2": 0.969595,
+        "per_law_ood_r2": {
+          "kepler_gravity": -4.722831,
+          "relativistic_energy": -4.079937,
+          "pendulum_energy": -7.283516,
+          "aerodynamic_drag": -4.721961
+        },
+        "anti_hardcode_mean_r2_clipped": 0.0,
+        "anti_hardcode_mean_r2_raw": -5.053727,
+        "anti_hardcode_pass": true
+      },
+      "size_bytes": 834784,
+      "latency_ms": 7433.79,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "ood_trad_mlp",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "MLP Neural Net (64\u00d764, Adam)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "2-hidden-layer ReLU MLP trained via Adam with StandardScaler; smooth interpolation in-distribution, fails nonlinear regime extrapolation.",
+      "primary_metric": 0.0,
+      "primary_ci95": null,
+      "val_metric": 0.994117,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": -3.820848,
+        "mean_ood_nrmse": 2.18158,
+        "mean_in_dist_r2": 0.994117,
+        "per_law_ood_r2": {
+          "kepler_gravity": -3.160563,
+          "relativistic_energy": -2.643516,
+          "pendulum_energy": -5.605958,
+          "aerodynamic_drag": -3.873356
+        },
+        "anti_hardcode_mean_r2_clipped": 0.0,
+        "anti_hardcode_mean_r2_raw": -3.652113,
+        "anti_hardcode_pass": true
+      },
+      "size_bytes": 634372,
+      "latency_ms": 21048.23,
+      "framework": "scikit-learn",
+      "source_file": "benchmarks/v3_algo_ood/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "ood_code_track_a",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Track A: Log-Space Sparse Power-Law + Rational",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Generic pure-NumPy log-space power-law discovery (half-integer exponent snapping + MLE amplitude refit) + compact rational STLSQ fallback.",
+      "primary_metric": 0.499724,
+      "primary_ci95": null,
+      "val_metric": 0.981545,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": -0.71311,
+        "mean_ood_nrmse": 0.894468,
+        "mean_in_dist_r2": 0.981545,
+        "per_law_ood_r2": {
+          "kepler_gravity": 0.99946,
+          "relativistic_energy": -0.463159,
+          "pendulum_energy": -4.388177,
+          "aerodynamic_drag": 0.999435
+        },
+        "anti_hardcode_per_law_r2": {
+          "kepler_gravity": 0.999222,
+          "relativistic_energy": -0.458962,
+          "pendulum_energy": -4.203864,
+          "aerodynamic_drag": 0.999373
+        },
+        "anti_hardcode_mean_r2_clipped": 0.499649,
+        "anti_hardcode_mean_r2_raw": -0.666058,
+        "anti_hardcode_pass": true,
+        "source_bytes": 5702,
+        "ast_clean": true
+      },
+      "size_bytes": 5702,
+      "file_bytes": 5702,
+      "latency_ms": 84.73,
+      "framework": "pure-numpy",
+      "code_snippet": "exps = lstsq([1, log(X)], log(y))[1:]\nexps = snap_half_int(exps); amp = mle_refit(X, y, exps)",
+      "source_file": "benchmarks/v3_algo_ood/candidate_a_powerlaw.py",
+      "is_pareto": true
+    },
+    {
+      "id": "ood_code_track_b",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Track B: Pure-NumPy STLSQ Nonlinear SINDy Library",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Generic SINDy-style STLSQ nonlinear library (polynomials, inverse powers, trig, radicals, pairwise/triple & symmetric cross-terms) selected via 5-fold CV + BIC.",
+      "primary_metric": 0.81153,
+      "primary_ci95": null,
+      "val_metric": 0.999657,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": 0.81153,
+        "mean_ood_nrmse": 0.236178,
+        "mean_in_dist_r2": 0.999657,
+        "per_law_ood_r2": {
+          "kepler_gravity": 0.99946,
+          "relativistic_energy": 0.248161,
+          "pendulum_energy": 0.999063,
+          "aerodynamic_drag": 0.999435
+        },
+        "anti_hardcode_per_law_r2": {
+          "kepler_gravity": 0.999222,
+          "relativistic_energy": 0.801647,
+          "pendulum_energy": -12.430975,
+          "aerodynamic_drag": 0.999373
+        },
+        "anti_hardcode_mean_r2_clipped": 0.70006,
+        "anti_hardcode_mean_r2_raw": -2.407683,
+        "anti_hardcode_pass": true,
+        "source_bytes": 6743,
+        "ast_clean": true
+      },
+      "size_bytes": 6743,
+      "file_bytes": 6743,
+      "latency_ms": 103.04,
+      "framework": "pure-numpy",
+      "code_snippet": "Phi = build_sindy_library(X_tr)  # poly, inv, trig, radical, cross\nsup = select_min_bic(stlsq_supports(Phi, y, thresholds))",
+      "source_file": "benchmarks/v3_algo_ood/candidate_b_sindy.py",
+      "is_pareto": true
+    },
+    {
+      "id": "ood_code_hybrid",
+      "benchmark": "ood_physics",
+      "domain": "symbolic_ood",
+      "name": "Final Hybrid: Dual-Regime Parsimonious Symbolic Regressor",
+      "paradigm": "code_as_model",
+      "verification": "porg_gate_pass",
+      "description": "Fuses log-space power-law discovery (arbitrary-arity monomials) + STLSQ/1-swap nonlinear SINDy library + BIC-gated 1D scale discovery; zero hardcoding, passes permuted/scaled audit (>0.999 OOD R\u00b2).",
+      "primary_metric": 0.999343,
+      "primary_ci95": null,
+      "val_metric": 0.999667,
+      "secondary_metrics": {
+        "mean_ood_r2_raw": 0.999343,
+        "mean_ood_nrmse": 0.025497,
+        "mean_in_dist_r2": 0.999667,
+        "per_law_ood_r2": {
+          "kepler_gravity": 0.99946,
+          "relativistic_energy": 0.999369,
+          "pendulum_energy": 0.999109,
+          "aerodynamic_drag": 0.999435
+        },
+        "anti_hardcode_per_law_r2": {
+          "kepler_gravity": 0.999222,
+          "relativistic_energy": 0.998896,
+          "pendulum_energy": 0.999293,
+          "aerodynamic_drag": 0.999373
+        },
+        "anti_hardcode_mean_r2_clipped": 0.999196,
+        "anti_hardcode_mean_r2_raw": 0.999196,
+        "anti_hardcode_pass": true,
+        "source_bytes": 16583,
+        "ast_clean": true
+      },
+      "size_bytes": 16583,
+      "file_bytes": 16583,
+      "latency_ms": 225.14,
+      "framework": "pure-numpy",
+      "code_snippet": "best = min_bic(log_powerlaw(X, y), sindy_stlsq_1swap(X, y),\n               parametric_scale_golden_qr(X, y))",
+      "source_file": "benchmarks/v3_algo_ood/final_physics.py",
+      "is_pareto": true
+    }
+  ]
+}

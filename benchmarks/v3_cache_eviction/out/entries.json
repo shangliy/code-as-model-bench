@@ -1,0 +1,300 @@
+{
+  "benchmark": {
+    "id": "cache_eviction",
+    "name": "Cache Eviction (5-Regime)",
+    "domain": "systems_cache",
+    "domain_group": "systems",
+    "domain_label": "Systems \u00b7 Cache Eviction",
+    "primary_label": "Mean Hit Ratio",
+    "metric_format": "pct",
+    "split_protocol": "Zero-Download Deterministic 5-Regime Traces (C=256, 20k/regime = 100k ops): Dev (seed=101) / Held-Out Test (seed=2026) with split-seeded key permutations",
+    "dataset_desc": "5-workload online cache eviction suite (Zipf-1.05, 600-key scan pollution, 300-key Belady-cliff loop, 5-phase working-set shift, Markov burst + 35% noise; offline Belady MIN oracle ceiling = 0.7399: zipf=0.7683, scan=0.6131, loop=0.8420, phase=0.8620, burst=0.6140).",
+    "latency_unit": "us / op",
+    "lit_links": [
+      {
+        "label": "ARC (Megiddo & Modha, FAST 2003)",
+        "url": "https://www.usenix.org/conference/fast-03/arc-self-tuning-low-overhead-replacement-cache"
+      },
+      {
+        "label": "W-TinyLFU (Einziger et al., ACM TOS 2017)",
+        "url": "https://arxiv.org/abs/1512.00727"
+      },
+      {
+        "label": "S3-FIFO (Yang et al., SOSP 2023)",
+        "url": "https://s3fifo.com/"
+      }
+    ]
+  },
+  "belady_min_oracle": {
+    "mean_hit_ratio": 0.7399,
+    "per_regime": {
+      "zipf_heavy": 0.7683,
+      "scan_pollution": 0.6131,
+      "looping_ws": 0.842,
+      "phase_shift": 0.86205,
+      "correlated_burst": 0.61405
+    }
+  },
+  "entries": [
+    {
+      "id": "cache_trad_fifo",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "FIFO (First-In First-Out)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Classic O(1) First-In First-Out ring-buffer eviction baseline.",
+      "primary_metric": 0.4656,
+      "primary_ci95": [
+        0.46251,
+        0.46869
+      ],
+      "val_metric": 0.46418,
+      "secondary_metrics": {
+        "zipf_heavy": 0.57815,
+        "scan_pollution": 0.481,
+        "looping_ws": 0.0,
+        "phase_shift": 0.78665,
+        "correlated_burst": 0.4822,
+        "worst_regime_delta_vs_s3fifo": -0.674,
+        "max_tracked_entries": 256,
+        "est_metadata_bytes_per_entry": 4.03
+      },
+      "size_bytes": 490,
+      "latency_ms": 0.1689,
+      "framework": "python-stdlib",
+      "code_snippet": "if key in q: return True; if len(q)>=C: q.popitem(last=False); q[key]=None",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_trad_lru",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "LRU (Least Recently Used)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Classic O(1) recency-ordered doubly-linked-list eviction policy.",
+      "primary_metric": 0.4906,
+      "primary_ci95": [
+        0.4875,
+        0.4937
+      ],
+      "val_metric": 0.48804,
+      "secondary_metrics": {
+        "zipf_heavy": 0.6282,
+        "scan_pollution": 0.5034,
+        "looping_ws": 0.0,
+        "phase_shift": 0.8176,
+        "correlated_burst": 0.5038,
+        "worst_regime_delta_vs_s3fifo": -0.674,
+        "max_tracked_entries": 256,
+        "est_metadata_bytes_per_entry": 4.03
+      },
+      "size_bytes": 526,
+      "latency_ms": 0.1826,
+      "framework": "python-stdlib",
+      "code_snippet": "if key in q: q.move_to_end(key); return True; if len(q)>=C: q.popitem(last=False); q[key]=None",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_trad_lfu",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "LFU (Exact O(1) Least Frequently Used)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Exact O(1) frequency-bucket LFU with LRU tie-breaking (no aging).",
+      "primary_metric": 0.48499,
+      "primary_ci95": [
+        0.48189,
+        0.48809
+      ],
+      "val_metric": 0.48551,
+      "secondary_metrics": {
+        "zipf_heavy": 0.692,
+        "scan_pollution": 0.5602,
+        "looping_ws": 0.0,
+        "phase_shift": 0.6047,
+        "correlated_burst": 0.56805,
+        "worst_regime_delta_vs_s3fifo": -0.674,
+        "max_tracked_entries": 256,
+        "est_metadata_bytes_per_entry": 10.94
+      },
+      "size_bytes": 1418,
+      "latency_ms": 0.4803,
+      "framework": "python-stdlib",
+      "code_snippet": "buckets[min_freq].popitem(last=False); key_freq[key]=1; min_freq=1",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": false
+    },
+    {
+      "id": "cache_trad_arc",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "ARC (Megiddo & Modha, FAST 2003)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Self-tuning Adaptive Replacement Cache balancing T1/T2 recency vs frequency via B1/B2 ghost lists.",
+      "primary_metric": 0.52682,
+      "primary_ci95": [
+        0.52372,
+        0.52991
+      ],
+      "val_metric": 0.52638,
+      "secondary_metrics": {
+        "zipf_heavy": 0.6874,
+        "scan_pollution": 0.56415,
+        "looping_ws": 0.0,
+        "phase_shift": 0.8071,
+        "correlated_burst": 0.57545,
+        "worst_regime_delta_vs_s3fifo": -0.674,
+        "max_tracked_entries": 512,
+        "est_metadata_bytes_per_entry": 12.06
+      },
+      "size_bytes": 2282,
+      "latency_ms": 0.3336,
+      "framework": "python-stdlib",
+      "code_snippet": "b1 hit -> p=min(c,p+max(1,|b2|/|b1|)); b2 hit -> p=max(0,p-max(1,|b1|/|b2|)); replace(key)",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_trad_s3fifo",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "S3-FIFO (Yang et al., SOSP 2023)",
+      "paradigm": "traditional_ml",
+      "verification": "local_verified",
+      "description": "Modern static 3-queue FIFO (10% Small + 90% Main + 90% Ghost) with 2-bit promotion counters.",
+      "primary_metric": 0.66174,
+      "primary_ci95": [
+        0.6588,
+        0.66467
+      ],
+      "val_metric": 0.66074,
+      "secondary_metrics": {
+        "zipf_heavy": 0.6937,
+        "scan_pollution": 0.5656,
+        "looping_ws": 0.674,
+        "phase_shift": 0.7964,
+        "correlated_burst": 0.579,
+        "worst_regime_delta_vs_s3fifo": 0.0,
+        "max_tracked_entries": 487,
+        "est_metadata_bytes_per_entry": 11.31
+      },
+      "size_bytes": 2375,
+      "latency_ms": 0.302,
+      "framework": "python-stdlib",
+      "code_snippet": "Small(10%) + Main(90%) + Ghost(90%) FIFO; 2-bit freq counters (0..3), no hit reordering",
+      "source_file": "benchmarks/v3_cache_eviction/run_baselines.py",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_code_track_a",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "Track A (sys_heuristic_eng): Lazy-Decay Adaptive S3-FIFO (LDA-S3FIFO)",
+      "paradigm": "code_as_model",
+      "verification": "local_verified",
+      "description": "Zero-weight O(1) structural multi-queue policy (no sketch): adaptive probation FIFO, 2-bit lazy-decay Clock-FIFO main packed as (epoch<<2)|freq, isolated cold/warm ghosts, and non-stripping cold-ghost probes pinning loops near Belady MIN.",
+      "primary_metric": 0.69108,
+      "primary_ci95": [
+        0.68821,
+        0.69394
+      ],
+      "val_metric": 0.69096,
+      "secondary_metrics": {
+        "zipf_heavy": 0.68615,
+        "scan_pollution": 0.5632,
+        "looping_ws": 0.8355,
+        "phase_shift": 0.793,
+        "correlated_burst": 0.57755,
+        "worst_regime_delta_vs_s3fifo": -0.00755,
+        "max_tracked_entries": 768,
+        "est_metadata_bytes_per_entry": 20.25
+      },
+      "size_bytes": 7059,
+      "file_bytes": 7059,
+      "latency_ms": 0.5367,
+      "framework": "python-stdlib",
+      "code_snippet": "eff = (packed & 3) >> age; cold miss -> small only; g_small hit -> probe 4 eff==0 main tail",
+      "source_file": "benchmarks/v3_cache_eviction/candidate_a_policy.py",
+      "verified_sha256": "7cd2cc7f22e09ff9",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
+      "is_pareto": true
+    },
+    {
+      "id": "cache_code_track_b",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "Track B (ml_synth_compact): Doorkeeper-Gated HeavyKeeper Sketch (DG-HK)",
+      "paradigm": "code_as_model",
+      "verification": "local_verified",
+      "description": "Zero-weight O(1) compact frequency-sketch + Doorkeeper policy (zero ghost dict): 4-way set-associative HeavyKeeper (fp24|c8) + 1,536-bit Bloom Doorkeeper + exact 32-bucket min-frequency main cache and adaptive probation window.",
+      "primary_metric": 0.6807,
+      "primary_ci95": [
+        0.6778,
+        0.68358
+      ],
+      "val_metric": 0.68007,
+      "secondary_metrics": {
+        "zipf_heavy": 0.7005,
+        "scan_pollution": 0.5675,
+        "looping_ws": 0.829,
+        "phase_shift": 0.7301,
+        "correlated_burst": 0.5764,
+        "worst_regime_delta_vs_s3fifo": -0.0663,
+        "max_tracked_entries": 960,
+        "est_metadata_bytes_per_entry": 17.16
+      },
+      "size_bytes": 7791,
+      "file_bytes": 7791,
+      "latency_ms": 2.0808,
+      "framework": "python-stdlib",
+      "code_snippet": "hh[set+way] = (fp24<<8)|c8; exact min-bucket duel: (dk_seen or c>=2) and c > vic_c",
+      "source_file": "benchmarks/v3_cache_eviction/candidate_b_sketch.py",
+      "verified_sha256": "9b1097dbdf6e2399",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
+      "is_pareto": false
+    },
+    {
+      "id": "cache_code_hybrid",
+      "benchmark": "cache_eviction",
+      "domain": "systems_cache",
+      "name": "Final Hybrid (auto_researcher): Regret-Guided HeavyKeeper-Ghost (RHG-Cache)",
+      "paradigm": "code_as_model",
+      "verification": "local_verified",
+      "description": "Fuses Track A reuse-distance ghost telemetry & adaptive burst probation with Track B 4-way HeavyKeeper sketch & exact O(1) 32-bucket min-frequency main cache; 256-op sliding regret triggers clean phase-shift decay with zero scan/loop false positives.",
+      "primary_metric": 0.69318,
+      "primary_ci95": [
+        0.69031,
+        0.69603
+      ],
+      "val_metric": 0.70035,
+      "secondary_metrics": {
+        "zipf_heavy": 0.7006,
+        "scan_pollution": 0.56795,
+        "looping_ws": 0.84175,
+        "phase_shift": 0.78905,
+        "correlated_burst": 0.56655,
+        "worst_regime_delta_vs_s3fifo": -0.01245,
+        "max_tracked_entries": 1024,
+        "est_metadata_bytes_per_entry": 24.53
+      },
+      "size_bytes": 7613,
+      "file_bytes": 7613,
+      "latency_ms": 1.792,
+      "framework": "python-stdlib",
+      "code_snippet": "hh[4-way]=(fp24<<8)|c8; bsig=wh+short_g; if trh>=24 and 3*trh>tmh: decay(8); if c>vic_c: pop_min()",
+      "source_file": "benchmarks/v3_cache_eviction/final_policy.py",
+      "verified_sha256": "7e30759e4507224e",
+      "verified_delta": 0.0,
+      "byte_mode": "exact_file",
+      "is_pareto": true
+    }
+  ]
+}

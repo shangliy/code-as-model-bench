@@ -85,8 +85,8 @@ def load_benchmark_names(repo_root: Path) -> tuple[list[str], list[str]]:
 
     benchmarks = data.get("benchmarks", [])
     names = [str(b.get("name", "")).strip() for b in benchmarks if str(b.get("name", "")).strip()]
-    if len(names) < 13:
-        errors.append(f"Expected at least 13 benchmarks in docs/entries.json, found {len(names)}")
+    if len(names) < 17:
+        errors.append(f"Expected at least 17 benchmarks in docs/entries.json, found {len(names)}")
     return names, errors
 
 

@@ -1,0 +1,30 @@
+{
+  "candidate": "candidate_a_policy.py",
+  "split": "test",
+  "capacity": 256,
+  "total_requests": 100000,
+  "source_bytes": 7059,
+  "sha256_16": "7cd2cc7f22e09ff9",
+  "ast_audit_passed": true,
+  "mean_hit_ratio": 0.69108,
+  "per_regime": {
+    "zipf_heavy": 0.68615,
+    "scan_pollution": 0.5632,
+    "looping_ws": 0.8355,
+    "phase_shift": 0.793,
+    "correlated_burst": 0.57755
+  },
+  "worst_regime_delta_vs_s3fifo": -0.00755,
+  "latency_us_per_op": 1.2102,
+  "max_tracked_entries": 768,
+  "est_metadata_bytes_per_entry": 20.25,
+  "deterministic": true,
+  "contract_verified": true,
+  "s3fifo_reference": {
+    "zipf_heavy": 0.6937,
+    "scan_pollution": 0.5656,
+    "looping_ws": 0.674,
+    "phase_shift": 0.7964,
+    "correlated_burst": 0.579
+  }
+}

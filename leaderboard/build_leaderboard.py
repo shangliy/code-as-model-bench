@@ -80,6 +80,18 @@ def collect_entries() -> dict[str, Any]:
     if hard_path.is_file():
         entries.extend(_load_json(hard_path))
 
+    # 3b. v3 Automated Algorithm Discovery tracks (Cache Eviction, Bare-Metal C99 IMU, Bandit Drift, OOD Physics)
+    for v3_rel in (
+        "v3_cache_eviction/out/entries.json",
+        "v3_edge_c99/out/entries.json",
+        "v3_algo_ood/out/entries.json",
+    ):
+        v3_path = BENCH_DIR / v3_rel
+        if v3_path.is_file():
+            raw_v3 = _load_json(v3_path)
+            v3_rows = raw_v3.get("entries", []) if isinstance(raw_v3, dict) else raw_v3
+            entries.extend(v3_rows)
+
     # 4. CV — MNIST
     mnist_base = _load_json(BENCH_DIR / "cv_mnist/out/baselines.json")
     entries.extend([
@@ -290,10 +302,18 @@ def collect_entries() -> dict[str, Any]:
          "lit_links": [{"label": "fastText (Joulin et al., EACL 2017)", "url": "https://arxiv.org/abs/1607.01759"}, {"label": "StarSpace (Wu et al., AAAI 2018)", "url": "https://arxiv.org/pdf/1709.03856"}]},
         {"id": "uci_har", "name": "UCI HAR Sensors", "domain": "timeseries", "domain_group": "timeseries", "domain_label": "Time-Series / Sensors", "primary_label": "Test Accuracy", "metric_format": "pct", "split_protocol": "Official Subject-Disjoint Split (17 Train / 4 Val / 9 Unseen Test Subjects)", "dataset_desc": "10,299 smartphone accelerometer & gyroscope windows (561 features, 6 activities).", "latency_unit": "ms / 1k",
          "lit_links": [{"label": "Anguita et al. (ESANN 2013)", "url": "https://arxiv.org/html/2006.00367"}, {"label": "Separable CNN-GRU HAR (PMC 2022)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9712670/"}]},
+        {"id": "cache_eviction", "name": "Cache Eviction (5 Regimes)", "domain": "systems_cache", "domain_group": "systems", "domain_label": "Systems · Cache Policy", "primary_label": "Mean Hit Ratio", "metric_format": "pct", "split_protocol": "Held-Out Test Seed=2026 (100k ops across 5 Regimes: Zipf, Scan, Loop, Phase-Shift, Burst; C=256)", "dataset_desc": "Zero-weight O(1) cache eviction algorithm discovery vs. FIFO, LRU, LFU, ARC, and S3-FIFO (SOSP'23); Belady MIN offline oracle = 73.99%.", "latency_unit": "µs / op",
+         "lit_links": [{"label": "S3-FIFO (Yang et al., SOSP 2023)", "url": "https://s3fifo.com/"}, {"label": "ARC (Megiddo & Modha, FAST 2003)", "url": "https://www.usenix.org/conference/fast-03/arc-self-tuning-low-overhead-replacement-cache"}]},
+        {"id": "edge_imu_c99", "name": "Edge IMU C99 (Raw 9×128)", "domain": "edge_dsp_c99", "domain_group": "edge_c99", "domain_label": "Edge · Bare-Metal ANSI C99", "primary_label": "Test Accuracy", "metric_format": "pct", "split_protocol": "Official Subject-Disjoint Raw 9×128 50Hz Waveforms (17 Train / 4 Val / 9 Unseen Test Subjects, N=2,947)", "dataset_desc": "Raw 9-channel 50Hz IMU waveforms (zero pre-engineered features). Single-file zero-malloc ANSI C99 (-Werror, UBSan+ASan PASS) beats sklearn on accuracy, size (315× smaller), AND speed (10.3× faster).", "latency_unit": "µs / win",
+         "lit_links": [{"label": "UCI HAR Raw Inertial Signals", "url": "https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones"}]},
+        {"id": "bandit_drift", "name": "Non-Stationary Bandit", "domain": "online_bandit", "domain_group": "algo_ood", "domain_label": "Online · Contextual Bandit", "primary_label": "Reward Efficiency", "metric_format": "dec4", "split_protocol": "Causal Held-Out Test Stream Seed=2026 (T=10,000 steps, K=8 arms, d=12, 3 Abrupt Shifts + Continuous Drift)", "dataset_desc": "Zero-static-weight streaming bandit discovery (1 - CumRegret / RandomRegret). D-LinUCB + Page-Hinkley cuts regret -24.8% vs. Sliding-Window LinUCB at 6.4× less RAM & 1.5× faster.", "latency_unit": "µs / step",
+         "lit_links": [{"label": "LinUCB (Li et al., WWW 2010)", "url": "https://arxiv.org/abs/1003.0146"}, {"label": "Discounted Linear Bandits (Russac et al., NeurIPS 2019)", "url": "https://arxiv.org/abs/1909.09146"}]},
+        {"id": "ood_physics", "name": "OOD Symbolic Physics", "domain": "ood_symbolic", "domain_group": "algo_ood", "domain_label": "SciML · OOD Extrapolation", "primary_label": "OOD Test R²", "metric_format": "dec4", "split_protocol": "Strict Regime-Boundary Split Across 4 Nonlinear Laws (Train Low Regime -> Test 2.5–5× Unseen High Regime, 1% Noise)", "dataset_desc": "Generic data-driven symbolic regression (zero hardcoded formulas; passes column-permutation + scaling + random-constant audit at 0.9992) where GBDT (-5.20), RF (-5.19), and MLP (-3.82) collapse.", "latency_unit": "ms (fit+pred)",
+         "lit_links": [{"label": "SINDy (Brunton et al., PNAS 2016)", "url": "https://www.pnas.org/doi/10.1073/pnas.1517384113"}, {"label": "SRBench (La Cava et al., NeurIPS 2021)", "url": "https://arxiv.org/abs/2107.14351"}]},
     ]
 
     return {
-        "generated_at": "2026-12-29",
+        "generated_at": "2026-12-30",
         "repo_url": "https://github.com/shangliy/code-as-model-bench",
         "gh_blob_base": GH_BASE,
         "verification_summary": vsummary,
@@ -322,9 +342,12 @@ def _fmt_delta(delta: float, fmt: str) -> str:
     return f"{delta * 100:+.2f} pp" if fmt == "pct" else f"{delta:+.4f}"
 
 
-def _fmt_ratio(ratio: float, *, is_recsys: bool = False) -> str:
-    if is_recsys:
-        return "runtime-fit code*"
+ALGO_ONLY_GROUPS = frozenset({"recsys", "systems", "algo_ood"})
+
+
+def _fmt_ratio(ratio: float, *, is_algo_only: bool = False) -> str:
+    if is_algo_only:
+        return "algo-as-code*"
     return f"{round(ratio):,}× smaller" if ratio >= 10 else f"{ratio:.1f}× smaller"
 
 
@@ -350,7 +373,7 @@ def _compute_summary_stats(payload: dict[str, Any]) -> dict[str, Any]:
         delta = (best_code["primary_metric"] - best_trad["primary_metric"]) if (best_code and best_trad) else 0.0
         ratio = (best_trad["size_bytes"] / max(best_code["size_bytes"], 1)) if (best_code and best_trad) else 1.0
         code_wins = bool(best_code and best_trad and best_code["primary_metric"] >= best_trad["primary_metric"])
-        is_recsys = b.get("domain_group") == "recsys"
+        is_algo_only = b.get("domain_group") in ALGO_ONLY_GROUPS
         rows.append({
             "bench": b,
             "best_code": best_code,
@@ -358,20 +381,24 @@ def _compute_summary_stats(payload: dict[str, Any]) -> dict[str, Any]:
             "best_online": best_online,
             "delta": delta,
             "ratio": ratio,
-            "is_recsys": is_recsys,
+            "is_algo_only": is_algo_only,
             "code_wins": code_wins,
         })
 
     wins = [r for r in rows if r["code_wins"]]
     losses = [r for r in rows if not r["code_wins"]]
-    ser_rows = [r for r in rows if not r["is_recsys"]]
+    ser_rows = [r for r in rows if not r["is_algo_only"]]
     peak_serialized_row = max(ser_rows, key=lambda r: r["ratio"]) if ser_rows else None
     exact_file_entries = [e for e in code_all if e.get("byte_mode") == "exact_file"]
     core_slice_entries = [e for e in code_all if e.get("byte_mode") == "core_slice"]
     online_bench_names = [r["bench"]["name"] for r in rows if r["best_online"] is not None]
+    n_domains = len({b["domain_group"] for b in benchmarks})
 
     return {
         "n_benches": len(benchmarks),
+        "n_domains": n_domains,
+        "n_serialized": len(ser_rows),
+        "n_algo_only": len(rows) - len(ser_rows),
         "n_entries": len(entries),
         "n_local": len(local),
         "n_online": len(online),
@@ -396,6 +423,7 @@ def _compute_summary_stats(payload: dict[str, Any]) -> dict[str, Any]:
 def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tuple[str, str]]:
     vs = payload.get("verification_summary") or {}
     n_benches = stats["n_benches"]
+    n_domains = stats["n_domains"]
     n_entries = stats["n_entries"]
     n_local = stats["n_local"]
     n_code = stats["n_code"]
@@ -403,7 +431,7 @@ def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tup
     n_online = stats["n_online"]
 
     win_parts = [
-        f"{r['bench']['name']} ({_fmt_delta(r['delta'], r['bench']['metric_format'])}, {_fmt_ratio(r['ratio'], is_recsys=r['is_recsys'])})"
+        f"{r['bench']['name']} ({_fmt_delta(r['delta'], r['bench']['metric_format'])}, {_fmt_ratio(r['ratio'], is_algo_only=r['is_algo_only'])})"
         for r in stats["wins"]
     ]
     peak = stats["peak_serialized_row"]
@@ -414,7 +442,7 @@ def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tup
             f"{r['bench']['name']}: {r['best_trad']['name']} "
             f"({_fmt_metric(r['best_trad']['primary_metric'], r['bench']['metric_format'])} vs "
             f"{_fmt_metric(r['best_code']['primary_metric'], r['bench']['metric_format'])}, "
-            f"code is {_fmt_ratio(r['ratio'], is_recsys=r['is_recsys'])})"
+            f"code is {_fmt_ratio(r['ratio'], is_algo_only=r['is_algo_only'])})"
         )
         for r in stats["losses"]
         if r["best_trad"] and r["best_code"]
@@ -428,7 +456,7 @@ def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tup
     passed = vs.get("passed", n_code)
     total_standalone = vs.get("total_standalone_models", n_code)
     max_delta = vs.get("max_abs_delta", 0.0)
-    verified_at = vs.get("verified_at", payload.get("generated_at", "2026-12-29"))
+    verified_at = vs.get("verified_at", payload.get("generated_at", "2026-12-30"))
 
     core_desc = ", ".join(
         f"{e['id']} ({e['size_bytes']} B core / {e['file_bytes']:,} B file)"
@@ -440,25 +468,27 @@ def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tup
         (
             "What is CodeAsModel-Bench?",
             (
-                f"CodeAsModel-Bench (v2.0.0) is an open, zero-leakage benchmark suite comparing Traditional Machine Learning "
-                f"against self-contained, zero-PyTorch / zero-SGD pure-NumPy/SciPy Code-as-Model programs across "
-                f"{n_benches} real datasets in 5 ML domains (Computer Vision Classification/Crop Keypoints/Segmentation, "
-                f"Recommender Systems CF/Sequential/Social-Graph, Tabular Classification/Regression, NLP, and Time-Series). "
-                f"It contains {n_entries} entries: {n_local} locally verified models ({n_code} standalone pure-code programs "
-                f"and {n_trad} Traditional ML baselines) plus {n_online} same-test-set online published references."
+                f"CodeAsModel-Bench (v3.0.0) is an open, zero-leakage Automated Algorithm Discovery & Code-as-Model "
+                f"benchmark suite spanning {n_benches} benchmarks across {n_domains} domains: Computer Vision "
+                f"(Classification/Crop Keypoints/Segmentation), Bare-Metal ANSI C99 Edge DSP, Systems Cache Eviction, "
+                f"Online Non-Stationary Bandits, OOD Symbolic Physics, Recommender Systems (CF/Sequential/Social-Graph), "
+                f"Tabular, NLP, and Time-Series. It contains {n_entries} entries: {n_local} locally verified models "
+                f"({n_code} standalone pure-Python/NumPy/SciPy & ANSI C99 programs + {n_trad} Traditional ML / classic "
+                f"systems baselines) plus {n_online} same-test-set online published references."
             ),
         ),
         (
-            f"Where does pure-NumPy Code-as-Model beat locally evaluated Traditional ML across the {n_benches} benchmarks?",
+            f"Where does Code-as-Model beat locally evaluated baselines across the {n_benches} benchmarks?",
             (
-                f"Pure-NumPy/SciPy Code-as-Model programs rank #1 against all locally evaluated Traditional ML "
-                f"baselines on {len(stats['wins'])} of {n_benches} benchmarks: "
+                f"Standalone pure-code & ANSI C99 programs rank #1 against all locally evaluated baselines on "
+                f"{len(stats['wins'])} of {n_benches} benchmarks: "
                 + "; ".join(win_parts)
-                + f". Across all {n_benches} tasks, pure-code models account for {stats['n_pareto_code']} of "
-                f"{stats['n_pareto_local']} ({stats['pareto_pct']}%) locally verified non-dominated Pareto-frontier points, "
-                f"reaching a peak of {peak_str}. Caveats: CV code models trade slower CPU inference (75× slower on CIFAR-10, "
-                f"522× on MNIST), ml-1m +0.0012 has overlapping 95% CIs, and on Last.fm-2K Item-kNN still leads on Recall@10, "
-                f"TailRecall, Coverage, and speed."
+                + f". Pure-code models account for {stats['n_pareto_code']} of {stats['n_pareto_local']} "
+                f"({stats['pareto_pct']}%) locally verified non-dominated Pareto-frontier points, with peak "
+                f"{peak_str}. In v3, bare-metal ANSI C99 (`edge_imu_c99`, 16.0 KB source / 13.2 KB .o) also reverses "
+                f"the Python latency trap: 96.37% vs. 87.78% sklearn HGB (+8.59 pp), 315× smaller, AND 10.3× faster "
+                f"(17.0 vs. 175.5 µs/win, UBSan+ASan PASS). Caveats: Python CV models remain 75–522× slower on CPU, "
+                f"ml-1m +0.0012 has overlapping 95% CIs, and on Last.fm-2K Item-kNN still leads Recall@10/Coverage/speed."
             ),
         ),
         (
@@ -473,30 +503,33 @@ def _build_faq_items(payload: dict[str, Any], stats: dict[str, Any]) -> list[tup
             ),
         ),
         (
-            "How are CodeAsModel-Bench results verified for purity and reproducibility?",
+            "How are CodeAsModel-Bench results verified for purity, C99 safety, and reproducibility?",
             (
-                f"Every standalone Code-as-Model file passes two automated verification stages: (1) static AST purity "
-                f"and path-hygiene checking in scripts/validate_repo.py forbidding deep learning, traditional ML, vision, "
-                f"and network imports (torch, tensorflow, keras, jax, sklearn, xgboost, lightgbm, catboost, cv2, PIL, "
-                f"urllib, requests, http), and (2) independent end-to-end re-execution against real held-out test splits via "
-                f"scripts/verify_all_results.py. All {passed}/{total_standalone} standalone models pass with "
-                f"max |Δ| = {max_delta} and SHA-256 receipts published in verification_report.json (verified {verified_at})."
+                f"Every standalone model passes two automated checks: (1) static AST purity (forbidding torch, tensorflow, "
+                f"keras, jax, sklearn, xgboost, lightgbm, catboost, cv2, PIL, urllib, requests, http), ANSI C99 `-std=c99 "
+                f"-Wall -Wextra -Werror` + zero-malloc/zero-IO symbol hygiene, and path hygiene in scripts/validate_repo.py; "
+                f"and (2) independent end-to-end re-execution against held-out test splits (including UBSan+ASan on C99 "
+                f"and random-permutation anti-hardcoding audit on OOD Physics) via scripts/verify_all_results.py. "
+                f"All {passed}/{total_standalone} standalone models pass with max |Δ| = {max_delta} and SHA-256 receipts "
+                f"in verification_report.json (verified {verified_at})."
             ),
         ),
         (
-            "How is model byte footprint measured and compared fairly?",
+            "How is model byte footprint measured and compared fairly across serialized vs. algorithm-as-code tasks?",
             (
-                f"All sizes use binary units (1 KB = 1,024 B, 1 MB = 1,048,576 B) and exclude Python/NumPy/SciPy runtime "
-                f"binaries. Standalone pure-code sizes span {_fmt_bytes(stats['min_code_bytes'])} executable core "
+                f"All sizes use binary units (1 KB = 1,024 B, 1 MB = 1,048,576 B) excluding Python/NumPy/SciPy runtime "
+                f"binaries. Standalone code sizes span {_fmt_bytes(stats['min_code_bytes'])} executable core "
                 f"({_fmt_bytes(stats['min_exact_file_bytes'])} min exact file) to {_fmt_bytes(stats['max_code_bytes'])}. "
-                f"Crucially, the 9 CV/Tabular/NLP/Sensor benchmarks are serialized inference artifacts (~72% of bytes are "
-                f"4-bit zlib+base85 quantized weights; peak {peak_str}), whereas the 4 RecSys benchmarks are unfitted "
-                f"fit_scorer algorithms (1.7-2.7 KB source code) that materialize CF matrices in RAM at runtime. "
-                f"Specifically, {len(stats['exact_file_entries'])} of {n_code} standalone entries (all 8 local winners) "
-                f"report exact on-disk .py file bytes, while {len(stats['core_slice_entries'])} Track A golf entries "
-                f"report core slice bytes alongside full file_bytes: {core_desc}. Online published references are plotted "
-                f"strictly on the {len(stats['online_bench_names'])} benchmarks sharing the exact official held-out test "
-                f"split ({online_benches_str})."
+                f"We strictly separate two regimes: ({stats['n_serialized']} Serialized Inference Tasks — CV, Bare-Metal "
+                f"C99 Edge IMU, Tabular, NLP, Sensors) which embed quantized weights directly (peak {peak_str}; C99 Edge "
+                f"IMU also reports stripped .o text size 13.2 KB); vs. ({stats['n_algo_only']} Algorithm-as-Code Tasks — "
+                f"Cache Eviction, Online Bandit, OOD Physics, and 4 RecSys tasks) which store zero pretrained weights and "
+                f"instead execute or fit algorithms in RAM at runtime (never quoted as weight compression). "
+                f"Specifically, {len(stats['exact_file_entries'])} of {n_code} standalone entries (including all "
+                f"{len(stats['wins'])} local winners) report exact on-disk file bytes, while "
+                f"{len(stats['core_slice_entries'])} Track A golf entries disclose both core and full file bytes: "
+                f"{core_desc}. Online published references are plotted strictly on the {len(stats['online_bench_names'])} "
+                f"benchmarks sharing identical official held-out test splits ({online_benches_str})."
             ),
         ),
     ]
@@ -521,36 +554,36 @@ def _build_json_ld(payload: dict[str, Any], stats: dict[str, Any], faq_items: li
                 "@type": "SoftwareSourceCode",
                 "@id": f"{base_url}#software",
                 "name": "CodeAsModel-Bench",
-                "version": "2.0.0",
+                "version": "3.0.0",
                 "description": (
-                    f"Reproducible {stats['n_benches']}-benchmark Pareto evaluation suite comparing Traditional ML "
-                    f"against zero-PyTorch, zero-SGD pure-NumPy/SciPy Code-as-Model programs across Computer Vision, "
-                    f"Recommender Systems, Tabular, NLP, and Time-Series."
+                    f"Reproducible {stats['n_benches']}-benchmark Automated Algorithm Discovery & Code-as-Model Pareto "
+                    f"suite comparing Traditional ML and classic systems baselines against zero-PyTorch Python/NumPy "
+                    f"and bare-metal ANSI C99 programs across {stats['n_domains']} domains."
                 ),
                 "license": mit_url,
-                "programmingLanguage": "Python",
-                "runtimePlatform": "NumPy / SciPy",
+                "programmingLanguage": ["Python", "C"],
+                "runtimePlatform": "NumPy / SciPy / ANSI C99",
                 "codeRepository": repo_url,
                 "url": base_url,
                 "author": creator,
-                "dateModified": payload.get("generated_at", "2026-12-29"),
+                "dateModified": payload.get("generated_at", "2026-12-30"),
             },
             {
                 "@type": "Dataset",
                 "@id": f"{base_url}#dataset",
-                "name": "CodeAsModel-Bench: 13-Benchmark Traditional ML vs. Code-as-Model Dataset",
+                "name": "CodeAsModel-Bench v3: 17-Benchmark Traditional ML, Systems & Algorithm Discovery Dataset",
                 "description": (
-                    f"Verified benchmark dataset spanning {stats['n_benches']} real ML datasets and {stats['n_entries']} "
-                    f"entries ({stats['n_local']} locally verified: {stats['n_code']} standalone pure-NumPy/SciPy "
-                    f"Code-as-Model programs + {stats['n_trad']} Traditional ML baselines; {stats['n_online']} "
-                    f"same-test-set online published references). Code-as-Model ranks #1 against locally evaluated "
-                    f"Traditional ML baselines on {len(stats['wins'])}/{stats['n_benches']} tasks, with up to "
-                    f"{peak_ratio:,}× smaller serialized inference artifact footprint (CIFAR-10); "
-                    f"{passed}/{total_standalone} standalone models are SHA-256 re-verified (max |Δ| = {max_delta})."
+                    f"Verified benchmark dataset spanning {stats['n_benches']} benchmarks and {stats['n_entries']} "
+                    f"entries ({stats['n_local']} locally verified: {stats['n_code']} standalone pure-Python/NumPy & "
+                    f"ANSI C99 programs + {stats['n_trad']} Traditional ML / systems baselines; {stats['n_online']} "
+                    f"same-test-set online published references). Pure-code ranks #1 against locally evaluated "
+                    f"baselines on {len(stats['wins'])}/{stats['n_benches']} tasks, with up to {peak_ratio:,}× smaller "
+                    f"serialized inference footprint (CIFAR-10) and 10.3× faster bare-metal C99 inference than sklearn "
+                    f"on raw IMU waveforms; {passed}/{total_standalone} standalone models SHA-256 re-verified (max |Δ| = {max_delta})."
                 ),
                 "url": base_url,
-                "version": "2.0.0",
-                "dateModified": payload.get("generated_at", "2026-12-29"),
+                "version": "3.0.0",
+                "dateModified": payload.get("generated_at", "2026-12-30"),
                 "license": mit_url,
                 "creator": creator,
                 "isAccessibleForFree": True,
@@ -582,27 +615,17 @@ def _build_json_ld(payload: dict[str, Any], stats: dict[str, Any], faq_items: li
                 ],
                 "keywords": [
                     "Code-as-Model",
+                    "Automated Algorithm Discovery",
                     "Traditional ML",
-                    "Machine Learning Benchmark",
+                    "Cache Eviction",
+                    "S3-FIFO",
+                    "Bare-Metal C99",
+                    "TinyML",
+                    "Contextual Bandit",
+                    "OOD Symbolic Regression",
                     "Pure NumPy",
                     "Zero-PyTorch",
                     "Pareto Frontier",
-                    "Model Compression",
-                    "Computer Vision",
-                    "Keypoint Regression",
-                    "Semantic Segmentation",
-                    "Recommender Systems",
-                    "Sequential Recommendation",
-                    "Social Graph Recommendation",
-                    "Tabular ML",
-                    "NLP",
-                    "Time-Series",
-                    "MNIST",
-                    "Fashion-MNIST",
-                    "CIFAR-10",
-                    "COCO-Pose",
-                    "Penn-Fudan",
-                    "MovieLens",
                     "SHA-256 Verified",
                 ],
             },
@@ -648,14 +671,14 @@ def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_item
             f"<span class=\"muted font-mono\">({esc(_fmt_bytes(bt['size_bytes']))})</span>"
             if bt else "—"
         )
-        code_sz = f"{_fmt_bytes(bc['size_bytes'])} src*" if r["is_recsys"] else _fmt_bytes(bc["size_bytes"])
+        code_sz = f"{_fmt_bytes(bc['size_bytes'])} src*" if r["is_algo_only"] else _fmt_bytes(bc["size_bytes"])
         code_cell = (
             f"{esc(bc['name'])} — <strong>{esc(_fmt_metric(bc['primary_metric'], fmt))}</strong> "
             f"<span class=\"muted font-mono\">({esc(code_sz)})</span>"
             if bc else "—"
         )
         delta_cell = esc(_fmt_delta(r["delta"], fmt))
-        ratio_cell = esc(_fmt_ratio(r["ratio"], is_recsys=r["is_recsys"]))
+        ratio_cell = esc(_fmt_ratio(r["ratio"], is_algo_only=r["is_algo_only"]))
         online_cell = (
             f"{esc(bo['name'])} — <strong>{esc(_fmt_metric(bo['primary_metric'], fmt))}</strong> "
             f"<span class=\"muted font-mono\">({esc(_fmt_bytes(bo['size_bytes']))})</span>"
@@ -685,11 +708,11 @@ def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_item
     return f"""
       <section class="card" id="ssr-fallback" style="display:flex; flex-direction:column; gap:12px;">
         <div>
-          <h2 style="margin:0 0 4px; font-size:16px; font-weight:700;">13-Benchmark Verified Summary: Traditional ML vs. Code-as-Model</h2>
+          <h2 style="margin:0 0 4px; font-size:16px; font-weight:700;">{stats['n_benches']}-Benchmark Verified Summary: Traditional ML &amp; Systems vs. Code-as-Model</h2>
           <p class="muted" style="margin:0; font-size:12.5px;">
-            {stats['n_benches']} real datasets · {stats['n_entries']} total entries ({stats['n_local']} locally verified + {stats['n_online']} same-test-set online refs) ·
-            Code-as-Model ranks #1 vs. local Traditional ML on <strong>{len(stats['wins'])}/{stats['n_benches']}</strong> benchmarks ({stats['n_pareto_code']}/{stats['n_pareto_local']}, {stats['pareto_pct']}% of local Pareto frontier; peak serialized compression {esc(peak_txt)}) ·
-            {passed}/{total_standalone} standalone pure-NumPy/SciPy programs SHA-256 re-verified (max |Δ| = {esc(max_delta)}).
+            {stats['n_benches']} benchmarks across {stats['n_domains']} domains · {stats['n_entries']} total entries ({stats['n_local']} locally verified + {stats['n_online']} same-test-set online refs) ·
+            Pure-code ranks #1 vs. local baselines on <strong>{len(stats['wins'])}/{stats['n_benches']}</strong> benchmarks ({stats['n_pareto_code']}/{stats['n_pareto_local']}, {stats['pareto_pct']}% of local Pareto frontier; peak serialized compression {esc(peak_txt)}) ·
+            {passed}/{total_standalone} standalone pure-Python/NumPy &amp; ANSI C99 programs SHA-256 re-verified (max |Δ| = {esc(max_delta)}).
           </p>
         </div>
         <div class="tbl-wrap">
@@ -699,8 +722,8 @@ def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_item
                 <th>Benchmark</th>
                 <th>Domain</th>
                 <th>Primary Metric</th>
-                <th>Best Local Traditional ML</th>
-                <th>Best Code-as-Model (Pure NumPy)</th>
+                <th>Best Local Baseline</th>
+                <th>Best Code-as-Model (Pure NumPy / C99)</th>
                 <th>Metric Δ</th>
                 <th>Footprint Note</th>
                 <th>Top Online Published Ref</th>
@@ -712,7 +735,7 @@ def _build_ssr_fallback(payload: dict[str, Any], stats: dict[str, Any], faq_item
           </table>
         </div>
         <p class="muted" style="margin:0; font-size:11.5px;">
-          *RecSys pure-code entries (<code>ml-100k</code>, <code>ml-1m</code>, <code>amazon_seq</code>, <code>lastfm_social</code>) are unfitted <code>fit_scorer</code> algorithms (zero stored weights; fit CF matrices in RAM at runtime). Non-RecSys entries embed 4-bit quantized weights (~72% of file bytes) and exclude Python/NumPy runtime.
+          *Algorithm-as-Code entries (<code>cache_eviction</code>, <code>bandit_drift</code>, <code>ood_physics</code>, and 4 RecSys benchmarks) store zero pretrained weights and execute/fit algorithms in RAM at runtime. Serialized inference entries ({stats['n_serialized']} tasks, including bare-metal ANSI C99 <code>edge_imu_c99</code>) embed quantized weights directly.
         </p>
       </section>
       <section class="card" id="ssr-faq" style="display:flex; flex-direction:column; gap:10px;">
@@ -738,15 +761,15 @@ def render_html(payload: dict[str, Any]) -> str:
     head_extra = f"""
   <link rel="canonical" href="https://shangliy.github.io/code-as-model-bench/" />
   <link rel="alternate" type="text/markdown" title="CodeAsModel-Bench LLMs.txt" href="llms.txt" />
-  <meta name="description" content="13-Benchmark Pareto Leaderboard comparing Traditional ML vs. Pure-Code Models (zero PyTorch/SGD) across CV Cls/Keypoints/Seg, RecSys CF/Seq/Social, Tabular, NLP, and Time-Series." />
+  <meta name="description" content="17-Benchmark Automated Algorithm Discovery & Code-as-Model Pareto Leaderboard comparing Traditional ML & Systems vs. Pure-NumPy and Bare-Metal ANSI C99 programs." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="CodeAsModel-Bench — 13-Benchmark Traditional ML vs. Pure-Code Leaderboard" />
-  <meta property="og:description" content="13 real ML benchmarks comparing sklearn/CF/published refs vs. <30KB pure-NumPy Code-as-Model programs. Up to 15,177x smaller serialized artifacts (CIFAR-10), #1 vs. local Trad ML on 8/13 tasks, 28/28 SHA-256 verified." />
+  <meta property="og:title" content="CodeAsModel-Bench v3 — 17-Benchmark Traditional ML, Systems & Pure-Code Leaderboard" />
+  <meta property="og:description" content="17 benchmarks (131 entries, 40/40 SHA-256 verified): Cache Eviction beating S3-FIFO, 16KB ANSI C99 IMU 10.3x faster than sklearn, Online Bandits, OOD Physics (0.9993 R²), CV, RecSys, Tabular, NLP." />
   <meta property="og:url" content="https://shangliy.github.io/code-as-model-bench/" />
   <meta property="og:image" content="https://shangliy.github.io/code-as-model-bench/og-banner.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="CodeAsModel-Bench — Traditional ML vs. Code-as-Model (13 Benchmarks)" />
-  <meta name="twitter:description" content="13 real ML benchmarks comparing sklearn/CF/published refs vs. <30KB pure-NumPy Code-as-Model programs. Up to 15,177x smaller serialized artifacts (CIFAR-10), #1 vs. local Trad ML on 8/13 tasks." />
+  <meta name="twitter:title" content="CodeAsModel-Bench v3 — Automated Algorithm Discovery & Code-as-Model (17 Benchmarks)" />
+  <meta name="twitter:description" content="17 benchmarks comparing sklearn, CF & S3-FIFO vs. <30KB pure-Python/NumPy & bare-metal ANSI C99 programs. 12/17 Local #1, 15,177x peak serialized compression, C99 10.3x faster than sklearn." />
   <meta name="twitter:image" content="https://shangliy.github.io/code-as-model-bench/og-banner.png" />
   <script type="application/ld+json">
 {json_ld}
@@ -864,7 +887,7 @@ def render_html(payload: dict[str, Any]) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CodeAsModel-Bench — 13-Benchmark Traditional ML vs. Pure-Code Leaderboard</title>{head_extra}
+  <title>CodeAsModel-Bench v3 — 17-Benchmark Automated Algorithm Discovery &amp; Pure-Code Leaderboard</title>{head_extra}
 </head>
 <body>
   <div class="wrap" style="display:flex; flex-direction:column; gap:18px;">
@@ -872,15 +895,15 @@ def render_html(payload: dict[str, Any]) -> str:
       <div class="between" style="align-items:flex-start;">
         <div style="display:flex; flex-direction:column; gap:6px; min-width:0; max-width:820px;">
           <div class="row">
-            <span class="badge-pareto">CodeAsModel-Bench v2.0</span>
+            <span class="badge-pareto">CodeAsModel-Bench v3.0</span>
             <span id="verify-pill" class="badge-ok">{html_lib.escape(verify_pill_text)}</span>
-            <span class="muted" style="font-size:12px;">13 Real Datasets · 5 ML Domains · Zero-Leakage Splits</span>
+            <span class="muted" style="font-size:12px;">17 Benchmarks · 8 Domains · Zero-Leakage Splits</span>
           </div>
           <h1 style="margin:2px 0 0; font-size:25px; font-weight:800; letter-spacing:-0.025em; line-height:1.2;">
-            Traditional ML vs. Code-as-Model Arena
+            Traditional ML &amp; Systems vs. Code-as-Model Arena
           </h1>
           <p class="muted" style="margin:0; font-size:13.5px;">
-            Comparing self-contained <strong>pure-NumPy/SciPy programs (&lt;30 KB, zero PyTorch / zero SGD)</strong> against local scikit-learn / CF baselines and same-test-set published references across <strong>Classification, Top-Down Crop Keypoints, Semantic Segmentation, Sequential &amp; Social Graph RecSys, Tabular, NLP, and Time-Series</strong>.
+            Comparing self-contained <strong>pure-Python/NumPy &amp; bare-metal ANSI C99 programs (&lt;30 KB, zero PyTorch / zero SGD)</strong> against local scikit-learn, CF, and S3-FIFO baselines plus same-test-set published references across <strong>Systems Cache Eviction, Bare-Metal C99 Edge IMU, Online Bandits, OOD Physics, CV, RecSys, Tabular, NLP, and Sensors</strong>.
           </p>
         </div>
         <div class="row">
@@ -891,12 +914,13 @@ def render_html(payload: dict[str, Any]) -> str:
         </div>
       </div>
       <div class="row" style="padding-top:10px; border-top:1px solid var(--border); font-size:12px;">
-        <span class="muted" style="font-weight:600;">Quick Jump to Hard Tasks:</span>
-        <button data-jump="coco_pose" class="btn" style="padding:4px 10px;">🏃 Crop Keypoints (COCO-17)</button>
-        <button data-jump="pennfudan_seg" class="btn" style="padding:4px 10px;">🧩 Segmentation (Penn-Fudan)</button>
-        <button data-jump="amazon_seq" class="btn" style="padding:4px 10px;">🛒 Sequential RecSys (Amazon)</button>
-        <button data-jump="lastfm_social" class="btn" style="padding:4px 10px;">🎵 Social+Tag RecSys (Last.fm)</button>
-        <button data-jump="cifar10" class="btn" style="padding:4px 10px;">🖼️ CIFAR-10 RGB</button>
+        <span class="muted" style="font-weight:600;">Quick Jump (v3 Algorithm Discovery &amp; Hard Tasks):</span>
+        <button data-jump="edge_imu_c99" class="btn" style="padding:4px 10px;">⚙️ Bare-Metal C99 IMU</button>
+        <button data-jump="cache_eviction" class="btn" style="padding:4px 10px;">⚡ Cache Eviction (vs S3-FIFO)</button>
+        <button data-jump="bandit_drift" class="btn" style="padding:4px 10px;">🎯 Drift Bandit</button>
+        <button data-jump="ood_physics" class="btn" style="padding:4px 10px;">🔭 OOD Physics</button>
+        <button data-jump="cifar10" class="btn" style="padding:4px 10px;">🖼️ CIFAR-10</button>
+        <button data-jump="pennfudan_seg" class="btn" style="padding:4px 10px;">🧩 Penn-Fudan Seg</button>
       </div>
     </header>
 
@@ -911,11 +935,12 @@ def render_html(payload: dict[str, Any]) -> str:
         <button id="btn-close-schema" class="btn">Close ✕</button>
       </div>
       <p class="muted" style="margin:0; font-size:12.5px;">
-        1) Verify AST purity (no <code>torch</code>/<code>sklearn</code>/<code>xgboost</code>) &amp; zero-leakage split, 2) add your JSON row to <code>leaderboard/custom_submissions.json</code>, 3) run the verifier &amp; rebuild:
+        1) Verify AST / ANSI C99 purity &amp; zero-leakage split, 2) add your JSON row to <code>leaderboard/custom_submissions.json</code>, 3) run the verifier &amp; rebuild:
       </p>
-      <pre><code>python3 scripts/demo.py                             # Zero-download live pure-NumPy demo (&lt;100 ms)
-python3 scripts/verify_all_results.py /path/to/data  # Re-verifies all 28 standalone pure-NumPy models
-python3 scripts/validate_repo.py                     # AST purity + path hygiene + rebuilds docs/index.html</code></pre>
+      <pre><code>python3 scripts/demo.py                             # Zero-download live pure-NumPy &amp; algorithm demo (&lt;250 ms)
+python3 scripts/verify_all_results.py --only cache_eviction,bandit_drift,ood_physics  # Zero-download v3 gate check
+python3 scripts/verify_all_results.py /path/to/data  # Re-verifies all 40 standalone Python &amp; C99 models
+python3 scripts/validate_repo.py                     # AST + C99 -Werror + path hygiene + rebuilds docs/index.html</code></pre>
     </section>
 
     <section id="bibtex-panel" class="card hidden" style="display:flex; flex-direction:column; gap:10px;">
@@ -927,7 +952,7 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
         </div>
       </div>
       <pre id="bibtex-code">@misc{{codeasmodelbench2026,
-  title  = {{CodeAsModel-Bench: Traditional Machine Learning vs. Pure-Code Models Across 13 Benchmarks}},
+  title  = {{CodeAsModel-Bench: Traditional Machine Learning, Systems &amp; Automated Algorithm Discovery Across 17 Benchmarks}},
   author = {{shangliy}},
   year   = {{2026}},
   url    = {{https://github.com/shangliy/code-as-model-bench}}
@@ -947,7 +972,7 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
         <div id="modal-metrics" class="grid-3"></div>
         <div id="modal-code-wrap" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
           <div class="between">
-            <span class="muted" style="font-size:12px; font-weight:600;">Core Pure-NumPy Formula / Algorithm</span>
+            <span class="muted" style="font-size:12px; font-weight:600;">Core Pure-Code / ANSI C99 Formula</span>
             <button id="btn-copy-snippet" class="btn" style="padding:3px 9px; font-size:11.5px;">Copy Snippet</button>
           </div>
           <pre id="modal-code"></pre>
@@ -960,7 +985,7 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
 
     <footer class="between muted" style="font-size:12px; padding-top:14px; border-top:1px solid var(--border);">
       <div>
-        <strong>CodeAsModel-Bench</strong> · MIT License · Orchestrated with <a href="https://github.com/shangliy/persona-org" target="_blank" rel="noopener">persona-org</a> · Exact Byte Accounting (Core vs. Full File)
+        <strong>CodeAsModel-Bench v3.0</strong> · MIT License · Orchestrated with <a href="https://github.com/shangliy/persona-org" target="_blank" rel="noopener">persona-org</a> · Honest Serialized vs. Algorithm-as-Code Accounting
       </div>
       <div class="row">
         <a href="https://github.com/shangliy/code-as-model-bench" target="_blank" rel="noopener">GitHub Repo</a> ·
@@ -975,6 +1000,7 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
   <script>
     {theme_js}
     const DATA = {safe_json};
+    const ALGO_ONLY_GROUPS = new Set(["recsys", "systems", "algo_ood"]);
     const state = {{
       activeBench: "overview",
       domainFilter: "all",
@@ -986,7 +1012,7 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
     }};
     const PARADIGM_META = {{
       code_as_model: {{ label: "Code-as-Model", colorVar: "var(--chart-1)", short: "Code" }},
-      traditional_ml: {{ label: "Traditional ML", colorVar: "var(--chart-2)", short: "Trad ML" }},
+      traditional_ml: {{ label: "Traditional ML / Classic", colorVar: "var(--chart-2)", short: "Baseline" }},
       external_ref: {{ label: "Online Published Ref", colorVar: "var(--chart-3)", short: "Online Ref" }},
     }};
 
@@ -1040,13 +1066,14 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
         const online = DATA.entries.filter(e => e.verification === "external_ref");
         const paretoLocal = local.filter(e => e.is_pareto);
         const paretoCode = paretoLocal.filter(e => e.paradigm === "code_as_model");
-        let wins = 0, maxSerRatio = 1, maxSerBench = "";
+        let wins = 0, maxSerRatio = 1, maxSerBench = "", nSer = 0;
         for (const b of DATA.benchmarks) {{
           const bestC = local.filter(e => e.benchmark === b.id && e.paradigm === "code_as_model").sort((x, y) => y.primary_metric - x.primary_metric)[0];
           const bestT = local.filter(e => e.benchmark === b.id && e.paradigm === "traditional_ml").sort((x, y) => y.primary_metric - x.primary_metric)[0];
           if (bestC && bestT) {{
             if (bestC.primary_metric >= bestT.primary_metric) wins++;
-            if (b.domain_group !== "recsys") {{
+            if (!ALGO_ONLY_GROUPS.has(b.domain_group)) {{
+              nSer++;
               const r = bestT.size_bytes / Math.max(bestC.size_bytes, 1);
               if (r > maxSerRatio) {{ maxSerRatio = r; maxSerBench = b.name; }}
             }}
@@ -1054,14 +1081,14 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
         }}
         el.innerHTML = [
           {{ k: "Benchmarks & Entries", v: `${{DATA.benchmarks.length}} / ${{DATA.entries.length}}`, sub: `${{local.length}} locally verified + ${{online.length}} online published refs` }},
-          {{ k: "#1 vs. Local Trad ML", v: `${{wins}} / ${{DATA.benchmarks.length}}`, sub: "Beats local sklearn/CF on MNIST, CIFAR-10, Keypoints, Seg & 4 RecSys" }},
+          {{ k: "#1 vs. Local Baselines", v: `${{wins}} / ${{DATA.benchmarks.length}}`, sub: "4/4 v3 Discovery + 8/13 v2 ML/RecSys wins" }},
           {{ k: "Pareto Frontier Share", v: `${{Math.round(100 * paretoCode.length / Math.max(paretoLocal.length, 1))}}%`, sub: `${{paretoCode.length}} / ${{paretoLocal.length}} non-dominated local points are Pure-Code` }},
-          {{ k: "Peak Serialized Compression", v: `${{Math.round(maxSerRatio).toLocaleString()}}×`, sub: `9 serialized tasks (${{maxSerBench}}; 4 RecSys fit in RAM)` }},
+          {{ k: "Peak Serialized Compression", v: `${{Math.round(maxSerRatio).toLocaleString()}}×`, sub: `${{nSer}} serialized tasks (${{maxSerBench}}; C99 IMU 10.3× faster)` }},
         ].map(c => `<div class="card"><div class="muted" style="font-size:12px;">${{c.k}}</div><div class="font-mono" style="font-size:22px; font-weight:800; margin:4px 0; color:var(--foreground);">${{c.v}}</div><div class="muted" style="font-size:12px;">${{c.sub}}</div></div>`).join("");
         return;
       }}
       const b = getBench(state.activeBench);
-      const isRecSys = b.domain_group === "recsys";
+      const isAlgoOnly = ALGO_ONLY_GROUPS.has(b.domain_group);
       const local = DATA.entries.filter(e => e.benchmark === b.id && e.verification !== "external_ref");
       const bestC = local.filter(e => e.paradigm === "code_as_model").sort((x, y) => y.primary_metric - x.primary_metric)[0];
       const bestT = local.filter(e => e.paradigm === "traditional_ml").sort((x, y) => y.primary_metric - x.primary_metric)[0];
@@ -1069,22 +1096,22 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
       const d = (bestC && bestT) ? bestC.primary_metric - bestT.primary_metric : 0;
       const dStr = b.metric_format === "pct" ? `${{d >= 0 ? "+" : ""}}${{(d * 100).toFixed(2)}} pp` : `${{d >= 0 ? "+" : ""}}${{d.toFixed(4)}}`;
       const ratio = (bestC && bestT && bestC.size_bytes) ? bestT.size_bytes / bestC.size_bytes : 1;
-      const ratioSub = isRecSys
-        ? "Unfitted fit_scorer source (fits CF matrix in RAM)"
-        : (ratio >= 1 ? `Code winner is ${{ratio >= 10 ? Math.round(ratio).toLocaleString() : ratio.toFixed(1)}}× smaller (serialized)` : `Trad ML is ${{(1 / ratio).toFixed(1)}}× smaller`);
+      const ratioSub = isAlgoOnly
+        ? "Zero pretrained weights (algorithm-as-code in RAM)"
+        : (ratio >= 1 ? `Code winner is ${{ratio >= 10 ? Math.round(ratio).toLocaleString() : ratio.toFixed(1)}}× smaller (serialized)` : `Baseline is ${{(1 / ratio).toFixed(1)}}× smaller`);
       el.innerHTML = [
-        {{ k: `Best Code-as-Model (${{b.primary_label}})`, v: fmtMetric(bestC?.primary_metric, b.metric_format), sub: `${{bestC?.name}} (${{fmtBytes(bestC?.size_bytes)}}${{isRecSys ? " src" : ""}})` }},
-        {{ k: `Best Local Trad ML (${{b.primary_label}})`, v: fmtMetric(bestT?.primary_metric, b.metric_format), sub: `${{bestT?.name}} (${{fmtBytes(bestT?.size_bytes)}})` }},
-        {{ k: "Code vs. Local Trad Δ", v: dStr, sub: ratioSub }},
+        {{ k: `Best Code-as-Model (${{b.primary_label}})`, v: fmtMetric(bestC?.primary_metric, b.metric_format), sub: `${{bestC?.name}} (${{fmtBytes(bestC?.size_bytes)}}${{isAlgoOnly ? " src" : ""}})` }},
+        {{ k: `Best Local Baseline (${{b.primary_label}})`, v: fmtMetric(bestT?.primary_metric, b.metric_format), sub: `${{bestT?.name}} (${{fmtBytes(bestT?.size_bytes)}})` }},
+        {{ k: "Code vs. Local Baseline Δ", v: dStr, sub: ratioSub }},
         bestO
           ? {{ k: "Top Online Published Ref", v: fmtMetric(bestO.primary_metric, b.metric_format), sub: `${{bestO.name}} (${{fmtBytes(bestO.size_bytes)}})` }}
-          : {{ k: "Smallest Pure-Code Model", v: fmtBytes(local.filter(e => e.paradigm === "code_as_model").sort((x, y) => x.size_bytes - y.size_bytes)[0]?.size_bytes), sub: "Self-contained pure NumPy / SciPy" }},
+          : {{ k: "Smallest Pure-Code Model", v: fmtBytes(local.filter(e => e.paradigm === "code_as_model").sort((x, y) => x.size_bytes - y.size_bytes)[0]?.size_bytes), sub: "Self-contained pure Python/NumPy or ANSI C99" }},
       ].map(c => `<div class="card"><div class="muted" style="font-size:12px;">${{c.k}}</div><div class="font-mono" style="font-size:21px; font-weight:800; margin:4px 0;">${{c.v}}</div><div class="muted" style="font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${{c.sub}}">${{c.sub}}</div></div>`).join("");
     }}
 
     function buildGlobalOverviewSVG(benches) {{
-      const rowH = 29, padL = 152, padR = 148, padT = 26, padB = 26;
-      const W = 820, H = padT + padB + benches.length * rowH;
+      const rowH = 29, padL = 175, padR = 148, padT = 26, padB = 26;
+      const W = 840, H = padT + padB + benches.length * rowH;
       const innerW = W - padL - padR;
       const local = DATA.entries.filter(e => e.verification !== "external_ref");
 
@@ -1099,8 +1126,8 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
         const xC = sx(bestC.primary_metric), xT = sx(bestT.primary_metric);
         const ratio = bestT.size_bytes / Math.max(bestC.size_bytes, 1);
         const codeWins = bestC.primary_metric >= bestT.primary_metric;
-        const isRecSys = b.domain_group === "recsys";
-        const ratioTxt = isRecSys ? "runtime-fit code*" : (ratio >= 10 ? Math.round(ratio).toLocaleString() + "× smaller" : ratio.toFixed(1) + "× smaller");
+        const isAlgoOnly = ALGO_ONLY_GROUPS.has(b.domain_group);
+        const ratioTxt = isAlgoOnly ? "algo-as-code*" : (ratio >= 10 ? Math.round(ratio).toLocaleString() + "× smaller" : ratio.toFixed(1) + "× smaller");
         const bg = i % 2 === 0 ? `<rect x="0" y="${{(padT + i * rowH).toFixed(1)}}" width="${{W}}" height="${{rowH}}" fill="var(--background)" opacity="0.45" />` : "";
         const oDot = bestO ? `<polygon points="${{sx(bestO.primary_metric).toFixed(1)}},${{(y-5).toFixed(1)}} ${{(sx(bestO.primary_metric)+5).toFixed(1)}},${{y.toFixed(1)}} ${{sx(bestO.primary_metric).toFixed(1)}},${{(y+5).toFixed(1)}} ${{(sx(bestO.primary_metric)-5).toFixed(1)}},${{y.toFixed(1)}}" fill="var(--chart-3)" opacity="0.9" />` : "";
         rowsSvg += `
@@ -1112,13 +1139,13 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
             <rect x="${{(xT - 5).toFixed(1)}}" y="${{(y - 5).toFixed(1)}}" width="10" height="10" rx="2" fill="var(--chart-2)" />
             <circle cx="${{xC.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="5.5" fill="var(--chart-1)" />
             ${{oDot}}
-            <text x="${{W - padR + 10}}" y="${{(y + 4).toFixed(1)}}" fill="${{isRecSys ? "var(--chart-3)" : (codeWins ? "var(--success)" : "var(--muted-foreground)")}}" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">${{ratioTxt}}</text>
+            <text x="${{W - padR + 10}}" y="${{(y + 4).toFixed(1)}}" fill="${{isAlgoOnly ? "var(--chart-3)" : (codeWins ? "var(--success)" : "var(--muted-foreground)")}}" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace">${{ratioTxt}}</text>
           </g>
         `;
       }});
 
       return `
-        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; min-width:580px;" role="img" aria-label="Global 13-Benchmark Dumbbell Comparison">
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; min-width:580px;" role="img" aria-label="Global 17-Benchmark Dumbbell Comparison">
           <text x="${{padL}}" y="15" fill="var(--muted-foreground)" font-size="11.5" font-weight="600">Normalized Primary Metric Scale (Right = Better →)</text>
           <text x="${{W - padR + 10}}" y="15" fill="var(--muted-foreground)" font-size="11.5" font-weight="600">Footprint Note</text>
           ${{rowsSvg}}
@@ -1130,11 +1157,14 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
       const cnt = g => g === "all" ? DATA.benchmarks.length : DATA.benchmarks.filter(b => b.domain_group === g).length;
       const domains = [
         {{ id: "all", label: `All Domains (${{cnt("all")}})` }},
+        {{ id: "edge_c99", label: `Bare-Metal C99 (${{cnt("edge_c99")}})` }},
+        {{ id: "systems", label: `Systems Cache (${{cnt("systems")}})` }},
+        {{ id: "algo_ood", label: `Bandits & OOD Physics (${{cnt("algo_ood")}})` }},
         {{ id: "cv", label: `CV: Cls / Keypoints / Seg (${{cnt("cv")}})` }},
-        {{ id: "recsys", label: `RecSys: CF / Seq / Graph (${{cnt("recsys")}})` }},
+        {{ id: "recsys", label: `RecSys (${{cnt("recsys")}})` }},
         {{ id: "tabular", label: `Tabular (${{cnt("tabular")}})` }},
         {{ id: "nlp", label: `NLP (${{cnt("nlp")}})` }},
-        {{ id: "timeseries", label: `Time-Series (${{cnt("timeseries")}})` }},
+        {{ id: "timeseries", label: `Sensors (${{cnt("timeseries")}})` }},
       ];
       const shownBenches = state.domainFilter === "all" ? DATA.benchmarks : DATA.benchmarks.filter(b => b.domain_group === state.domainFilter);
 
@@ -1144,13 +1174,13 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
         const bestC = local.filter(e => e.paradigm === "code_as_model").sort((x, y) => y.primary_metric - x.primary_metric)[0];
         const bestT = local.filter(e => e.paradigm === "traditional_ml").sort((x, y) => y.primary_metric - x.primary_metric)[0];
         const ratio = (bestT && bestC) ? bestT.size_bytes / bestC.size_bytes : 1;
-        const isRecSys = b.domain_group === "recsys";
+        const isAlgoOnly = ALGO_ONLY_GROUPS.has(b.domain_group);
         const maxVal = b.metric_format === "pct" ? 1.0 : Math.max(bestC?.primary_metric || 0.2, bestT?.primary_metric || 0.2) * 1.15;
         const pctC = Math.min(100, Math.round(100 * (bestC?.primary_metric || 0) / maxVal));
         const pctT = Math.min(100, Math.round(100 * (bestT?.primary_metric || 0) / maxVal));
         const codeWins = (bestC?.primary_metric || 0) >= (bestT?.primary_metric || 0);
-        const footerLeft = isRecSys
-          ? `Mode: <strong style="color:var(--chart-3);">Runtime-Fit*</strong>`
+        const footerLeft = isAlgoOnly
+          ? `Mode: <strong style="color:var(--chart-3);">Algo-as-Code*</strong>`
           : `Serialized: <strong style="color:var(--foreground);">${{ratio >= 10 ? Math.round(ratio).toLocaleString() + "×" : ratio.toFixed(1) + "×"}}</strong>`;
         return `
           <div class="card bench-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
@@ -1172,11 +1202,11 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
                   <strong class="font-mono">${{fmtMetric(bestC?.primary_metric, b.metric_format)}}</strong>
                 </div>
                 <div class="bar-bg"><div class="bar-fill" style="width:${{pctC}}%; background:var(--chart-1);"></div></div>
-                <div class="muted font-mono" style="font-size:11.5px; margin-top:2px;">Footprint: ${{fmtBytes(bestC?.size_bytes)}}${{isRecSys ? " (unfitted src)" : ""}}</div>
+                <div class="muted font-mono" style="font-size:11.5px; margin-top:2px;">Footprint: ${{fmtBytes(bestC?.size_bytes)}}${{isAlgoOnly ? " (algo src)" : ""}}</div>
               </div>
               <div>
                 <div class="between" style="font-size:12px; margin-bottom:3px;">
-                  <span style="color:var(--chart-2); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:74%;">Trad ML: ${{bestT?.name}}</span>
+                  <span style="color:var(--chart-2); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:74%;">Baseline: ${{bestT?.name}}</span>
                   <strong class="font-mono">${{fmtMetric(bestT?.primary_metric, b.metric_format)}}</strong>
                 </div>
                 <div class="bar-bg"><div class="bar-fill" style="width:${{pctT}}%; background:var(--chart-2);"></div></div>
@@ -1197,16 +1227,16 @@ python3 scripts/validate_repo.py                     # AST purity + path hygiene
         const bestT = local.filter(e => e.paradigm === "traditional_ml").sort((x, y) => y.primary_metric - x.primary_metric)[0];
         const bestO = DATA.entries.filter(e => e.benchmark === b.id && e.paradigm === "external_ref").sort((x, y) => y.primary_metric - x.primary_metric)[0];
         const ratio = (bestT && bestC) ? bestT.size_bytes / bestC.size_bytes : 1;
-        const isRecSys = b.domain_group === "recsys";
+        const isAlgoOnly = ALGO_ONLY_GROUPS.has(b.domain_group);
         const d = bestC.primary_metric - bestT.primary_metric;
         const dStr = b.metric_format === "pct" ? `${{d >= 0 ? "+" : ""}}${{(d * 100).toFixed(2)}} pp` : `${{d >= 0 ? "+" : ""}}${{d.toFixed(4)}}`;
-        const ratioCell = isRecSys ? "runtime-fit code*" : (ratio >= 10 ? Math.round(ratio).toLocaleString() + "× smaller" : ratio.toFixed(1) + "× smaller");
+        const ratioCell = isAlgoOnly ? "algo-as-code*" : (ratio >= 10 ? Math.round(ratio).toLocaleString() + "× smaller" : ratio.toFixed(1) + "× smaller");
         return `
           <tr style="cursor:pointer;" data-open-bench="${{b.id}}">
             <td><strong>${{b.name}}</strong></td>
             <td class="muted">${{b.domain_label}}</td>
             <td class="font-mono">${{fmtMetric(bestT.primary_metric, b.metric_format)}} <span class="muted">(${{fmtBytes(bestT.size_bytes)}})</span></td>
-            <td class="font-mono" style="color:var(--chart-1); font-weight:700;">${{fmtMetric(bestC.primary_metric, b.metric_format)}} <span class="muted" style="font-weight:400;">(${{fmtBytes(bestC.size_bytes)}}${{isRecSys ? " src" : ""}})</span></td>
+            <td class="font-mono" style="color:var(--chart-1); font-weight:700;">${{fmtMetric(bestC.primary_metric, b.metric_format)}} <span class="muted" style="font-weight:400;">(${{fmtBytes(bestC.size_bytes)}}${{isAlgoOnly ? " src" : ""}})</span></td>
             <td class="font-mono" style="color:${{d >= 0 ? "var(--success)" : "var(--warning)"}}; font-weight:700;">${{dStr}}</td>
             <td class="font-mono" style="font-weight:700;">${{ratioCell}}</td>
             <td class="font-mono muted">${{bestO ? fmtMetric(bestO.primary_metric, b.metric_format) + " (" + fmtBytes(bestO.size_bytes) + ")" : "—"}}</td>

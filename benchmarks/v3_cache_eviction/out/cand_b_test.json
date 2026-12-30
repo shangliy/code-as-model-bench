@@ -1,0 +1,30 @@
+{
+  "candidate": "candidate_b_sketch.py",
+  "split": "test",
+  "capacity": 256,
+  "total_requests": 100000,
+  "source_bytes": 7791,
+  "sha256_16": "9b1097dbdf6e2399",
+  "ast_audit_passed": true,
+  "mean_hit_ratio": 0.6807,
+  "per_regime": {
+    "zipf_heavy": 0.7005,
+    "scan_pollution": 0.5675,
+    "looping_ws": 0.829,
+    "phase_shift": 0.7301,
+    "correlated_burst": 0.5764
+  },
+  "worst_regime_delta_vs_s3fifo": -0.0663,
+  "latency_us_per_op": 3.9096,
+  "max_tracked_entries": 960,
+  "est_metadata_bytes_per_entry": 17.16,
+  "deterministic": true,
+  "contract_verified": true,
+  "s3fifo_reference": {
+    "zipf_heavy": 0.6937,
+    "scan_pollution": 0.5656,
+    "looping_ws": 0.674,
+    "phase_shift": 0.7964,
+    "correlated_burst": 0.579
+  }
+}

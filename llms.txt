@@ -1,22 +1,22 @@
 # CodeAsModel-Bench
 
-> Reproducible, zero-leakage benchmark comparing Traditional ML against standalone pure-NumPy/SciPy Code-as-Model programs across 13 real datasets and 5 ML domains (101 verified entries: 89 locally verified + 12 same-test-set online published references). All 28/28 standalone pure-NumPy/SciPy models are SHA-256 re-verified (max delta 0.000005); Code-as-Model ranks #1 against locally evaluated Traditional ML baselines on 8/13 benchmarks, with up to 15,177x smaller serialized artifact footprint (CIFAR-10 (RGB)).
+> Reproducible, zero-leakage benchmark comparing Traditional ML & classic systems/online baselines against standalone pure-Python/NumPy/SciPy and bare-metal ANSI C99 Code-as-Model programs across 17 benchmarks and 8 domains (131 verified entries: 119 locally verified + 12 same-test-set online published references). All 40/40 standalone models (38 Python + 2 ANSI C99 compiled with -Werror & UBSan+ASan) are SHA-256 re-verified (max delta 0.000005); Code-as-Model ranks #1 against local baselines on 12/17 benchmarks, with up to 15,177x smaller serialized footprint (CIFAR-10 (RGB)) and 10.3x faster bare-metal C99 inference on raw 50Hz smartphone IMU waveforms (`edge_imu_c99`).
 
-Honest byte accounting: All sizes use binary units (`1 KB = 1,024 B`, `1 MB = 1,048,576 B`) and exclude Python/NumPy/SciPy runtime binaries. The 9 CV/Tabular/NLP/Sensor tasks are self-contained serialized inference artifacts (~72% of bytes are zlib+base85 4-bit quantized weights, trading slower CPU inference for tiny size). The 4 RecSys tasks (`ml-100k`, `ml-1m`, `amazon_seq`, `lastfm_social`) are unfitted `fit_scorer` algorithms (1.7-2.7 KB of source code) that materialize dense CF matrices in RAM at runtime rather than storing serialized weights. Pure-Code models account for 26/37 (70%) of local Pareto-optimal entries. Online published references are plotted only on the 5 benchmarks sharing the exact same official held-out test set.
+Honest byte accounting: All sizes use binary units (`1 KB = 1,024 B`, `1 MB = 1,048,576 B`) and exclude Python/NumPy/SciPy runtime binaries. The 10 serialized inference tasks (CV, Tabular, NLP, Sensors, and bare-metal C99 Edge IMU) embed quantized weights or static `const` arrays directly in source. The 7 algorithm-as-code tasks (`cache_eviction`, `bandit_drift`, `ood_physics`, and 4 RecSys tasks) store zero pretrained weights — they are unfitted policies, causal learners, symbolic regressors, or `fit_scorer` algorithms whose source bytes are NEVER quoted as weight compression. Pure-Code models account for 36/52 (69%) of local Pareto-optimal entries. Online published references are plotted only on the 5 benchmarks sharing the exact same official held-out test set.
 
 ## Key URLs & Machine-Readable Endpoints
 
 - [Interactive Leaderboard](https://shangliy.github.io/code-as-model-bench/): Live Pareto Arena with per-benchmark Log-Byte scatter plots, side-by-side comparison, and SHA-256 verification badges.
-- [Full Machine-Readable Corpus](https://shangliy.github.io/code-as-model-bench/llms-full.txt): Complete Markdown dump of all 13 split protocols, all 101 entries, and full 28/28 SHA-256 verification receipts.
-- [Benchmark Entries JSON](https://shangliy.github.io/code-as-model-bench/entries.json): Canonical structured JSON dataset (13 benchmarks, 101 entries, metrics, 95% CIs, byte footprints, and ref URLs).
-- [SHA-256 Verification Report JSON](https://shangliy.github.io/code-as-model-bench/verification_report.json): End-to-end held-out test re-execution receipts for all 28/28 standalone pure-NumPy/SciPy models.
+- [Full Machine-Readable Corpus](https://shangliy.github.io/code-as-model-bench/llms-full.txt): Complete Markdown dump of all 17 split protocols, all 131 entries, and full 40/40 SHA-256 verification receipts.
+- [Benchmark Entries JSON](https://shangliy.github.io/code-as-model-bench/entries.json): Canonical structured JSON dataset (17 benchmarks, 131 entries, metrics, 95% CIs, byte footprints, and ref URLs).
+- [SHA-256 Verification Report JSON](https://shangliy.github.io/code-as-model-bench/verification_report.json): End-to-end held-out test re-execution receipts for all 40/40 standalone pure-NumPy/SciPy models.
 - [GitHub Repository](https://github.com/shangliy/code-as-model-bench): Full source code for all standalone models, zero-download `scripts/demo.py`, traditional ML baselines, and synthesis blueprints.
 - [Dataset Layout & Provenance (`docs/DATASETS.md`)](https://github.com/shangliy/code-as-model-bench/blob/main/docs/DATASETS.md): Expected directory tree, download URLs, and `coco_pose_mini.npz` preprocessing recipe.
 - [Citation Metadata (CITATION.cff)](https://github.com/shangliy/code-as-model-bench/blob/main/CITATION.cff): Machine-readable CFF 1.2.0 citation file.
-- [Benchmark Summary Chart](https://shangliy.github.io/code-as-model-bench/benchmark_summary_chart.png): Data-verified visual comparison across all 13 benchmarks.
+- [Benchmark Summary Chart](https://shangliy.github.io/code-as-model-bench/benchmark_summary_chart.png): Data-verified visual comparison across all 17 benchmarks.
 - [Sitemap XML](https://shangliy.github.io/code-as-model-bench/sitemap.xml): Public GitHub Pages asset index.
 
-## 13-Benchmark Summary (Verified)
+## 17-Benchmark Summary (Verified)
 
 | Benchmark | Domain | Metric | Best Traditional ML | Best Code-as-Model (Pure NumPy) | Metric Delta | Footprint Note | Local Winner | Top Online Ref (Same Test) |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
@@ -33,10 +33,14 @@ Honest byte accounting: All sizes use binary units (`1 KB = 1,024 B`, `1 MB = 1,
 | California Housing | Tabular Regression | Test R² | HistGradientBoosting Regressor (GBDT) (0.8288, 703.8 KB) | Final Hybrid: Geo-Anchors + Multi-Scale Zero-Byte RFF-1800 (0.7981, 3.82 KB) | -0.0307 | 184x smaller (serialized) | Trad ML (Code Pareto) | — |
 | AG News (127K NLP) | NLP Text Classification | Test Accuracy | LinearSVC (TF-IDF 1-2g) (92.43%, 4.10 MB) | Final Hybrid: Zero-Vocab 16K Word+Bigram Hash Ridge (4-bit) (89.59%, 22.8 KB) | -2.84 pp | 184x smaller (serialized) | Trad ML (Code Pareto) | StarSpace (Wu et al., AAAI 2018, bigrams — Ref) (92.70%, 19.07 MB) |
 | UCI HAR Sensors | Time-Series / Sensors | Test Accuracy | Logistic Regression (L-BFGS) (95.59%, 13.9 KB) | Final Hybrid: L2-Norm Sensors + Zero-Byte RFF-1800 + Skip (92.77%, 5.78 KB) | -2.82 pp | 2.4x smaller (serialized) | Trad ML (Code Pareto) | Multi-Scale Separable CNN-GRU (PMC 2022 — Ref) (96.71%, 1.72 MB) |
+| Cache Eviction (5 Regimes) | Systems · Cache Policy | Mean Hit Ratio | S3-FIFO (Yang et al., SOSP 2023) (66.17%, 2.32 KB) | Final Hybrid (auto_researcher): Regret-Guided HeavyKeeper-Ghost (RHG-Cache) (69.32%, 7.43 KB) | +3.14 pp | zero-weight algo* (online/symbolic code) | Code-as-Model (Local #1) | — |
+| Edge IMU C99 (Raw 9×128) | Edge · Bare-Metal ANSI C99 | Test Accuracy | HistGradientBoosting (GBDT, Raw 1152D) (87.78%, 4.90 MB) | Final Hybrid: Bare-Metal ANSI C99 Paired-Real 128-pt FFT + Residual MLP(12) (96.37%, 16.0 KB) | +8.59 pp | 315x smaller & 10.3x faster (bare-metal C99) | Code-as-Model (Local #1) | — |
+| Non-Stationary Bandit | Online · Contextual Bandit | Reward Efficiency | Sliding-Window LinUCB (W=500) (0.8830, 74.5 KB) | Final Hybrid: D-LinUCB + Page-Hinkley/EWMA Soft Inflation (0.9121, 4.51 KB) | +0.0290 | zero-weight algo* (online/symbolic code) | Code-as-Model (Local #1) | — |
+| OOD Symbolic Physics | SciML · OOD Extrapolation | OOD Test R² | Ridge (Poly-3) (0.1537, 5.20 KB) | Final Hybrid: Dual-Regime Parsimonious Symbolic Regressor (0.9993, 16.2 KB) | +0.8457 | zero-weight algo* (online/symbolic code) | Code-as-Model (Local #1) | — |
 
 ## Where Code-as-Model Wins vs. Local Traditional ML
 
-### Code-as-Model Ranks #1 vs. Local Traditional ML (8/13 Benchmarks)
+### Code-as-Model Ranks #1 vs. Local Traditional ML (12/17 Benchmarks)
 
 - **MNIST (28×28) (CV · Classification)**: Final Hybrid: Deskew HOG + Curvature-Spectral + RFF-2000 achieves **98.56%** (14.3 KB) vs. MLP Neural Net (128 hidden, SGD/Adam) at 97.88% (1.56 MB) — **+0.68 pp**, at **112x smaller** serialized artifact footprint.
 - **CIFAR-10 (RGB) (CV · Classification)**: Final Hybrid: Opponent-Color HOG + Zero-Byte 6x6x3 Conv + RFF-2600 + TTA achieves **64.99%** (21.4 KB) vs. Random Forest (100 trees) at 46.46% (316.83 MB) — **+18.53 pp**, at **15,177x smaller** serialized artifact footprint.
@@ -46,8 +50,12 @@ Honest byte accounting: All sizes use binary units (`1 KB = 1,024 B`, `1 MB = 1,
 - **MovieLens-1M (RecSys · Chronological CF)**: Track B (R2): Non-Starving Mild-IUF + Content achieves **0.1339** (1.87 KB) vs. Cosine Item-kNN (Classic CF) at 0.1327 (52.39 MB) — **+0.0012**, using 1.87 KB unfitted source code (fits matrices in RAM at runtime vs. 52.39 MB materialized CF baseline).
 - **Amazon Music Seq (RecSys · Sequential Next-Item)**: Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF achieves **0.1592** (2.56 KB) vs. 1st-Order Markov Chain (Classic Seq) at 0.1332 (91.4 KB) — **+0.0260**, using 2.56 KB unfitted source code (fits matrices in RAM at runtime vs. 91.4 KB materialized CF baseline).
 - **Last.fm-2K Social (RecSys · Social + Tag Graph)**: Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF achieves **0.2587** (1.73 KB) vs. Cosine Item-kNN (Classic CF) at 0.2553 (81.21 MB) — **+0.0033**, using 1.73 KB unfitted source code (fits matrices in RAM at runtime vs. 81.21 MB materialized CF baseline).
+- **Cache Eviction (5 Regimes) (Systems · Cache Policy)**: Final Hybrid (auto_researcher): Regret-Guided HeavyKeeper-Ghost (RHG-Cache) achieves **69.32%** (7.43 KB) vs. S3-FIFO (Yang et al., SOSP 2023) at 66.17% (2.32 KB) — **+3.14 pp**, using 7.43 KB zero-weight standalone algorithm source code.
+- **Edge IMU C99 (Raw 9×128) (Edge · Bare-Metal ANSI C99)**: Final Hybrid: Bare-Metal ANSI C99 Paired-Real 128-pt FFT + Residual MLP(12) achieves **96.37%** (16.0 KB) vs. HistGradientBoosting (GBDT, Raw 1152D) at 87.78% (4.90 MB) — **+8.59 pp**, at **315x smaller** AND **10.32x faster** bare-metal ANSI C99 inference.
+- **Non-Stationary Bandit (Online · Contextual Bandit)**: Final Hybrid: D-LinUCB + Page-Hinkley/EWMA Soft Inflation achieves **0.9121** (4.51 KB) vs. Sliding-Window LinUCB (W=500) at 0.8830 (74.5 KB) — **+0.0290**, using 4.51 KB zero-weight standalone algorithm source code.
+- **OOD Symbolic Physics (SciML · OOD Extrapolation)**: Final Hybrid: Dual-Regime Parsimonious Symbolic Regressor achieves **0.9993** (16.2 KB) vs. Ridge (Poly-3) at 0.1537 (5.20 KB) — **+0.8457**, using 16.2 KB zero-weight standalone algorithm source code.
 
-### Traditional ML Leads Metric / Code-as-Model Holds Compact Pareto Frontier (5/13 Benchmarks)
+### Traditional ML Leads Metric / Code-as-Model Holds Compact Pareto Frontier (5/17 Benchmarks)
 
 - **Fashion-MNIST (CV · Classification)**: HistGradientBoosting (GBDT) leads at **89.16%** (4.24 MB) vs. Final Hybrid: No-Deskew HOG + Texture + Zero-Byte 5x5 Conv + RFF-2200 at 88.38% (15.3 KB) — -0.78 pp while Code-as-Model is **284x smaller**.
 - **UCI Adult Census (Tabular Classification)**: HistGradientBoosting (GBDT) leads at **0.9262** (339.2 KB) vs. Final Hybrid: TE + Log-Skew + Zero-Byte RFF-1400 at 0.9069 (4.65 KB) — -0.0194 while Code-as-Model is **73x smaller**.
@@ -55,9 +63,9 @@ Honest byte accounting: All sizes use binary units (`1 KB = 1,024 B`, `1 MB = 1,
 - **AG News (127K NLP) (NLP Text Classification)**: LinearSVC (TF-IDF 1-2g) leads at **92.43%** (4.10 MB) vs. Final Hybrid: Zero-Vocab 16K Word+Bigram Hash Ridge (4-bit) at 89.59% (22.8 KB) — -2.84 pp while Code-as-Model is **184x smaller**.
 - **UCI HAR Sensors (Time-Series / Sensors)**: Logistic Regression (L-BFGS) leads at **95.59%** (13.9 KB) vs. Final Hybrid: L2-Norm Sensors + Zero-Byte RFF-1800 + Skip at 92.77% (5.78 KB) — -2.82 pp while Code-as-Model is **2.4x smaller**.
 
-## Standalone Pure-NumPy Models
+## Standalone Pure-Python & ANSI C99 Models
 
-All 28 standalone pure-NumPy/SciPy `.py` files (AST-verified zero PyTorch/TensorFlow/scikit-learn/XGBoost imports; 25 exact on-disk byte counts and 3 core-slice golf entries with full disk bytes disclosed; all 8 local winners use exact file bytes):
+All 40 standalone models (38 AST-verified pure-Python/NumPy/SciPy `.py` files with zero PyTorch/TensorFlow/scikit-learn/XGBoost imports + 2 zero-malloc ANSI C99 `.c` files compiled with `-Wall -Wextra -Werror` and verified under UBSan+ASan; 37 exact on-disk byte counts and 3 core-slice golf entries with full disk bytes disclosed; all 12 local winners use exact file bytes):
 
 - [MNIST (28×28) — Track A: Curvature-Spectral 4-bit Nibble](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/candidate_a_spectral.py): Test Accuracy `91.36%`, size `654 B core (654 B) / 2.04 KB file (2,090 B)`, SHA-256 `55d3f2039dfaba2b`, status `PASS`.
 - [MNIST (28×28) — Track B: Deskewed Micro-HOG + Zero-Byte RFF-800](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/cv_mnist/candidate_b_compact_ml.py): Test Accuracy `97.77%`, size `11.0 KB (11,261 B exact)`, SHA-256 `abce8621c77d29fd`, status `PASS`.
@@ -87,19 +95,31 @@ All 28 standalone pure-NumPy/SciPy `.py` files (AST-verified zero PyTorch/Tensor
 - [Amazon Music Seq — Final Hybrid: Multi-Lag Directed Graph + Recency EASE^R + IUF](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/amazon_seq_final_hybrid.py): Test NDCG@10 `0.1592`, size `2.56 KB (2,624 B exact)`, SHA-256 `bf57429f214f40f6`, status `PASS`.
 - [Last.fm-2K Social — Track A: Log-Playcount RP3β Bipartite Walk (722B)](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/lastfm_track_a_rp3beta.py): Test NDCG@10 `0.2492`, size `722 B (722 B exact)`, SHA-256 `10e17a4ee934e78f`, status `PASS`.
 - [Last.fm-2K Social — Final Hybrid: Playcount EASE^R + RP3β + Social 2-Hop + Tag TF-IDF](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/hard_cv_recsys/lastfm_final_hybrid.py): Test NDCG@10 `0.2587`, size `1.73 KB (1,775 B exact)`, SHA-256 `25c9ea198a30868c`, status `PASS`.
+- [Cache Eviction (5 Regimes) — Track A (sys_heuristic_eng): Lazy-Decay Adaptive S3-FIFO (LDA-S3FIFO)](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_cache_eviction/candidate_a_policy.py): Mean Hit Ratio `69.11%`, size `6.89 KB (7,059 B exact)`, SHA-256 `7cd2cc7f22e09ff9`, status `PASS`.
+- [Cache Eviction (5 Regimes) — Track B (ml_synth_compact): Doorkeeper-Gated HeavyKeeper Sketch (DG-HK)](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_cache_eviction/candidate_b_sketch.py): Mean Hit Ratio `68.07%`, size `7.61 KB (7,791 B exact)`, SHA-256 `9b1097dbdf6e2399`, status `PASS`.
+- [Cache Eviction (5 Regimes) — Final Hybrid (auto_researcher): Regret-Guided HeavyKeeper-Ghost (RHG-Cache)](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_cache_eviction/final_policy.py): Mean Hit Ratio `69.32%`, size `7.43 KB (7,613 B exact)`, SHA-256 `7e30759e4507224e`, status `PASS`.
+- [Edge IMU C99 (Raw 9×128) — Track A: Pure-NumPy Spectral DSP + Closed-Form Ridge (int8)](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_edge_c99/candidate_a_spectral.py): Test Accuracy `94.84%`, size `6.21 KB (6,355 B exact)`, SHA-256 `bb302ddc4d5f61bc`, status `PASS`.
+- [Edge IMU C99 (Raw 9×128) — Track B: Bare-Metal ANSI C99 Goertzel + Morphology (Zero-Malloc)](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_edge_c99/candidate_b_edge.c): Test Accuracy `95.52%`, size `8.41 KB (8,609 B exact)`, SHA-256 `3ed7b474fab5c61f`, status `PASS`.
+- [Edge IMU C99 (Raw 9×128) — Final Hybrid: Bare-Metal ANSI C99 Paired-Real 128-pt FFT + Residual MLP(12)](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_edge_c99/final_edge.c): Test Accuracy `96.37%`, size `16.0 KB (16,347 B exact)`, SHA-256 `ebe51cfd659c33dc`, status `PASS`.
+- [Non-Stationary Bandit — Track A: Residual-CUSUM Reset LinUCB](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_algo_ood/candidate_a_adaptive.py): Reward Efficiency `0.8577`, size `3.90 KB (3,994 B exact)`, SHA-256 `7c85624b985e6d1a`, status `PASS`.
+- [Non-Stationary Bandit — Track B: Discounted Sherman-Morrison D-LinUCB](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_algo_ood/candidate_b_discounted.py): Reward Efficiency `0.8770`, size `2.13 KB (2,186 B exact)`, SHA-256 `92d338db868f4642`, status `PASS`.
+- [Non-Stationary Bandit — Final Hybrid: D-LinUCB + Page-Hinkley/EWMA Soft Inflation](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_algo_ood/final_bandit.py): Reward Efficiency `0.9121`, size `4.51 KB (4,619 B exact)`, SHA-256 `654a069a35ddea89`, status `PASS`.
+- [OOD Symbolic Physics — Track A: Log-Space Sparse Power-Law + Rational](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_algo_ood/candidate_a_powerlaw.py): OOD Test R² `0.4997`, size `5.57 KB (5,702 B exact)`, SHA-256 `319166909c9725c5`, status `PASS`.
+- [OOD Symbolic Physics — Track B: Pure-NumPy STLSQ Nonlinear SINDy Library](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_algo_ood/candidate_b_sindy.py): OOD Test R² `0.8115`, size `6.58 KB (6,743 B exact)`, SHA-256 `0bf5e65ce832ffa1`, status `PASS`.
+- [OOD Symbolic Physics — Final Hybrid: Dual-Regime Parsimonious Symbolic Regressor](https://github.com/shangliy/code-as-model-bench/blob/main/benchmarks/v3_algo_ood/final_physics.py): OOD Test R² `0.9993`, size `16.2 KB (16,583 B exact)`, SHA-256 `e5574a922dbcb4e8`, status `PASS`.
 
 ## Citation & Verification
 
-- [Verification Report (`docs/verification_report.json`)](https://shangliy.github.io/code-as-model-bench/verification_report.json): Verified `2026-12-29`, `28/28` PASS, `0` failed, `max_abs_delta = 0.000005`, elapsed `122.07s`.
-- [Zero-Download Live Demo (`scripts/demo.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/demo.py): Runs 3 standalone pure-NumPy models (AG News, MNIST, California Housing) locally in <100 ms with zero dataset downloads.
-- [End-to-End Verification Runner (`scripts/verify_all_results.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/verify_all_results.py): Re-executes all 28 standalone models against real held-out splits.
-- [Repository & AST Integrity Validator (`scripts/validate_repo.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/validate_repo.py): Verifies zero forbidden ML/DL imports, path hygiene, and schema integrity across all 101 entries.
-- [MIT License](https://github.com/shangliy/code-as-model-bench/blob/main/LICENSE) and [CITATION.cff](https://github.com/shangliy/code-as-model-bench/blob/main/CITATION.cff): Open-source benchmark suite (released `2026-12-29`).
-- Byte accounting transparency: 25/28 standalone models report exact on-disk `.py` bytes; 3/28 Track A golf entries report core slice bytes with full file bytes disclosed (`mnist_code_track_a` (654 B core / 2,090 B file), `ml100k_code_track_a` (160 B core / 1,440 B file), `ml1m_code_track_a` (142 B core / 1,299 B file)).
+- [Verification Report (`docs/verification_report.json`)](https://shangliy.github.io/code-as-model-bench/verification_report.json): Verified `2026-12-30`, `40/40` PASS, `0` failed, `max_abs_delta = 0.000005`, elapsed `135.43s`.
+- [Zero-Download Live Demo (`scripts/demo.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/demo.py): Runs 5 standalone pure-Python/NumPy models (AG News, MNIST, California Housing, Cache Eviction, OOD Kepler Physics) locally in <150 ms with zero dataset downloads.
+- [End-to-End Verification Runner (`scripts/verify_all_results.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/verify_all_results.py): Re-executes all 40 standalone Python & C99 models against held-out splits (3 v3 tracks run with zero external dataset downloads via `--only cache_eviction,bandit_drift,ood_physics`).
+- [Repository & AST/C99 Integrity Validator (`scripts/validate_repo.py`)](https://github.com/shangliy/code-as-model-bench/blob/main/scripts/validate_repo.py): Verifies zero forbidden ML/DL imports, ANSI C99 `-Werror` syntax & zero-malloc tokens, path hygiene, and schema integrity across all 131 entries.
+- [MIT License](https://github.com/shangliy/code-as-model-bench/blob/main/LICENSE) and [CITATION.cff](https://github.com/shangliy/code-as-model-bench/blob/main/CITATION.cff): Open-source benchmark suite (released `2026-12-30`).
+- Byte accounting transparency: 37/40 standalone models report exact on-disk bytes; 3/40 Track A golf entries report core slice bytes with full file bytes disclosed (`mnist_code_track_a` (654 B core / 2,090 B file), `ml100k_code_track_a` (160 B core / 1,440 B file), `ml1m_code_track_a` (142 B core / 1,299 B file)).
 
 ```bibtex
 @misc{codeasmodelbench2026,
-  title  = {CodeAsModel-Bench: Traditional Machine Learning vs. Pure-Code Models Across 13 Benchmarks},
+  title  = {CodeAsModel-Bench: Traditional Machine Learning vs. Pure-Code & ANSI C99 Models Across 17 Benchmarks},
   author = {shangliy},
   year   = {2026},
   url    = {https://github.com/shangliy/code-as-model-bench}

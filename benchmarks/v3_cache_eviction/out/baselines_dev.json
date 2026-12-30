@@ -1,0 +1,111 @@
+{
+  "split": "dev",
+  "capacity": 256,
+  "belady_min_oracle": {
+    "mean_hit_ratio": 0.73906,
+    "per_regime": {
+      "zipf_heavy": 0.7693,
+      "scan_pollution": 0.61355,
+      "looping_ws": 0.842,
+      "phase_shift": 0.86155,
+      "correlated_burst": 0.6089
+    }
+  },
+  "baselines": [
+    {
+      "id": "cache_trad_fifo",
+      "name": "FIFO (First-In First-Out)",
+      "description": "Classic O(1) First-In First-Out ring-buffer eviction baseline.",
+      "mean_hit_ratio": 0.46418,
+      "per_regime": {
+        "zipf_heavy": 0.57975,
+        "scan_pollution": 0.48335,
+        "looping_ws": 0.0,
+        "phase_shift": 0.78445,
+        "correlated_burst": 0.47335
+      },
+      "worst_regime_delta_vs_s3fifo": -0.674,
+      "latency_us_per_op": 0.3308,
+      "max_tracked_entries": 256,
+      "est_metadata_bytes_per_entry": 4.03,
+      "deterministic": true,
+      "contract_verified": true
+    },
+    {
+      "id": "cache_trad_lru",
+      "name": "LRU (Least Recently Used)",
+      "description": "Classic O(1) recency-ordered doubly-linked-list eviction policy.",
+      "mean_hit_ratio": 0.48804,
+      "per_regime": {
+        "zipf_heavy": 0.628,
+        "scan_pollution": 0.50495,
+        "looping_ws": 0.0,
+        "phase_shift": 0.81655,
+        "correlated_burst": 0.4907
+      },
+      "worst_regime_delta_vs_s3fifo": -0.674,
+      "latency_us_per_op": 0.3804,
+      "max_tracked_entries": 256,
+      "est_metadata_bytes_per_entry": 4.03,
+      "deterministic": true,
+      "contract_verified": true
+    },
+    {
+      "id": "cache_trad_lfu",
+      "name": "LFU (Exact O(1) Least Frequently Used)",
+      "description": "Exact O(1) frequency-bucket LFU with LRU tie-breaking (no aging).",
+      "mean_hit_ratio": 0.48551,
+      "per_regime": {
+        "zipf_heavy": 0.68935,
+        "scan_pollution": 0.56285,
+        "looping_ws": 0.0,
+        "phase_shift": 0.61635,
+        "correlated_burst": 0.559
+      },
+      "worst_regime_delta_vs_s3fifo": -0.674,
+      "latency_us_per_op": 0.9457,
+      "max_tracked_entries": 256,
+      "est_metadata_bytes_per_entry": 10.81,
+      "deterministic": true,
+      "contract_verified": true
+    },
+    {
+      "id": "cache_trad_arc",
+      "name": "ARC (Megiddo & Modha, FAST 2003)",
+      "description": "Self-tuning Adaptive Replacement Cache balancing T1/T2 recency vs frequency via B1/B2 ghost lists.",
+      "mean_hit_ratio": 0.52638,
+      "per_regime": {
+        "zipf_heavy": 0.68945,
+        "scan_pollution": 0.5672,
+        "looping_ws": 0.0,
+        "phase_shift": 0.806,
+        "correlated_burst": 0.56925
+      },
+      "worst_regime_delta_vs_s3fifo": -0.674,
+      "latency_us_per_op": 0.7157,
+      "max_tracked_entries": 512,
+      "est_metadata_bytes_per_entry": 12.06,
+      "deterministic": true,
+      "contract_verified": true
+    },
+    {
+      "id": "cache_trad_s3fifo",
+      "name": "S3-FIFO (Yang et al., SOSP 2023)",
+      "description": "Modern static 3-queue FIFO (10% Small + 90% Main + 90% Ghost) with 2-bit promotion counters.",
+      "mean_hit_ratio": 0.66074,
+      "per_regime": {
+        "zipf_heavy": 0.694,
+        "scan_pollution": 0.5702,
+        "looping_ws": 0.674,
+        "phase_shift": 0.79445,
+        "correlated_burst": 0.57105
+      },
+      "worst_regime_delta_vs_s3fifo": 0.0,
+      "latency_us_per_op": 0.7311,
+      "max_tracked_entries": 487,
+      "est_metadata_bytes_per_entry": 11.31,
+      "deterministic": true,
+      "contract_verified": true
+    }
+  ]
+}

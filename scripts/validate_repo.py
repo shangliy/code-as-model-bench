@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Repository integrity, path hygiene & Code-as-Model AST purity validator for CodeAsModel-Bench."""
+"""Repository integrity, path hygiene, AST purity & ANSI C99 safety validator for CodeAsModel-Bench."""
 
 from __future__ import annotations
 
 import argparse
 import ast
 import json
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -17,7 +19,20 @@ FORBIDDEN_IMPORTS = {
     "xgboost", "lightgbm", "catboost", "cv2", "PIL", "urllib", "requests", "http",
 }
 
-# Patterns that must never leak into tracked Python source files.
+FORBIDDEN_C_TOKENS = (
+    "<stdio.h>",
+    "<stdlib.h>",
+    "malloc(",
+    "calloc(",
+    "realloc(",
+    "free(",
+    "fopen(",
+    "popen(",
+    "system(",
+    "socket(",
+)
+
+# Patterns that must never leak into tracked Python/C source files.
 FORBIDDEN_PATH_TOKENS = (
     "/home/",
     "/Users/",
@@ -54,6 +69,22 @@ STANDALONE_CODE_MODELS = [
     "benchmarks/hard_cv_recsys/amazon_seq_final_hybrid.py",
     "benchmarks/hard_cv_recsys/lastfm_track_a_rp3beta.py",
     "benchmarks/hard_cv_recsys/lastfm_final_hybrid.py",
+    # v3 Automated Algorithm Discovery standalone Python artifacts (10)
+    "benchmarks/v3_cache_eviction/candidate_a_policy.py",
+    "benchmarks/v3_cache_eviction/candidate_b_sketch.py",
+    "benchmarks/v3_cache_eviction/final_policy.py",
+    "benchmarks/v3_edge_c99/candidate_a_spectral.py",
+    "benchmarks/v3_algo_ood/candidate_a_adaptive.py",
+    "benchmarks/v3_algo_ood/candidate_b_discounted.py",
+    "benchmarks/v3_algo_ood/final_bandit.py",
+    "benchmarks/v3_algo_ood/candidate_a_powerlaw.py",
+    "benchmarks/v3_algo_ood/candidate_b_sindy.py",
+    "benchmarks/v3_algo_ood/final_physics.py",
+]
+
+STANDALONE_C99_MODELS = [
+    "benchmarks/v3_edge_c99/candidate_b_edge.c",
+    "benchmarks/v3_edge_c99/final_edge.c",
 ]
 
 
@@ -78,19 +109,45 @@ def check_ast_purity() -> list[str]:
     return errors
 
 
+def check_c99_purity() -> list[str]:
+    errors: list[str] = []
+    gcc = shutil.which("gcc")
+    for rel in STANDALONE_C99_MODELS:
+        p = REPO_ROOT / rel
+        if not p.is_file():
+            errors.append(f"Missing standalone C99 model file: {rel}")
+            continue
+        src = p.read_text(encoding="utf-8")
+        no_comments = re.sub(r"//.*?$|/\*.*?\*/", "", src, flags=re.S | re.M)
+        for tok in FORBIDDEN_C_TOKENS:
+            if tok in no_comments:
+                errors.append(f"{rel}: forbidden C99 token '{tok}'")
+        if gcc:
+            res = subprocess.run(
+                [gcc, "-O3", "-std=c99", "-Wall", "-Wextra", "-Werror", "-fsyntax-only", str(p)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if res.returncode != 0:
+                errors.append(f"{rel}: gcc -std=c99 -Werror check failed: {res.stderr.strip()}")
+    return errors
+
+
 def check_path_hygiene() -> list[str]:
-    """Fail CI if author machine paths or internal dev URLs leak into Python source files."""
+    """Fail CI if author machine paths or internal dev URLs leak into Python/C source files."""
     errors: list[str] = []
     self_path = Path(__file__).resolve()
-    for p in sorted(REPO_ROOT.rglob("*.py")):
-        if p.resolve() == self_path:
-            continue
-        rel = p.relative_to(REPO_ROOT)
-        text = p.read_text(encoding="utf-8", errors="replace")
-        for lineno, line in enumerate(text.splitlines(), start=1):
-            for tok in FORBIDDEN_PATH_TOKENS:
-                if tok in line:
-                    errors.append(f"{rel}:{lineno}: forbidden machine/internal token '{tok}'")
+    for pattern in ("*.py", "*.c"):
+        for p in sorted(REPO_ROOT.rglob(pattern)):
+            if p.resolve() == self_path:
+                continue
+            rel = p.relative_to(REPO_ROOT)
+            text = p.read_text(encoding="utf-8", errors="replace")
+            for lineno, line in enumerate(text.splitlines(), start=1):
+                for tok in FORBIDDEN_PATH_TOKENS:
+                    if tok in line:
+                        errors.append(f"{rel}:{lineno}: forbidden machine/internal token '{tok}'")
     return errors
 
 
@@ -103,10 +160,10 @@ def check_entries_and_sources() -> list[str]:
     data = json.loads(entries_path.read_text(encoding="utf-8"))
     benchmarks = data.get("benchmarks", [])
     entries = data.get("entries", [])
-    if len(benchmarks) < 13:
-        errors.append(f"Expected >= 13 benchmarks, found {len(benchmarks)}")
-    if len(entries) < 90:
-        errors.append(f"Expected >= 90 entries, found {len(entries)}")
+    if len(benchmarks) < 17:
+        errors.append(f"Expected >= 17 benchmarks, found {len(benchmarks)}")
+    if len(entries) < 120:
+        errors.append(f"Expected >= 120 entries, found {len(entries)}")
 
     seen_ids: set[str] = set()
     bench_ids = {b["id"] for b in benchmarks}
@@ -131,12 +188,12 @@ def check_entries_and_sources() -> list[str]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(
-        description="Rebuild docs/index.html + docs/entries.json and verify AST purity, path hygiene, and schema integrity."
+        description="Rebuild docs/index.html + docs/entries.json and verify AST purity, C99 -Werror hygiene, path hygiene, and schema integrity."
     )
     ap.add_argument(
         "--check-only",
         action="store_true",
-        help="Run AST, path-hygiene, and schema checks without rebuilding docs/index.html.",
+        help="Run AST, C99, path-hygiene, and schema checks without rebuilding docs/index.html.",
     )
     args = ap.parse_args()
 
@@ -154,7 +211,7 @@ def main() -> None:
             sys.exit(res.returncode)
         print(res.stdout.strip())
 
-    errs = check_ast_purity() + check_path_hygiene() + check_entries_and_sources()
+    errs = check_ast_purity() + check_c99_purity() + check_path_hygiene() + check_entries_and_sources()
     if errs:
         for err in errs:
             print(f"[ERROR] {err}", file=sys.stderr)
@@ -165,9 +222,10 @@ def main() -> None:
         print("[ERROR] docs/index.html looks malformed or truncated", file=sys.stderr)
         sys.exit(1)
 
+    total_standalone = len(STANDALONE_CODE_MODELS) + len(STANDALONE_C99_MODELS)
     print(
-        f"[validate_repo] PASS | standalone_code_models={len(STANDALONE_CODE_MODELS)} "
-        f"| AST-clean | path-hygiene clean | all source_file links verified | docs/index.html ready"
+        f"[validate_repo] PASS | standalone_models={total_standalone} ({len(STANDALONE_CODE_MODELS)} py + {len(STANDALONE_C99_MODELS)} c99) "
+        f"| AST & C99 -Werror clean | path-hygiene clean | all source_file links verified | docs/index.html ready"
     )
 
 

@@ -5,9 +5,10 @@
 2. Environment variable `CODEASMODEL_DATA_DIR`
 3. Default `./data` inside the repository root
 
-You do **not** need all 13 datasets to try or verify individual tasks:
-- **Zero downloads:** run `python3 scripts/demo.py` (pure NumPy only).
-- **Single-benchmark verification:** run `python3 scripts/verify_all_results.py /path/to/data --only mnist,ag_news`.
+You do **not** need all datasets to try or verify individual tasks:
+- **Zero downloads (5-model live demo):** run `python3 scripts/demo.py` (pure Python/NumPy only).
+- **Zero downloads (3 full v3 benchmarks, 9 standalone models):** run `python3 scripts/verify_all_results.py --only cache_eviction,bandit_drift,ood_physics --no-write`.
+- **Single-benchmark verification:** run `python3 scripts/verify_all_results.py /path/to/data --only edge_imu_c99,mnist`.
 
 ---
 
@@ -18,7 +19,7 @@ data/
 ├── mnist.npz                                   # 1. MNIST (28x28)
 ├── fmnist/                                     # 2. Fashion-MNIST
 │   ├── train-images-idx3-ubyte.gz
-│   ├── train-labels-idx1-ubyte.gz
+│   ├── train-labels-idx3-ubyte.gz
 │   ├── t10k-images-idx3-ubyte.gz
 │   └── t10k-labels-idx1-ubyte.gz
 ├── cifar10/cifar-10-batches-py/                # 3. CIFAR-10 (Python pickled batches)
@@ -48,10 +49,16 @@ data/
 ├── ag_news/                                    # 12. AG News (127K)
 │   ├── train.csv
 │   └── test.csv
-└── UCI HAR Dataset/                            # 13. UCI HAR Smartphone Sensors
-    ├── train/{X_train.txt,y_train.txt}
-    └── test/{X_test.txt,y_test.txt}
+└── UCI HAR Dataset/                            # 13. UCI HAR 561-feat & 15. Edge IMU Raw C99
+    ├── train/
+    │   ├── X_train.txt, y_train.txt, subject_train.txt
+    │   └── Inertial Signals/                   # 9 raw 50Hz waveforms (body_acc/gyro/total_acc xyz)
+    └── test/
+        ├── X_test.txt, y_test.txt, subject_test.txt
+        └── Inertial Signals/                   # 9 raw 50Hz waveforms for 9 unseen test subjects
 ```
+
+> **Zero-Download v3 Benchmarks (`#14`, `#16`, `#17`):** `cache_eviction`, `bandit_drift`, and `ood_physics` use deterministic seeded generators (`seed=2026` held-out test, separate `seed=101` dev) built directly into their `eval_gate*.py` scripts and require **zero external files**.
 
 ---
 
@@ -71,7 +78,11 @@ data/
 | 10 | `adult` | [UCI ML Repository Adult Census](https://archive.ics.uci.edu/dataset/2/adult) | Official `adult.data` (27.6k Train / 5k Val) + `adult.test` (16,281 Test) |
 | 11 | `cal_housing` | [Pace & Barry (1997) `housing.csv`](https://github.com/ageron/handson-ml2/blob/master/datasets/housing/housing.csv) | 70/10/20 Random Split (`seed=42`, 20,640 districts) |
 | 12 | `ag_news` | [AG News Corpus (`train.csv`, `test.csv`)](https://github.com/mhjabreel/CharCnn_Keras/tree/master/data/ag_news_csv) | Official 110k Train / 10k Val / 7,600 Test |
-| 13 | `uci_har` | [UCI HAR Smartphone Dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) | Official Subject-Disjoint Split (17 Train / 4 Val / 9 Unseen Test subjects) |
+| 13 | `uci_har` | [UCI HAR Smartphone Dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) (`X_train.txt` 561 features) | Official Subject-Disjoint Split (17 Train / 4 Val / 9 Unseen Test subjects) |
+| 14 | `cache_eviction` | Zero-download deterministic generator (`benchmarks/v3_cache_eviction/eval_gate.py`) | 5 adversarial regimes (`zipf_heavy`, `scan_pollution`, `looping_ws`, `phase_shift`, `correlated_burst`), `C=256`, `100,000` held-out ops (`seed=2026`; separate dev `seed=101`) |
+| 15 | `edge_imu_c99` | [UCI HAR Smartphone Dataset](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones) (`Inertial Signals/` raw 9ch×128 50Hz waveforms; zero pre-engineered features) | Official Subject-Disjoint Split (`17` train / `4` val / `9` unseen official test subjects = `2,947` windows) |
+| 16 | `bandit_drift` | Zero-download deterministic generator (`benchmarks/v3_algo_ood/eval_gate_bandit.py`) | Strict causal online stream `T=10,000`, `K=8` arms, `d=12`, 3 abrupt shifts + continuous drift (`seed=2026` test / `seed=101` dev) |
+| 17 | `ood_physics` | Zero-download deterministic generator (`benchmarks/v3_algo_ood/eval_gate_physics.py`) | 4 nonlinear physics laws (`1%` relative noise), strict regime-boundary split (`2.5–5×` unseen high regime) + randomized permutation/rescaling/constant generality audit |
 
 ---
 
